@@ -639,10 +639,15 @@ export function drawRiverfrontScene({
   if (assets) {
     const palmH = Math.max(460, height * 1.04);
     const palmSink = Math.round(palmH * 0.155);
+    // The sun sets in the middle of the sky, and nothing else that rises or sets there is bigger than it. On a screen taller than it is
+    // wide (a phone held upright), palms this tall are each wider than half of it, and their leaves would cover that middle. There each
+    // palm is pushed out to its side until it stops short of the middle column, so the trees frame the sky from the edges. Wide screens
+    // keep the usual places.
+    const clearX = sunRadius * 1.2;
 
     if (assets.palmLeft) {
       const leftW = palmH * (assets.palmLeft.width / assets.palmLeft.height);
-      const leftX = -leftW * 0.3 + smoothMX * -16;
+      const leftX = Math.min(-leftW * 0.3, width * 0.5 - clearX - leftW) + smoothMX * -16;
       const leftPivotX = leftX + leftW * 0.72;
       const leftPivotY = height + palmSink + smoothMY * -6;
       const leftSway = Math.sin(t * 0.8) * 0.018;
@@ -655,7 +660,7 @@ export function drawRiverfrontScene({
 
     if (assets.palmRight) {
       const rightW = palmH * (assets.palmRight.width / assets.palmRight.height);
-      const rightX = width - rightW * 0.7 + smoothMX * -16;
+      const rightX = Math.max(width - rightW * 0.7, width * 0.5 + clearX) + smoothMX * -16;
       const rightPivotX = rightX + rightW * 0.28;
       const rightPivotY = height + palmSink + smoothMY * -6;
       const rightSway = Math.sin(t * 0.8 + 1.4) * 0.018;
