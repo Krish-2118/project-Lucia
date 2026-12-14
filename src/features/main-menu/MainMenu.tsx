@@ -17,12 +17,14 @@ import { tips } from "@/content/tips";
 import "./main-menu.css";
 
 // The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
+// On phones the coconut lands on the auto's roof: roof is that element, handed from the auto to the palm.
 function CityBackdrop({ onLetter, onReport }: { onLetter: (from: DOMRect) => boolean; onReport: (from: DOMRect) => boolean }) {
+  const [roof, setRoof] = useState<HTMLDivElement | null>(null);
   return (
     <div className="backdrop" aria-hidden="true">
       <LivingScene variant="backdrop" slots={{
-        "palm-right": (img, box) => <CoconutPalm img={img} box={box} onOpen={onLetter} />,
-        rickshaw: (img, box) => <RickshawEgg img={img} box={box} onOpen={onReport} />,
+        "palm-right": (img, box) => <CoconutPalm img={img} box={box} roof={roof} onOpen={onLetter} />,
+        rickshaw: (img, box) => <RickshawEgg img={img} box={box} roofRef={setRoof} onOpen={onReport} />,
       }} />
     </div>
   );

@@ -13,7 +13,9 @@
 }
 .rick-art { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 /* The menu sits under the intro until it lands: no invisible hot spots. */
-.opening:not(.done) :is(.rick-hit, .rick-passenger) { pointer-events: none; }
+.opening:not(.done) :is(.rick-hit, .rick-passenger, .rick-letter) { pointer-events: none; }
+/* On the roof: on phones a coconut from the palm lands here and rides along (src/features/coconut). */
+.rick-roof { position: absolute; inset: 0; pointer-events: none; }
 
 /* It leans towards the pointer while it is parked. */
 .rick-art { transition: transform .25s ease; }
@@ -67,6 +69,18 @@
   animation: rick-tag 1.8s ease-in-out infinite alternate;
 }
 @keyframes rick-tag { from { opacity: .65; } to { opacity: 1; } }
+
+/* Phones held upright (PHONE in src/content/scene-layout.ts, same query): the menu's Register button sits over the back seat, so the
+   passenger stays home and the auto brings the letter on its roof instead (the shared LetterButton). Its centre is (470, -120) on the
+   1756 x 1416 rickshaw image, just above the flat front of the roof, low enough to stay clear of the menu even on a 360x640 phone; a
+   coconut from the palm lands behind it, at x 1050 (CoconutPalm.tsx). It rides in already in place, so it skips its pop-in. */
+.rick-letter { display: none; }
+@media (max-width: 700px) and (orientation: portrait) {
+  .rick-passenger { display: none; }
+  .rick-letter { display: block; position: absolute; left: 26.8%; top: -8.5%; width: 20%; transform: translate(-50%, -50%); pointer-events: auto; }
+  .rick-letter .letter-btn-pop { animation: none; }
+  .rick-letter::after { content: ""; position: absolute; inset: -25% -15%; } /* a touch target a little past the small envelope */
+}
 
 /* The report: five tappable lines. The broken one is whichever carries bug: true in src/content/bug-report.ts. */
 .rick-intro { margin: 0 0 18px; }

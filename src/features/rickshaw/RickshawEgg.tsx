@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactElement } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type ReactElement, type Ref } from "react";
+import { LetterButton } from "@/components/ui/letter/LetterButton";
 import { playRickshawHorn } from "./rickshaw-sound";
 import "./rickshaw.css";
 
@@ -8,6 +9,7 @@ import "./rickshaw.css";
 // Tap three times in quick succession: it honks, backs off to the right, and returns with a dev passenger holding a laptop.
 // Click the passenger to open the bug report (BugReport.tsx) from where they sit. The auto stays put afterwards, so the
 // report can be reopened as often as you like. Nothing happens until the intro has landed on the menu.
+// On phones the menu's Register button covers the back seat, so there the auto brings the letter on its roof instead (rickshaw.css).
 const TAPS = 3;
 const TAP_WINDOW = 700; // ms between taps that still count as one gesture
 const HONK_SHAKE = 520;
@@ -18,8 +20,11 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 
 type Phase = "parked" | "off" | "away" | "back" | "arrived";
 
-// onOpen gets the passenger's box on screen and returns whether the report opened (the menu may be busy).
-export function RickshawEgg({ img, box, onOpen }: { img: ReactElement<{ src: string }>; box: CSSProperties; onOpen: (from: DOMRect) => boolean }) {
+// onOpen gets the passenger's (or roof letter's) box on screen and returns whether the report opened (the menu may be busy).
+// roofRef gets the element on the auto's roof: on phones a coconut from the palm lands there and rides along (src/features/coconut).
+export function RickshawEgg({ img, box, roofRef, onOpen }: {
+  img: ReactElement<{ src: string }>; box: CSSProperties; roofRef?: Ref<HTMLDivElement>; onOpen: (from: DOMRect) => boolean;
+}) {
   const [phase, setPhase] = useState<Phase>("parked");
   const [hover, setHover] = useState(false);
   const taps = useRef<number[]>([]);
@@ -29,6 +34,20 @@ export function RickshawEgg({ img, box, onOpen }: { img: ReactElement<{ src: str
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const later = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms));
+
+  // A coconut bonking the roof (phones) sinks the auto on its springs by detail.dip % of its height, and it bobs back.
+  useEffect(() => {
+    const rock = (event: Event) => {
+      const dip = (event as CustomEvent<{ dip?: number }>).detail?.dip ?? 1.5;
+      if (reduceMotion()) return;
+      art.current?.animate(
+        [{ transform: "none" }, { transform: `translateY(${dip}%)`, offset: 0.25 }, { transform: `translateY(${-dip / 4}%)`, offset: 0.6 }, { transform: "none" }],
+        { duration: 420, easing: "ease-out" },
+      );
+    };
+    addEventListener("hn8:roof", rock);
+    return () => removeEventListener("hn8:roof", rock);
+  }, []);
 
   const drive = () => {
     setPhase("off");
@@ -59,6 +78,10 @@ export function RickshawEgg({ img, box, onOpen }: { img: ReactElement<{ src: str
     if (phase !== "arrived" || !passenger.current) return;
     onOpen(passenger.current.getBoundingClientRect());
   };
+  // Phones: the letter riding on the roof opens it, once the auto has stopped.
+  const openLetter = (from: DOMRect) => {
+    if (phase === "arrived") onOpen(from);
+  };
 
   const aboard = phase === "back" || phase === "arrived";
 
@@ -78,6 +101,10 @@ export function RickshawEgg({ img, box, onOpen }: { img: ReactElement<{ src: str
             ) : (
               <span className="rick-passenger rick-quiet" aria-hidden="true"><Dev /></span>
             ))}
+          {/* Phones only (rickshaw.css): the shared letter, riding in on the roof. The same element from "back" to "arrived", so it
+              comes in already in place and starts to glow and bob as the auto stops. */}
+          {aboard && <LetterButton className="rick-letter" label="Open the bug report" onOpen={openLetter} />}
+          <div className="rick-roof" ref={roofRef} />
         </div>
       </div>
     </div>
