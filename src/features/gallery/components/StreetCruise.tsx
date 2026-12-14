@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { CameraLightbox } from "@/features/gallery/components/CameraLightbox";
 import { GalleryCard } from "@/features/gallery/components/GalleryCard";
 import { GalleryHud } from "@/features/gallery/components/GalleryHud";
+import { SunriseMessage } from "@/features/gallery/components/SunriseMessage";
+import { LetterButton } from "@/components/ui/letter/LetterButton";
 import { galleryItems } from "@/content/galleryItems";
 import "@/features/gallery/gallery.css";
 import {
@@ -15,9 +17,22 @@ import {
   initRiverfrontAssets,
   type RiverfrontAssets,
 } from "@/features/gallery/lib/riverfrontAssets";
-import { drawRiverfrontScene } from "@/features/gallery/lib/riverfrontCanvas";
+import { drawRiverfrontScene, getDawnSun } from "@/features/gallery/lib/riverfrontCanvas";
 
 const REDUCED_MOTION_PROGRESS = 0.35;
+// The track (.gal-track in gallery.css, 1040vh) scrolls through the photos in its first 620vh, then on past the last photo into the
+// sunrise easter egg:
+//   MOON_VH  the last photo drifts away, and the moon rises from behind the bridge, shines over it and sets behind it again;
+//   DAWN_VH  the dawn, and the new sun rises from behind the bridge and turns out to be a letter.
+// CARDS_END is the share of the scroll that the photos use.
+const CARDS_VH = 620;
+const MOON_VH = 220;
+const DAWN_VH = 200;
+const NIGHT_VH = MOON_VH + DAWN_VH;
+const CARDS_END = (CARDS_VH - 100) / (CARDS_VH + NIGHT_VH - 100);
+// The letter appears once the sun is up (dawn), and sinks back if you scroll back up (a little lower, so it doesn't flicker at the edge).
+const SUN_UP = 0.82;
+const SUN_DOWN = 0.7;
 const CARD_COUNT = galleryItems.length;
 const CARD_FOCUS_START = 0.04;
 const CARD_FOCUS_END = 0.96;
@@ -34,6 +49,19 @@ function smoothstep(edge0: number, edge1: number, x: number): number {
 
 function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
+}
+
+/** Splits the track's progress into the photos' (cardP) and, past the last photo, the moon's and the dawn's (each 0..1). */
+function splitProgress(frame: StreetCruiseFrame): { cardP: number; moon: number; dawn: number } {
+  if (frame.reducedMotion) return { cardP: frame.smoothP, moon: 0, dawn: 0 };
+  // The moon starts as soon as the last photo is in focus, not when the photos' stretch of the scroll ends.
+  const lastFocusP = CARD_FOCUS_END * CARDS_END;
+  const pastVh = (Math.max(0, frame.smoothP - lastFocusP) / (1 - CARDS_END)) * NIGHT_VH;
+  return {
+    cardP: Math.min(1, frame.smoothP / CARDS_END),
+    moon: clamp01(pastVh / MOON_VH),
+    dawn: clamp01((pastVh - MOON_VH) / DAWN_VH),
+  };
 }
 
 function applyCardThemeVariables(el: HTMLDivElement, themeT: number): void {
@@ -120,10 +148,15 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const activeIndexRef = useRef(0);
   const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const sunriseRef = useRef<HTMLDivElement | null>(null);
+  const sunUpRef = useRef(false);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [sunUp, setSunUp] = useState(false);
+  const [sunriseFrom, setSunriseFrom] = useState<DOMRect | null>(null);
+  const [sunriseOpen, setSunriseOpen] = useState(false);
 
   const setCardRef = useCallback(
     (index: number, el: HTMLDivElement | null) => {
@@ -165,12 +198,15 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
     const ctx = canvasEl.getContext("2d");
     if (!ctx) return;
 
+    const { cardP, moon, dawn } = splitProgress(frame);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawRiverfrontScene({
       ctx,
       width: w,
       height: h,
-      smoothP: frame.smoothP,
+      smoothP: cardP,
+      moon,
+      dawn,
       absVel: frame.absVel,
       smoothMX: frame.smoothMX,
       smoothMY: frame.smoothMY,
@@ -204,10 +240,30 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
       if (!viewportEl) return;
 
       lastFrameRef.current = frame;
-      const { smoothP, signedVel, smoothMX, smoothMY, reducedMotion } = frame;
+      const { signedVel, smoothMX, smoothMY, reducedMotion } = frame;
+      const { cardP: smoothP, moon, dawn } = splitProgress(frame);
 
       // 1. Render 60fps HTML5 <canvas> riverfront world
       renderCanvas(frame);
+
+      // 1b. Sunrise easter egg: keep the letter on the rising sun, and show it once the sun is up
+      const sunriseEl = sunriseRef.current;
+      if (sunriseEl && !reducedMotion) {
+        const rect = viewportEl.getBoundingClientRect();
+        const sun = getDawnSun(rect.width, rect.height, dawn, smoothMX, assetsRef.current);
+        // Scrolling on into the gallery's outro pushes the whole scene up: the letter then slides down out of the sun's glow so it stays in view.
+        const containerTop = scrollContainerRef?.current?.getBoundingClientRect().top ?? 0;
+        const hiddenTop = Math.max(0, containerTop - rect.top);
+        const letterY = Math.max(sun.y, hiddenTop + Math.max(110, rect.height * 0.22));
+        sunriseEl.style.left = `${sun.x.toFixed(1)}px`;
+        sunriseEl.style.top = `${letterY.toFixed(1)}px`;
+        sunriseEl.style.width = `${(sun.r * 1.15).toFixed(1)}px`;
+        const up = sunUpRef.current ? dawn > SUN_DOWN : dawn > SUN_UP;
+        if (up !== sunUpRef.current) {
+          sunUpRef.current = up;
+          setSunUp(up);
+        }
+      }
 
       // 2. Automatically morph frosted-glass cards from Pearl sunset -> Night indigo
       const themeT = smoothstep(0.32, 0.72, smoothP);
@@ -257,7 +313,9 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
           i === CARD_COUNT - 1
             ? 1 - smoothstep(480, 760, zPx)
             : 1 - smoothstep(290, 620, zPx);
-        const opacity = fadeIn * fadeOut;
+        // past the last photo (once the moon starts to rise), it drifts away into the night
+        const nightFade = i === CARD_COUNT - 1 ? 1 - smoothstep(0, 0.15, moon) : 1;
+        const opacity = fadeIn * fadeOut * nightFade;
 
         const laneSign = i % 2 === 0 ? -1 : 1;
         const spreadPx =
@@ -284,7 +342,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         cardEl.style.visibility = opacity < 0.015 ? "hidden" : "visible";
       }
     },
-    [renderCanvas],
+    [renderCanvas, scrollContainerRef],
   );
 
   useScrollProgress({
@@ -338,7 +396,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         const trackTopInContainer =
           containerEl.scrollTop + (trackRect.top - containerRect.top);
         containerEl.scrollTo({
-          top: trackTopInContainer + focusP * scrollableDistance,
+          top: trackTopInContainer + focusP * CARDS_END * scrollableDistance,
           behavior: "smooth",
         });
         return;
@@ -351,7 +409,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
       const trackTopDoc = window.scrollY + trackRect.top;
 
       window.scrollTo({
-        top: trackTopDoc + focusP * scrollableDistance,
+        top: trackTopDoc + focusP * CARDS_END * scrollableDistance,
         behavior: "smooth",
       });
     },
@@ -440,6 +498,22 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
           activeIndex={activeIndex}
           onSelectWaypoint={handleSelectWaypoint}
         />
+
+        {/* Sunrise easter egg: placed on the rising sun every frame (handleFrame); the letter pops out of it once it is up. */}
+        {!isReducedMotion && (
+          <div ref={sunriseRef} className="gal-sunrise">
+            {sunUp && !sunriseOpen && (
+              <LetterButton
+                className="gal-sunrise-letter"
+                label="Open the letter from the sunrise"
+                onOpen={(rect) => {
+                  setSunriseFrom(rect);
+                  setSunriseOpen(true);
+                }}
+              />
+            )}
+          </div>
+        )}
       </div>
 
       <CameraLightbox
@@ -450,6 +524,14 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         onClose={handleCloseLightbox}
         onChangeIndex={setLightboxIndex}
       />
+
+      {sunriseOpen && (
+        <SunriseMessage
+          from={sunriseFrom}
+          scrollContainerRef={scrollContainerRef}
+          onClose={() => setSunriseOpen(false)}
+        />
+      )}
     </section>
   );
 }
