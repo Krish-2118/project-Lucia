@@ -1098,6 +1098,76 @@
   }
 }
 
+/* Phones: the captain's bubble stays on screen, in the right corner, clear of the timeline link. */
+@media (max-width: 48rem) {
+  /* clip, unlike hidden, can't be scrolled sideways when the boat (partly off screen) takes focus. */
+  .closing {
+    overflow: clip;
+  }
+
+  .closing .captain {
+    right: 1rem;
+    left: auto !important; /* overrides the boat position set inline */
+    max-width: 15rem;
+    gap: .2rem;
+    padding-block: .55rem .6rem;
+    font-size: 1rem;
+    translate: 0 calc(-100% - .4rem);
+  }
+}
+
+@media (max-width: 30rem) {
+  .closing .captain {
+    max-width: calc(100% - 2rem); /* room for the question on one line, so the bubble stays short */
+  }
+}
+
+/* Phones: at least 44px to tap. The extra area is invisible, so nothing looks bigger. */
+@media (max-width: 48rem) {
+  :global(body):has(> .page) > :global(header) :global(a),
+  .overlayHeader a,
+  .overlayHeader button,
+  :global(body):has(> .page) > :global(footer) :global(a),
+  .overlayFooter a,
+  .overlayFooter button,
+  .wanted,
+  .gpsTag,
+  .timelineLink {
+    position: relative;
+  }
+
+  :global(body):has(> .page) > :global(header) :global(a)::after,
+  .overlayHeader a::after,
+  .overlayHeader button::after,
+  :global(body):has(> .page) > :global(footer) :global(a)::after,
+  .overlayFooter a::after,
+  .overlayFooter button::after,
+  .wanted::after,
+  .gpsTag::after,
+  .timelineLink::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: 44px;
+    translate: -50% -50%;
+  }
+
+  /* Wrapped link rows sit far enough apart that their tap areas don't overlap. */
+  :global(body):has(> .page) > :global(header) :global(ul),
+  .overlayHeader ul,
+  :global(body):has(> .page) > :global(footer) :global(ul),
+  .overlayFooter ul {
+    row-gap: 1.25rem;
+  }
+
+  :global(body):has(> .page) > :global(header),
+  .overlayHeader {
+    row-gap: 1.15rem;
+  }
+}
+
 /* ------------------------------------------------------------------
    Motion (skipped entirely for reduced-motion users)
    ------------------------------------------------------------------ */
