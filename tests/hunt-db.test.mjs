@@ -36,7 +36,7 @@ before(async () => {
     grant usage on schema public to anon, authenticated, service_role;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
     alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
-  await db.exec(read("migrations/20261216000000_egg_hunt.sql"));
+  for (const file of ["20261216000000_egg_hunt", "20261216010000_symbol_answers"]) await db.exec(read(`migrations/${file}.sql`));
   await db.exec(read("riddles.example.sql"));
 });
 

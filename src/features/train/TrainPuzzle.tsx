@@ -142,7 +142,7 @@ function TextPuzzle({ riddle, check, checking, misses }: PuzzleProps<TextRiddle>
   const [value, setValue] = useState("");
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (/[a-z0-9]/i.test(value)) check(value);
+    if (value.trim()) check(value);
   };
   return (
     <form className={`train-answer${misses ? " is-wrong" : ""}`} key={misses} onSubmit={submit}>

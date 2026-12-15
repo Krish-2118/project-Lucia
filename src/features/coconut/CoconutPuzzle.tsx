@@ -20,7 +20,7 @@ export function CoconutPuzzle({ egg, from, onClose }: { egg: Opened; from: DOMRe
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    if (checking || !/[a-z0-9]/i.test(answer)) return;
+    if (checking || !answer.trim()) return;
     setChecking(true);
     const verdict = await guess("coconut", answer);
     setChecking(false);

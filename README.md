@@ -65,7 +65,7 @@ Eight easter eggs (`src/content/eggs.ts`), one point each. An egg stays sealed u
 
 Setup, once:
 
-1. Supabase, SQL Editor: run `supabase/migrations/20261216000000_egg_hunt.sql`. Riddles are optional and can be added any time later (`supabase/riddles.example.sql` explains how). **This repository is public: never commit real riddles or answers.** `supabase/*.private.sql` is git-ignored for that.
+1. Supabase, SQL Editor: run the files in `supabase/migrations/` in order. Riddles are optional and can be added any time later (`supabase/riddles.example.sql` explains how). **This repository is public: never commit real riddles or answers.** `supabase/*.private.sql` is git-ignored for that.
 2. Supabase, Authentication: turn on the Google provider (leave "Skip nonce check" off), and under Rate Limits turn on IP address forwarding.
 3. Copy `.env.example` to `.env.local` and fill it in. On the host, set the same three variables, then redeploy.
 4. Google Cloud, the OAuth client: add each site address to Authorized JavaScript origins.
