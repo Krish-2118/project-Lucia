@@ -1,0 +1,59 @@
+{
+  "assets": [
+    {
+      "id": "img_001",
+      "filename": "bridge.webp",
+      "originalPath": "public/about/bridge.webp",
+      "format": "webp",
+      "publicId": "about/bridge",
+      "folder": "public/about",
+      "alt": "Illustrated bridge backdrop for the About section",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333190/about/bridge.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_002",
+      "filename": "campus-street.webp",
+      "originalPath": "public/about/campus-street.webp",
+      "format": "webp",
+      "publicId": "about/campus-street",
+      "folder": "public/about",
+      "alt": "Illustrated campus street scene for the About section",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333190/about/campus-street.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_003",
+      "filename": "cruise-boat.svg",
+      "originalPath": "public/about/cruise-boat.svg",
+      "format": "svg",
+      "publicId": "about/cruise-boat",
+      "folder": "public/about",
+      "alt": "Vector illustration of a sunset-colored cruise yacht sailing left for the About closing scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333189/about/cruise-boat.svg",
+      "uploaded": true
+    },
+    {
+      "id": "img_004",
+      "filename": "hero-city.webp",
+      "originalPath": "public/about/hero-city.webp",
+      "format": "webp",
+      "publicId": "about/hero-city",
+      "folder": "public/about",
+      "alt": "Illustrated city skyline hero artwork for the About section",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333189/about/hero-city.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_005",
+      "filename": "web3-and-decentralization-sunset.webp",
+      "originalPath": "public/about/web3-and-decentralization-sunset.webp",
+      "format": "webp",
+      "publicId": "about/web3-and-decentralization-sunset",
+      "folder": "public/about",
+      "alt": "Sunset-themed illustration representing Web3 and decentralization in the About section",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333190/about/web3-and-decentralization-sunset.webp",
+      "uploaded": true
+    }
+  ]
+}

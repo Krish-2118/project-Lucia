@@ -26,7 +26,7 @@ export function BugReport({ from, onClose }: { from: DOMRect | null; onClose: ()
 
   return (
     <LetterReveal className="scene info-scene" from={from} aria-labelledby="bug-title" onOpened={() => title.current?.focus({ preventScroll: true })}>
-      <button className="back" onClick={onClose}>← MAIN MENU <kbd>ESC</kbd></button>
+      <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
       <p className="eyebrow">{solved ? "BUG FOUND" : report.eyebrow}</p>
       <h2 id="bug-title" ref={title} tabIndex={-1}>{report.title}</h2>
       {solved ? (

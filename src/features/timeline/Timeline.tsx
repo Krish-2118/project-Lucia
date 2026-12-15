@@ -77,7 +77,7 @@ export function Timeline({ onClose }: { onClose: () => void }) {
   return (
     <section className="scene timeline" ref={root}>
       <header className="tl-head">
-        <button className="back" onClick={onClose}>← MAIN MENU <kbd>ESC</kbd></button>
+        <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
         <div className="tl-title">
           <p className="eyebrow">HACKNITR 8.0 • NIT ROURKELA</p>
           <h2>TIMELINE</h2>

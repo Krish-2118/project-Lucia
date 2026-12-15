@@ -14,7 +14,7 @@ The art is built from separate layers, not one flat picture. Each element is gen
 4. **Use the same light everywhere:** a warm sun from the upper left, soft shading on the right side of every object. Consistent light is what makes separate layers look like one scene.
 5. **Use the same camera for buildings:** a straight-on side view at eye level, no strong perspective. That way the strips can be lined up along one horizon.
 6. **Use the largest size Gemini offers.** If an edge comes out soft or wobbly, regenerate with "crisp clean silhouette edge" added. Don't upscale a blurry result.
-7. Save raw results to `assets/layers/<name>.png` (the names below). Claude Code cuts them out and exports `.webp` files into `public/`.
+7. Save raw results to `public/intro/raw/<name>.png` (the names below). Claude Code cuts them out and exports `.webp` files into `public/`.
 
 ## STYLE (paste first, every time)
 

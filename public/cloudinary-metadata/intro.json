@@ -1,0 +1,26 @@
+{
+  "assets": [
+    {
+      "id": "img_008",
+      "filename": "brand-hacknitr.svg",
+      "originalPath": "public/intro/brand-hacknitr.svg",
+      "format": "svg",
+      "publicId": "intro/brand-hacknitr",
+      "folder": "public/intro",
+      "alt": "White HackNITR wordmark brand logo SVG for the Intro section",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333191/intro/brand-hacknitr.svg",
+      "uploaded": true
+    },
+    {
+      "id": "img_009",
+      "filename": "mask-hacknitr.svg",
+      "originalPath": "public/intro/mask-hacknitr.svg",
+      "format": "svg",
+      "publicId": "intro/mask-hacknitr",
+      "folder": "public/intro",
+      "alt": "HackNITR wordmark vector mask SVG for the Intro section",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333191/intro/mask-hacknitr.svg",
+      "uploaded": true
+    }
+  ]
+}

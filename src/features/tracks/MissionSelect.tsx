@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type AnimationEvent, type CSSProperties, type ReactNode, type Ref } from "react";
 import styles from "./tracks.module.css";
 
@@ -92,10 +91,10 @@ function MagazineArticle({ mission, children }: { mission: Mission; children: Re
 /** Selects a track and opens its briefing before the registration step. */
 export function MissionSelect({
   missions,
-  registrationHref,
+  onRegister,
 }: {
   missions: readonly Mission[];
-  registrationHref: string;
+  onRegister: () => void;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeMission, setActiveMission] = useState<Mission | null>(null);
@@ -129,7 +128,7 @@ export function MissionSelect({
   const queuedTrack = useRef<{ index: number; direction: -1 | 1 } | null>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const opener = useRef<HTMLButtonElement>(null);
-  const registration = useRef<HTMLAnchorElement>(null);
+  const registration = useRef<HTMLButtonElement>(null);
   const activeIsSelected = activeMission !== null && activeMission.id === selectedId;
   const briefingIndex = activeMission ? missions.indexOf(activeMission) : -1;
   const slideIndex = Math.max(0, missions.findIndex((mission) => mission.id === (districtChoice ?? linkedDistrict)));
@@ -464,9 +463,9 @@ export function MissionSelect({
                     )}
                   </div>
                   {activeIsSelected ? (
-                    <Link className={styles.action} href={registrationHref} ref={registration}>
+                    <button type="button" className={styles.action} onClick={() => { briefing.current?.close(); onRegister(); }} ref={registration}>
                       Continue to registration <span aria-hidden="true">→</span>
-                    </Link>
+                    </button>
                   ) : (
                     <button type="button" className={styles.action} onClick={() => confirmMission(activeMission)}>
                       Select mission <span aria-hidden="true">→</span>

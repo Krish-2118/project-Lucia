@@ -7,13 +7,14 @@ import { Timeline } from "@/features/timeline/Timeline";
 import { GalleryExperience } from "@/features/gallery/components/GalleryExperience";
 import { SponsorsPage } from "@/features/sponsors/pages/SponsorsPage";
 import { About } from "@/features/about/About";
+import { ContactPhone } from "@/features/contact/ContactPhone";
+import { Tracks } from "@/features/tracks/Tracks";
 import { CoconutPalm } from "@/features/coconut/CoconutPalm";
 import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
 import { RickshawEgg } from "@/features/rickshaw/RickshawEgg";
 import { BugReport } from "@/features/rickshaw/BugReport";
 import { coconutPuzzles } from "@/content/coconut-puzzles";
 import { menuDetails, menuItems } from "@/content/menu";
-import { tips } from "@/content/tips";
 import "./main-menu.css";
 
 // The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
@@ -47,7 +48,7 @@ function InfoScene({ title, onClose }: { title: string; onClose: () => void }) {
   const [heading, body] = menuDetails[title];
   return (
     <section className="scene info-scene">
-      <button className="back" onClick={onClose}>← MAIN MENU <kbd>ESC</kbd></button>
+      <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
       <p className="eyebrow">HACKNITR • NIT ROURKELA</p>
       <h2>{title}</h2>
       <article className="info-card"><h3>{heading}</h3><p>{body}</p></article>
@@ -55,22 +56,15 @@ function InfoScene({ title, onClose }: { title: string; onClose: () => void }) {
   );
 }
 
-function LoadingScreen({ tip }: { tip: string }) {
-  return (
-    <div className="loading">
-      <p className="eyebrow">HACKNITR PRESENTS</p>
-      <h2>ROURKELA<br />IS WAITING.</h2>
-      <p className="tip">{tip}</p>
-      <div className="progress"><i /></div>
-    </div>
-  );
-}
-
-// Scenes that open with the pause-map transition (menu blurs, dip to black, scene zooms in) instead of the loading tip.
-const dramatic = (s: string) => s === "map" || s === "timeline";
+// Every menu scene opens with the pause-map transition (menu blurs, dip to black, scene zooms in).
+// Only the easter eggs skip it: they fly in from where they were clicked.
+const dramatic = (s: string) => !!s && s !== "coconut" && s !== "bug";
+// Full-page scenes that get the film look (.postfx in main-menu.css): grain, vignette and a light colour grade.
+const graded = new Set(["about", "sponsors", "tracks"]);
+const sceneOf: Record<string, string> = { "EVENT MAP": "map", TIMELINE: "timeline", TRACKS: "tracks", GALLERY: "gallery", SPONSORS: "sponsors", "ABOUT HACKNITR": "about", CONTACT: "contact" };
 
 export function MainMenu() {
-  const [active, setActive] = useState(0), [scene, setScene] = useState(""), [loading, setLoading] = useState(false), [tip, setTip] = useState("");
+  const [active, setActive] = useState(0), [scene, setScene] = useState("");
   const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), [puzzle, setPuzzle] = useState(0), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), [reportFrom, setReportFrom] = useState<DOMRect | null>(null), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   const fadeTo = (next: string) => {
@@ -87,24 +81,26 @@ export function MainMenu() {
     root.style.overflow = "hidden";
     return () => { root.style.overflow = ""; };
   }, [scene]);
+  // The intro is scroll-driven: picked before it has landed, its HACKNITR wordmark floats over the scene. Scroll it home first.
   const go = (target: string) => {
-    if (target === "EVENT MAP") return fadeTo("map");
-    if (target === "TIMELINE") return fadeTo("timeline");
-    const selected =
-      target === "GALLERY" ? "gallery" : target === "SPONSORS" ? "sponsors" : target === "ABOUT HACKNITR" ? "about" : target;
-    setTip(tips[Math.floor(Math.random() * tips.length)]); setLoading(true);
-    requestAnimationFrame(() => requestAnimationFrame(() => { setScene(selected); setLoading(false); }));
+    const open = () => fadeTo(sceneOf[target] ?? target), end = document.documentElement.scrollHeight - innerHeight;
+    if (scrollY >= end - 1) return open();
+    scrollTo({ top: end, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const t0 = performance.now(); // give up waiting after 1.5s (e.g. the user scrolls against it); opening anyway still beats a dead click
+    const wait = () => (scrollY >= end - 1 || performance.now() - t0 > 1500 ? open() : requestAnimationFrame(wait));
+    requestAnimationFrame(wait);
   };
   const close = () => setScene("");
+  const back = () => fadeTo("");
   // The coconut's letter was clicked: open a random puzzle, flying in from where the letter floated.
   const openLetter = (from: DOMRect) => {
-    if (scene || loading || fade.current) return false;
+    if (scene || fade.current) return false;
     setPuzzle(Math.floor(Math.random() * coconutPuzzles.length)); setLetterFrom(from); setScene("coconut");
     return true;
   };
   // The rickshaw's passenger was clicked: open the bug report, flying in from where they sit.
   const openReport = (from: DOMRect) => {
-    if (scene || loading || fade.current) return false;
+    if (scene || fade.current) return false;
     setReportFrom(from); setScene("bug");
     return true;
   };
@@ -112,7 +108,7 @@ export function MainMenu() {
     const key = (e: KeyboardEvent) => {
       if (!document.querySelector(".opening.done") || scene === "map" || fade.current) return; // menu keys only once the intro has landed; the map handles its own keys
       if (e.key === "Escape") {
-        if (document.querySelector('[role="dialog"][aria-modal="true"]')) return;
+        if (document.querySelector('[role="dialog"][aria-modal="true"], dialog:modal')) return;
         if (scene) { if (dramatic(scene)) fadeTo(""); else close(); }
       }
       if (!scene && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + menuItems.length) % menuItems.length); }
@@ -123,13 +119,15 @@ export function MainMenu() {
   });
 
   return (
-    <main className={`game${leaving ? " leaving" : ""}`}>
+    <main className={`game${leaving ? " leaving" : ""}${scene && dramatic(scene) && !veil ? " covered" : ""}`}>
       <CityBackdrop onLetter={openLetter} onReport={openReport} />
       <header className="brand">
         <p>WELCOME TO</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- the intro reads this element's box and fades it in; next/image would wrap it */}
         <h1><img className="brand-logo" src="/intro/brand-hacknitr.svg?v=2" width="694" height="175" alt="HackNITR" /></h1>
         <small>NATIONAL INSTITUTE OF TECHNOLOGY ROURKELA</small>
+        {/* the 8th edition as a full eight-star level */}
+        <p className="brand-stars" role="img" aria-label="Edition 8">{"★".repeat(8)}</p>
       </header>
       <div className="edition">DEFINITIVE<br />HACKATHON EXPERIENCE</div>
       <div className="location">ROURKELA <span>•</span> ODISHA</div>
@@ -137,13 +135,15 @@ export function MainMenu() {
       <button className="register-pill" onClick={() => go("REGISTER NOW")}>REGISTER <span>↗</span></button>
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
-        <div className={`scene-layer${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
-          {scene === "map" ? <EventMap onClose={() => fadeTo("")} /> : scene === "gallery" ? <GalleryExperience onClose={close} /> : scene === "sponsors" ? <SponsorsPage onClose={close} /> : scene === "timeline" ? <Timeline onClose={() => fadeTo("")} />
-            : scene === "about" ? <About onClose={close} />
-            : scene === "coconut" ? <CoconutPuzzle index={puzzle} from={letterFrom} onClose={close} /> : scene === "bug" ? <BugReport from={reportFrom} onClose={close} /> : <InfoScene title={scene} onClose={close} />}
+        <div className={`scene-layer${dramatic(scene) ? " zoom" : ""}${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
+          {scene === "map" ? <EventMap onClose={back} /> : scene === "gallery" ? <GalleryExperience onClose={back} /> : scene === "sponsors" ? <SponsorsPage onClose={back} /> : scene === "timeline" ? <Timeline onClose={back} />
+            : scene === "about" ? <About onClose={back} onOpen={go} />
+            : scene === "contact" ? <ContactPhone onClose={back} />
+            : scene === "tracks" ? <Tracks onClose={back} onRegister={() => go("REGISTER NOW")} />
+            : scene === "coconut" ? <CoconutPuzzle index={puzzle} from={letterFrom} onClose={close} /> : scene === "bug" ? <BugReport from={reportFrom} onClose={close} /> : <InfoScene title={scene} onClose={back} />}
+          {graded.has(scene) && <div className="postfx" aria-hidden="true" />}
         </div>
       )}
-      {loading && <LoadingScreen tip={tip} />}
       <div className={`veil${veil ? " on" : ""}`} aria-hidden="true" />
     </main>
   );

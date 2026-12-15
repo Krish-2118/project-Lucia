@@ -1,4 +1,3 @@
-import { routes } from "@/config/routes";
 import { MissionSelect } from "./MissionSelect";
 import { TracksIntro } from "./TracksIntro";
 import { TracksMotion } from "./TracksMotion";
@@ -110,15 +109,19 @@ const tracks = [
 ] as const;
 
 const steps = [
-  { title: "Pick a direction", description: "Choose a district or connect a few." },
+  { title: "Pick a direction", description: "Choose a track, or combine a few." },
   { title: "Make it yours", description: "Start with a problem you care about." },
   { title: "Build. Test. Repeat.", description: "Show the idea working, not just talking." },
 ] as const;
 
-/** Renders the mission grid and the Tracks-specific event artwork. */
-export function Tracks() {
+/** The menu's TRACKS scene: the mission grid and the Tracks artwork, scrolling inside its own overlay (the document under the menu is locked). */
+export function Tracks({ onClose, onRegister }: { onClose: () => void; onRegister: () => void }) {
   return (
-    <main className={styles.page}>
+    <div className={styles.overlay} role="region" aria-label="HACKNITR 8.0 Tracks">
+    <div className={styles.overlayBack}>
+      <button type="button" className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
+    </div>
+    <div className={styles.page}>
       <div className={styles.scenery} aria-hidden="true">
         <div className={styles.sceneViewport}>
           <div className={styles.sceneFocus}>
@@ -139,20 +142,14 @@ export function Tracks() {
       </div>
       <section className={styles.hero} aria-labelledby="tracks-heading">
         <div className={styles.container}>
-          <div className={styles.sector}>
-            <span>NIT Rourkela / Sector 02</span>
-            <span aria-hidden="true">02 / 08</span>
-          </div>
           <TracksIntro>
-            <p className={styles.label}>Six districts. Endless possibilities.</p>
+            <p className={styles.label}>Six tracks</p>
             <h1 id="tracks-heading">Choose your<br />mission.</h1>
             <p className={styles.introCopy}>
-              Pick the problem that keeps you curious. Bring your own angle, combine
-              disciplines, and build something worth staying up for.
+              Pick the problem that keeps you curious and build something worth staying up for.
             </p>
-            <p className={styles.label}>[ Final challenge briefs / Announcing soon ]</p>
             <a className={styles.explore} href="#mission-select">
-              Explore Tracks <span aria-hidden="true">↓</span>
+              See the tracks <span aria-hidden="true">↓</span>
             </a>
           </TracksIntro>
         </div>
@@ -160,7 +157,7 @@ export function Tracks() {
 
       <TracksMotion className={styles.field}>
         <div className={styles.container}>
-          <MissionSelect missions={tracks} registrationHref={routes.register.href} />
+          <MissionSelect missions={tracks} onRegister={onRegister} />
 
           <section
             className={styles.callout}
@@ -168,12 +165,10 @@ export function Tracks() {
             data-track-motion="callout"
           >
             <div>
-              <p className={styles.label}>No box big enough for your idea?</p>
-              <h2 id="open-innovation-heading">Then go off-script.</h2>
-              <p>Open Innovation is your blank canvas. Bring a problem worth solving.</p>
+              <h2 id="open-innovation-heading">Doesn&apos;t fit a track? <span className={styles.nowrap}>Go off-script.</span></h2>
             </div>
             <a className={styles.action} href="#open-innovation">
-              Start building <span aria-hidden="true">→</span>
+              Open Innovation <span aria-hidden="true">→</span>
             </a>
           </section>
 
@@ -193,6 +188,7 @@ export function Tracks() {
           </section>
         </div>
       </TracksMotion>
-    </main>
+    </div>
+    </div>
   );
 }

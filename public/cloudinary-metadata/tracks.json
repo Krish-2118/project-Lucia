@@ -1,0 +1,92 @@
+{
+  "assets": [
+    {
+      "id": "img_061",
+      "filename": "ai-and-machine-learning-sunset.webp",
+      "originalPath": "public/tracks/ai-and-machine-learning-sunset.webp",
+      "format": "webp",
+      "publicId": "tracks/ai-and-machine-learning-sunset",
+      "folder": "public/tracks",
+      "alt": "Sunset-themed illustration for the AI and Machine Learning track",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333241/tracks/ai-and-machine-learning-sunset.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_062",
+      "filename": "campus-street.webp",
+      "originalPath": "public/tracks/campus-street.webp",
+      "format": "webp",
+      "publicId": "tracks/campus-street",
+      "folder": "public/tracks",
+      "alt": "Illustrated campus street backdrop for the Tracks section",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/tracks/campus-street.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_063",
+      "filename": "education-and-access-sunset.webp",
+      "originalPath": "public/tracks/education-and-access-sunset.webp",
+      "format": "webp",
+      "publicId": "tracks/education-and-access-sunset",
+      "folder": "public/tracks",
+      "alt": "Sunset-themed illustration for the Education and Access track",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/tracks/education-and-access-sunset.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_064",
+      "filename": "healthtech-sunset.webp",
+      "originalPath": "public/tracks/healthtech-sunset.webp",
+      "format": "webp",
+      "publicId": "tracks/healthtech-sunset",
+      "folder": "public/tracks",
+      "alt": "Sunset-themed illustration for the HealthTech track",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/tracks/healthtech-sunset.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_065",
+      "filename": "off-script-panorama.webp",
+      "originalPath": "public/tracks/off-script-panorama.webp",
+      "format": "webp",
+      "publicId": "tracks/off-script-panorama",
+      "folder": "public/tracks",
+      "alt": "Panoramic illustration for the Off-Script track",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/tracks/off-script-panorama.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_066",
+      "filename": "open-innovation-sunset.webp",
+      "originalPath": "public/tracks/open-innovation-sunset.webp",
+      "format": "webp",
+      "publicId": "tracks/open-innovation-sunset",
+      "folder": "public/tracks",
+      "alt": "Sunset-themed illustration for the Open Innovation track",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333243/tracks/open-innovation-sunset.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_067",
+      "filename": "sustainability-sunset.webp",
+      "originalPath": "public/tracks/sustainability-sunset.webp",
+      "format": "webp",
+      "publicId": "tracks/sustainability-sunset",
+      "folder": "public/tracks",
+      "alt": "Sunset-themed illustration for the Sustainability track",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333244/tracks/sustainability-sunset.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_068",
+      "filename": "web3-and-decentralization-sunset.webp",
+      "originalPath": "public/tracks/web3-and-decentralization-sunset.webp",
+      "format": "webp",
+      "publicId": "tracks/web3-and-decentralization-sunset",
+      "folder": "public/tracks",
+      "alt": "Sunset-themed illustration for the Web3 and Decentralization track",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333244/tracks/web3-and-decentralization-sunset.webp",
+      "uploaded": true
+    }
+  ]
+}

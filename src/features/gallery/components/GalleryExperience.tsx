@@ -45,8 +45,8 @@ export function GalleryExperience({ onClose }: GalleryExperienceProps) {
       aria-label="HackNITR 8.0 Street Cruise Gallery"
     >
       <div className="gal-overlay-back-bar">
-        <button type="button" className="back" onClick={onClose}>
-          ← MAIN MENU <kbd>ESC</kbd>
+        <button type="button" className="back" aria-label="Main menu" onClick={onClose}>
+          ← <kbd>ESC</kbd>
         </button>
       </div>
 

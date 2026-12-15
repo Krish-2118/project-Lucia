@@ -161,7 +161,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
           {/* Layer 4 & 5: Cleaned cityscape plate + window lights + 22 sponsor billboards */}
           <motion.div className="vc-layer-city" style={{ y: skylineY }}>
             <Image
-              src="/assets/vice-city-plate.jpg"
+              src="/sponsors/vice-city-plate.jpg"
               alt="HackNITR 8.0 Vice City sunset skyline covered with sponsor billboards"
               width={1024}
               height={576}
@@ -201,7 +201,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
 
           {/* Subtle scroll prompt */}
           <a href="#tier-title" className="vc-scroll-cue">
-            <span>EXPLORE SPONSOR DISTRICTS</span>
+            <span>MEET THE SPONSORS</span>
             <span className="vc-scroll-chev" aria-hidden="true">
               ↓
             </span>
@@ -230,11 +230,9 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <span className="vc-tier-district">{tierMeta.district}</span>
                   <h2 id={`heading-${tierMeta.id}`} className="vc-tier-title">
                     {tierMeta.title}
                   </h2>
-                  <p className="vc-tier-subtitle">{tierMeta.subtitle}</p>
                 </motion.header>
 
                 <div className={`vc-tier-billboards vc-tier-billboards--${tierMeta.id}`}>
@@ -262,13 +260,6 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
                         }}
                       >
                         <div className="vc-showcase-palm-art" aria-hidden="true" />
-                        <div className="vc-showcase-top">
-                          <span className="vc-showcase-badge">
-                            {tierMeta.title.replace(" SPONSORS", "")}
-                          </span>
-                          <span className="vc-showcase-loc">{sponsor.tagline}</span>
-                        </div>
-
                         <div className="vc-showcase-logo-wrap">
                           <SponsorArtwork sponsor={sponsor} variant="showcase" />
                         </div>
@@ -294,7 +285,6 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
               viewport={{ once: true, amount: 0.3 }}
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
             >
-              <span className="vc-tier-district">HACKNITR 8.0 // PARTNERSHIP DESK</span>
               <h2 className="vc-cta-heading">PUT YOUR BRAND ON THE SKYLINE</h2>
               <p className="vc-cta-copy">
                 Join the organizations backing 1,000+ builders at HackNITR 8.0.
@@ -311,10 +301,6 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
                 </a>
               </div>
             </motion.div>
-
-            <footer className="vc-page-footer">
-              <span>HACKNITR 8.0 // OUR SPONSORS</span>
-            </footer>
           </section>
         </div>
       </main>

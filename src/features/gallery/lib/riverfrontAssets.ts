@@ -5,6 +5,8 @@
  * day + night offscreen `<canvas>` pairs (zero `getImageData` inside RAF).
  */
 
+import { cdn } from "@/lib/cdn";
+
 export interface SpritePair {
   day: HTMLCanvasElement;
   night: HTMLCanvasElement;
@@ -44,9 +46,10 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = "async";
+    img.crossOrigin = "anonymous"; // Cloudinary sends CORS headers; without this the canvas trim (getImageData) is blocked
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`Failed to load riverfront asset: ${src}`));
-    img.src = src;
+    img.src = cdn(src);
   });
 }
 

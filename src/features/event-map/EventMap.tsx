@@ -141,6 +141,7 @@ export function EventMap({ onClose }: { onClose: () => void }) {
       </div>
 
       <header className="emap-head">
+        <button className="back emap-back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
         <p className="emap-title">HACKNITR <b>8.0</b></p>
         <p className="emap-status"><b>OpenCode presents</b><span>{day ? `Day ${day}` : "Both days"} · Dates TBA</span><span>NIT Rourkela</span></p>
         <nav className="emap-tabs" aria-label="Schedule day">

@@ -10,7 +10,7 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run lint && npm run typecheck",
-    "art": "node assets/cut-layers.mjs"
+    "art": "node scripts/cut-layers.mjs"
   },
   "dependencies": {
     "framer-motion": "^15.0.2",

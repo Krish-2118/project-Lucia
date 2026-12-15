@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import * as layout from "@/content/scene-layout";
+import { cdn } from "@/lib/cdn";
 import "./loader.css";
 
 // Everything the intro and menu draw: scene layers, train, track, birds, wordmark and its mask.
@@ -10,7 +11,7 @@ for (const set of [layout.scene, layout.backdrop]) {
   for (const item of set.items) if (typeof item === "object") layerNames.add(item.name);
   for (const [sprite] of set.birds) layerNames.add(`bird-${sprite}`);
 }
-const assets = [...[...layerNames].map((n) => `/intro/layers/${n}.webp`), "/intro/brand-hacknitr.svg?v=2", "/intro/mask-hacknitr.svg"];
+const assets = [...[...layerNames].map((n) => cdn(`/intro/layers/${n}.webp`)), "/intro/brand-hacknitr.svg?v=2", "/intro/mask-hacknitr.svg"];
 
 const MIN_MS = 3000; // never just flash: the badge always holds at least 3s
 const MAX_MS = 15000; // a stalled request must not trap the visitor

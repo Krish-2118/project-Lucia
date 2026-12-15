@@ -1,8 +1,6 @@
 /* ------------------------------------------------------------------
-   About page tokens + the shared header/footer restyled for this page
-   (same approach as Tracks: scoped with :has so other pages are untouched).
+   About page tokens
    ------------------------------------------------------------------ */
-:global(body):has(> .page),
 .page,
 .overlayScroll,
 .eggLayer {
@@ -15,28 +13,24 @@
   --about-paper: #fff6e8;
   --about-lilac: #d3a6ee;
   --about-violet: #6a2fb5;
-  --about-display: var(--font-anton), Impact, sans-serif; /* same heading face as Tracks and the menu */
+  --about-display: var(--font-anton), Impact, sans-serif; /* same heading face as the menu */
   --about-label: var(--font-barlow), "Arial Narrow", sans-serif;
   --about-body: var(--font-about-body), system-ui, sans-serif;
   --about-frame: 90rem;
   --about-gutter: max(1.25rem, 5vw, calc((100% - var(--about-frame)) / 2));
-  /* Header/footer gutter matches the Tracks page exactly. */
-  --about-bar-gutter: max(1.25rem, 5.6vw, calc((100% - 88rem) / 2));
   /* Angled "neon" plate used by every primary button on the page. */
   --about-plate: polygon(.9rem 0, calc(100% - .9rem) 0, 100% 50%, calc(100% - .9rem) 100%, .9rem 100%, 0 50%);
   color: var(--about-ink);
 }
 
-:global(body):has(> .page) > :global(footer),
-.overlayFooter {
-  border-color: var(--pink);
-  padding: 2rem var(--about-bar-gutter);
-  color: #fff8ef;
-  background: linear-gradient(145deg, var(--purple), var(--ink));
-  font-family: var(--about-label);
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+/* The calls to action open menu scenes, so they are buttons styled as the links they were. Zero specificity: each class's own rules win. */
+:where(.missionButton, .posterLink, .captainLink) {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
 }
 
 /* ------------------------------------------------------------------
@@ -70,9 +64,6 @@
 /* Shared type */
 .kicker,
 .sectionKicker,
-.intelKicker,
-.note,
-.caption,
 .venueTag {
   margin: 0;
   font-family: var(--about-label);
@@ -82,9 +73,23 @@
   white-space: pre-wrap;
 }
 
+/* Section labels: small, spaced caps after a short pink rule. */
 .sectionKicker {
-  color: var(--about-violet);
-  font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  color: var(--about-pink);
+  font-size: clamp(.9rem, 1.05vw, 1.05rem);
+  letter-spacing: .16em;
+}
+
+.sectionKicker::before {
+  content: "";
+  flex: none;
+  width: 1.8em;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
 }
 
 .title,
@@ -137,7 +142,7 @@
 .heroCity {
   position: absolute;
   inset: -6% 0 0;
-  background: url("/about/hero-city.webp") 35% 100% / cover no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_auto,q_auto/about/hero-city") 35% 100% / cover no-repeat;
 }
 
 /* The top bar's own yellow-to-teal gradient, carried down into the picture and faded out, so bar and hero blend. */
@@ -174,14 +179,14 @@
   left: 30%;
   width: 2.2rem;
   aspect-ratio: 160 / 122;
-  background: url("/intro/layers/bird-3.webp") center / contain no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/bird-3") center / contain no-repeat;
 }
 
 .bird + .bird {
   top: 13%;
   left: 34%;
   width: 1.6rem;
-  background-image: url("/intro/layers/bird-4.webp");
+  background-image: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/bird-4");
 }
 
 .hud {
@@ -203,8 +208,7 @@
   filter: drop-shadow(0 2px 6px #1e0f3d73);
 }
 
-.wanted,
-.money {
+.wanted {
   margin: 0;
   line-height: 1;
 }
@@ -220,11 +224,6 @@
   text-shadow: 0 0 2px var(--white);
 }
 
-.money {
-  font-family: var(--about-label);
-  font-size: 1.875rem;
-  font-weight: 800;
-}
 
 .heroInner {
   display: grid;
@@ -268,8 +267,7 @@
   max-width: 49.4rem;
 }
 
-.missionButton,
-.registerButton {
+.missionButton {
   display: inline-flex;
   align-items: center;
   gap: 1rem;
@@ -290,8 +288,7 @@
   font-size: 1.4375rem;
 }
 
-.missionButton span,
-.registerButton span {
+.missionButton span {
   font-family: Arial, sans-serif;
   font-weight: 400;
 }
@@ -307,10 +304,6 @@
   box-shadow: 0 14px 34px #39108026;
 }
 
-.intelKicker {
-  font-size: 1.25rem;
-  line-height: 1.45;
-}
 
 .intelTitle {
   padding-bottom: .625rem;
@@ -504,7 +497,7 @@
   position: absolute;
   z-index: -1;
   aspect-ratio: 1.86;
-  background: url("/intro/layers/clouds.webp") left top / 200% 200% no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/clouds") left top / 200% 200% no-repeat;
   opacity: .75;
   pointer-events: none;
 }
@@ -542,20 +535,6 @@
   border-radius: calc(1rem - 3px);
 }
 
-.caption {
-  position: absolute;
-  left: 1.125rem;
-  bottom: 1.125rem;
-  z-index: 1;
-  width: max-content;
-  max-width: 70%;
-  padding: .45rem .75rem;
-  border: 2px solid var(--about-ink);
-  border-radius: .5rem;
-  background: var(--about-paper);
-  box-shadow: 2px 2px 0 var(--about-ink);
-  font-size: .8rem;
-}
 
 /* GTA-style minimap, drawn in CSS */
 .minimap {
@@ -767,10 +746,6 @@
   text-shadow: 3px 3px 0 var(--about-lilac);
 }
 
-.note {
-  color: var(--about-violet);
-  font-size: 1.0625rem;
-}
 
 /* ------------------------------------------------------------------
    Closing call to action (layered from the intro art)
@@ -786,7 +761,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("/intro/layers/sky.webp") center 80% / cover no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/sky") center 80% / cover no-repeat;
 }
 
 .closingFog {
@@ -803,7 +778,7 @@
   position: absolute;
   inset: auto 0 0;
   height: 24%;
-  background: url("/intro/layers/river.webp") center top / cover no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/river") center top / cover no-repeat;
 }
 
 /* The gallery's coloured bridge (a trimmed, lighter copy in public/about/), in front of the monuments */
@@ -813,7 +788,7 @@
   bottom: 11%;
   width: 60%;
   aspect-ratio: 2000 / 422;
-  background: url("/about/bridge.webp") center bottom / contain no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_auto,q_auto/about/bridge") center bottom / contain no-repeat;
 }
 
 /* A second span of the same bridge to the left, sharing the brick tower in the middle, so the bridge crosses
@@ -847,7 +822,7 @@
   bottom: calc(var(--bank-bottom, 20%) - 1%);
   width: 16%;
   aspect-ratio: 2560 / 1147;
-  background: url("/intro/layers/bush-cluster.webp") center bottom / contain no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/bush-cluster") center bottom / contain no-repeat;
 }
 
 .closingBush + .closingBush {
@@ -862,7 +837,7 @@
   bottom: calc(var(--bank-bottom, 20%) + 2%);
   width: 34%;
   aspect-ratio: 2062 / 1440;
-  background: url("/intro/layers/palace.webp") center bottom / contain no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/palace") center bottom / contain no-repeat;
 }
 
 .closingArch {
@@ -871,7 +846,7 @@
   bottom: calc(var(--bank-bottom, 20%) + 2%);
   width: 17%;
   aspect-ratio: 1321 / 1440;
-  background: url("/intro/layers/arch.webp") center bottom / contain no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/arch") center bottom / contain no-repeat;
 }
 
 /* The cruise boat sails across the river (this box moves); the button inside is the clickable art and bobs on the water. */
@@ -910,47 +885,18 @@
   font-weight: 600;
 }
 
-.closingActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 2rem;
-}
 
-.registerButton {
-  justify-content: center;
-  min-width: 21.2rem;
-  min-height: 4.35rem;
-  padding-inline: 3.25rem;
-  font-size: 1.72rem;
-}
 
-.registerButton span {
-  font-size: 2.2rem;
-  line-height: 1;
-}
 
-.timelineLink {
-  color: var(--about-ink);
-  font-family: var(--about-label);
-  font-size: 1.6rem;
-  font-weight: 800;
-  text-transform: uppercase;
-}
 
 /* ------------------------------------------------------------------
    Focus
    ------------------------------------------------------------------ */
-.missionButton:focus-visible,
-.registerButton:focus-visible {
+.missionButton:focus-visible {
   outline: none;
   filter: drop-shadow(0 0 .2rem var(--about-gold)) drop-shadow(0 0 .6rem var(--about-pink));
 }
 
-.timelineLink:focus-visible {
-  outline: 3px solid var(--about-pink);
-  outline-offset: 4px;
-}
 
 /* ------------------------------------------------------------------
    Responsive (follows the v7 mobile frame)
@@ -1003,7 +949,6 @@
   }
 
   .wanted { font-size: 1.4rem; }
-  .money { font-size: 1.3rem; }
 
   .missionButton {
     padding-inline: 1.5rem;
@@ -1011,10 +956,6 @@
     white-space: nowrap;
   }
 
-  .caption {
-    width: 55%;
-    font-size: .75rem;
-  }
 
   .map {
     width: 5.5rem;
@@ -1048,16 +989,7 @@
     padding: 1.5rem;
   }
 
-  .registerButton {
-    min-width: 0;
-    min-height: 3.5rem;
-    padding-inline: 2rem;
-    font-size: 1.3rem;
-  }
 
-  .timelineLink {
-    font-size: 1.2rem;
-  }
 }
 
 /* Phones: the captain's bubble stays on screen, in the right corner, clear of the timeline link. */
@@ -1086,21 +1018,13 @@
 
 /* Phones: at least 44px to tap. The extra area is invisible, so nothing looks bigger. */
 @media (max-width: 48rem) {
-  :global(body):has(> .page) > :global(footer) :global(a),
-  .overlayFooter a,
-  .overlayFooter button,
   .wanted,
-  .gpsTag,
-  .timelineLink {
+  .gpsTag {
     position: relative;
   }
 
-  :global(body):has(> .page) > :global(footer) :global(a)::after,
-  .overlayFooter a::after,
-  .overlayFooter button::after,
   .wanted::after,
-  .gpsTag::after,
-  .timelineLink::after {
+  .gpsTag::after {
     content: "";
     position: absolute;
     top: 50%;
@@ -1108,12 +1032,6 @@
     width: max(100%, 44px);
     height: 44px;
     translate: -50% -50%;
-  }
-
-  /* Wrapped link rows sit far enough apart that their tap areas don't overlap. */
-  :global(body):has(> .page) > :global(footer) :global(ul),
-  .overlayFooter ul {
-    row-gap: 1.25rem;
   }
 }
 
@@ -1163,8 +1081,7 @@
   }
 
   .valueCard,
-  .missionButton,
-  .registerButton {
+  .missionButton {
     transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
   }
 
@@ -1174,22 +1091,17 @@
     box-shadow: 9px 9px 0 var(--about-ink);
   }
 
-  .missionButton:hover,
-  .registerButton:hover {
+  .missionButton:hover {
     transform: translateY(-2px);
     filter: drop-shadow(0 0 .7rem #d62991a6);
   }
 
-  .missionButton span,
-  .registerButton span,
-  .timelineLink span {
+  .missionButton span {
     display: inline-block;
     transition: transform .2s ease;
   }
 
-  .missionButton:hover span,
-  .registerButton:hover span,
-  .timelineLink:hover span {
+  .missionButton:hover span {
     transform: translateX(4px);
   }
 
@@ -1594,44 +1506,11 @@
   height: 0;
 }
 
-/* A cream pill with an ink outline and a hard shadow, like the page's cards. */
+/* looks: the shared .back chip in main-menu.css; only its place is set here */
 .overlayBack button {
   position: absolute;
   top: 1.5rem; /* the same row as the wanted stars */
   left: var(--about-gutter); /* the same left edge as the logo and the text */
-  min-height: 44px;
-  padding: 0 1.1rem;
-  border: 2.5px solid var(--about-ink);
-  border-radius: 999px;
-  background: var(--about-paper);
-  box-shadow: 0 4px 0 var(--about-ink);
-  color: var(--about-ink);
-  font: 800 .9rem var(--about-label);
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: translate .12s, box-shadow .12s;
-}
-
-.overlayBack button:active {
-  translate: 0 3px;
-  box-shadow: 0 1px 0 var(--about-ink);
-}
-
-.overlayBack button:focus-visible {
-  outline: 3px solid var(--about-pink);
-  outline-offset: 3px;
-}
-
-.overlayBack button kbd {
-  margin-left: .9rem;
-  color: var(--about-pink);
-}
-
-@media (max-width: 48rem) {
-  .overlayBack button kbd {
-    display: none; /* phones have no Esc key */
-  }
 }
 
 /* Room for that button above the hero's logo. */
@@ -1651,10 +1530,3 @@
   }
 }
 
-/* In the menu, "Home" is a button (it returns to the menu); make it read exactly like the links. */
-.overlayFooter button {
-  font: inherit;
-  letter-spacing: inherit;
-  text-transform: inherit;
-  cursor: pointer;
-}

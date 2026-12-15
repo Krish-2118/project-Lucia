@@ -1,23 +1,7 @@
 // The metro's two sounds, synthesised on the spot: no audio files, no autoplay.
 // Both run only from a click, so the browser's gesture rules are happy.
 
-let context: AudioContext | null = null;
-
-function audio(): AudioContext | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const Ctor =
-      window.AudioContext ??
-      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return null;
-    if (!context || context.state === "closed") context = new Ctor();
-    if (context.state === "suspended") void context.resume();
-    return context;
-  } catch {
-    // Audio is a garnish: a blocked or broken context must never break the egg.
-    return null;
-  }
-}
+import { audio } from "@/lib/audio";
 
 /** A short, low three-tone horn. Quiet enough to sit under everything else. */
 export function playTrainHorn() {

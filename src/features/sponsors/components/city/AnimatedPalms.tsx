@@ -10,7 +10,7 @@ export const AnimatedPalms: React.FC = () => {
     <div className="vc-palms-layer" aria-hidden="true">
       <div className="vc-palm-sway vc-palm-sway--left">
         <Image
-          src="/assets/vice-city-plate.jpg"
+          src="/sponsors/vice-city-plate.jpg"
           alt=""
           width={1024}
           height={576}
@@ -19,7 +19,7 @@ export const AnimatedPalms: React.FC = () => {
       </div>
       <div className="vc-palm-sway vc-palm-sway--right">
         <Image
-          src="/assets/vice-city-plate.jpg"
+          src="/sponsors/vice-city-plate.jpg"
           alt=""
           width={1024}
           height={576}
