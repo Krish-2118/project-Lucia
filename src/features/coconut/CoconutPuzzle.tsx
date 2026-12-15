@@ -9,7 +9,7 @@ import "./coconut.css";
 const normal = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 // Opened by the menu when the coconut's letter is clicked: the shared letter pop-up (src/components/ui/letter) flies the letter in from
-// where it floated (from) and opens it into the puzzle card. Same frame as the menu's info scenes, so ESC and "← MAIN MENU" close it.
+// where it floated (from) and opens it into the puzzle card. Same frame as the menu's info scenes, so ESC and the ← button close it.
 export function CoconutPuzzle({ index, from, onClose }: { index: number; from: DOMRect | null; onClose: () => void }) {
   const puzzle = coconutPuzzles[index % coconutPuzzles.length];
   const [answer, setAnswer] = useState(""), [solved, setSolved] = useState(false), [misses, setMisses] = useState(0);
@@ -24,7 +24,7 @@ export function CoconutPuzzle({ index, from, onClose }: { index: number; from: D
 
   return (
     <LetterReveal className="scene info-scene" from={from} aria-labelledby="coco-title" onOpened={() => input.current?.focus({ preventScroll: true })}>
-      <button className="back" onClick={onClose}>← MAIN MENU <kbd>ESC</kbd></button>
+      <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
       <p className="eyebrow">{solved ? "PUZZLE SOLVED" : coconutCopy.eyebrow}</p>
       <h2 id="coco-title">{coconutCopy.title}</h2>
       {solved ? (

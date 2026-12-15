@@ -53,8 +53,6 @@ export interface SponsorEntry {
 export interface TierMeta {
   id: SponsorTier;
   title: string;
-  subtitle: string;
-  district: string;
 }
 
 export const HACKNITR_NAV = {
@@ -75,32 +73,22 @@ export const TIER_METADATA: TierMeta[] = [
   {
     id: 'title',
     title: 'TITLE SPONSORS',
-    subtitle: 'Commanding the skyline waterfront & central bridge',
-    district: 'WATERFRONT PLAZA',
   },
   {
     id: 'platinum',
     title: 'PLATINUM SPONSORS',
-    subtitle: 'Towering rooftop & skyline mega-displays',
-    district: 'NORTH & EAST TOWERS',
   },
   {
     id: 'gold',
     title: 'GOLD SPONSORS',
-    subtitle: 'Vertical skyscraper wraps & boulevard marquees',
-    district: 'SUNSET BOULEVARD',
   },
   {
     id: 'silver',
     title: 'SILVER SPONSORS',
-    subtitle: 'Mid-rise illuminated facades across the financial core',
-    district: 'MIDTOWN DISTRICT',
   },
   {
     id: 'partner',
     title: 'COMMUNITY PARTNERS',
-    subtitle: 'Street-level promenades, bridge arches & harbor fronts',
-    district: 'HARBOR PROMENADE',
   },
 ];
 

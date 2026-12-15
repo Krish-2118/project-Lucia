@@ -3,13 +3,8 @@
 .scene.timeline{--ease:cubic-bezier(.22,.8,.24,1);position:relative;padding:0 0 22vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   background:
     linear-gradient(rgb(255 255 255/.03) 1px,transparent 1px) 0 0/64px 64px,
-    linear-gradient(90deg,rgb(255 255 255/.03) 1px,transparent 1px) 0 0/64px 64px,#050505;
-  animation:tl-scene-in 1.5s cubic-bezier(.2,.7,.2,1) both}
-/* same entrance and exit as the event map (event-map.css .emap) */
-@keyframes tl-scene-in{from{opacity:0;transform:scale(1.18);filter:blur(16px)}to{opacity:1;transform:none;filter:none}}
-/* solid layer: the menu (and its HACKNITR logo) must not show through while the timeline fades up from black */
-.scene-layer:has(>.timeline){background:#050505;backdrop-filter:none}
-.scene-layer.closing .timeline{transform:scale(1.08);filter:blur(12px);transition:transform .8s ease-in,filter .8s ease-in}
+    linear-gradient(90deg,rgb(255 255 255/.03) 1px,transparent 1px) 0 0/64px 64px,#050505}
+/* entrance/exit zoom: the shared .scene-layer.zoom rules in main-menu.css */
 
 /* header stays pinned while the road scrolls under it */
 .tl-head{position:sticky;top:0;z-index:5;display:flex;align-items:flex-end;gap:32px;padding:4vh 6vw 3vh;background:#050505;box-shadow:0 18px 24px 6px #050505}

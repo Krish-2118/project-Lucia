@@ -8,8 +8,8 @@ interface HackNitrHeaderProps {
 export const HackNitrHeader = ({ onClose }: HackNitrHeaderProps) =>
   onClose ? (
     <header className="vc-header">
-      <button type="button" className="back" onClick={onClose}>
-        ← MAIN MENU <kbd>ESC</kbd>
+      <button type="button" className="back" aria-label="Main menu" onClick={onClose}>
+        ← <kbd>ESC</kbd>
       </button>
     </header>
   ) : null;

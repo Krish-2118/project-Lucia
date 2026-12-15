@@ -1,23 +1,7 @@
 // The auto's two short horn blasts, synthesised on the spot: no audio files, no autoplay.
 // It only ever runs from a tap, so the browser's gesture rules are happy.
 
-let context: AudioContext | null = null;
-
-function audio(): AudioContext | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const Ctor =
-      window.AudioContext ??
-      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctor) return null;
-    if (!context || context.state === "closed") context = new Ctor();
-    if (context.state === "suspended") void context.resume();
-    return context;
-  } catch {
-    // A blocked or broken context must never break the egg.
-    return null;
-  }
-}
+import { audio } from "@/lib/audio";
 
 /** The classic two-beep auto horn. Quiet enough to sit under everything else. */
 export function playRickshawHorn() {

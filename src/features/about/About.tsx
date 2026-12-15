@@ -1,7 +1,5 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { routes } from "@/config/routes";
 import { AboutBoat, AboutWanted } from "./AboutEggs";
 import { AboutMotion } from "./AboutMotion";
 import { AboutGps } from "./AboutGps";
@@ -24,27 +22,26 @@ const gps = { destination: "HACKNITR 8.0", place: "NIT Rourkela" } as const;
 const values = [
   {
     title: "Break the default",
-    body: "Question the obvious. Build beyond the brief. The interesting ideas live off the main road.",
+    body: "Question the obvious. The interesting ideas live off the main road.",
   },
   {
     title: "Find your people",
-    body: "Different skills. Shared ambition. Bring your perspective and make room for someone else’s.",
+    body: "Different skills, shared ambition. Make room for someone else’s perspective.",
   },
   {
     title: "Ship something real",
-    body: "Make it tangible. Test it, learn from it, and show the world what your crew can do.",
+    body: "Make it tangible, test it, and show what your crew can do.",
   },
 ] as const;
 
 /**
  * The About page: mission briefing hero, the story, how we build, the venue and the closing call to action.
- * On /about it is the page itself; the home menu opens it in an overlay by passing onClose (like Sponsors).
+ * The home menu opens it in an overlay. Its calls to action open other menu scenes through onOpen (a menu item, e.g. "TIMELINE").
  */
-export function About({ onClose }: { onClose?: () => void }) {
-  // Inside the menu the page sits within the menu's own <main>, so it renders as a plain section there.
-  const Root = onClose ? "div" : "main";
-  const page = (
-    <Root className={`${styles.page} ${aboutBody.variable}`}>
+export function About({ onClose, onOpen }: { onClose: () => void; onOpen: (target: string) => void }) {
+  return (
+    <AboutOverlay onClose={onClose}>
+    <div className={`${styles.page} ${aboutBody.variable}`}>
       <AboutParallax className={styles.hero} labelledBy="about-heading">
         <div className={styles.heroArt} aria-hidden="true">
           <span className={styles.heroCity} />
@@ -57,18 +54,14 @@ export function About({ onClose }: { onClose?: () => void }) {
         <img className={styles.heroLogo} src="/intro/brand-hacknitr.svg" width={694} height={175} alt="HACKNITR" />
 
         <div className={styles.hud}>
-          <AboutWanted />
-          <p className={styles.money} aria-hidden="true">
-            ₹ 08,00,000
-          </p>
+          <AboutWanted onRegister={() => onOpen("REGISTER NOW")} />
         </div>
 
         <div className={styles.heroInner}>
           <div className={styles.heroCopy}>
             <p className={styles.kicker}>
-              <span>Mission briefing&nbsp;&nbsp;/&nbsp;&nbsp;Eighth edition</span>
               <span className={styles.levelBadge}>
-                <span aria-hidden="true">★</span> Level up · LVL 8
+                <span aria-hidden="true">★</span> Edition 08
               </span>
             </p>
             <h1 id="about-heading" className={styles.title}>
@@ -76,20 +69,15 @@ export function About({ onClose }: { onClose?: () => void }) {
               <br />
               the new world.
             </h1>
-            <p className={styles.lead}>
-              Where bold ideas meet a city that never logs off.
-              <br />
-              Enter HACKNITR 8.0: a new playground for fearless builders.
-            </p>
-            <Link href={routes.tracks.href} className={styles.missionButton}>
-              Choose your mission <span aria-hidden="true">→</span>
-            </Link>
+            <p className={styles.lead}>Where bold ideas meet a city that never logs off.</p>
+            <button type="button" onClick={() => onOpen("EVENT MAP")} className={styles.missionButton}>
+              Explore the venue <span aria-hidden="true">→</span>
+            </button>
           </div>
 
           <aside className={styles.intel} aria-labelledby="intel-heading">
-            <p className={styles.intelKicker}>[ Event intel ]</p>
             <h2 id="intel-heading" className={styles.intelTitle}>
-              HACKNITR 8.0 at a glance
+              At a glance
             </h2>
             <dl className={styles.intelList}>
               {eventIntel.map((row) => (
@@ -109,13 +97,12 @@ export function About({ onClose }: { onClose?: () => void }) {
         <section className={styles.story} aria-labelledby="story-heading" data-about-motion>
           <figure className={styles.storyArt}>
             <Image
-              src="/tracks/campus-street.webp"
+              src="/about/campus-street.webp"
               alt="A palm-lined campus street leading into the city at sunset"
               fill
               sizes="(max-width: 64rem) 100vw, 40vw"
               className={styles.cover}
             />
-            <figcaption className={styles.caption}>World-building&nbsp;&nbsp;/&nbsp;&nbsp;Rourkela reimagined</figcaption>
             <div className={styles.minimap} aria-hidden="true">
               <div className={styles.map}>
                 <span className={styles.northLabel}>N</span>
@@ -130,26 +117,22 @@ export function About({ onClose }: { onClose?: () => void }) {
           </figure>
 
           <div className={styles.storyCopy}>
-            <p className={styles.sectionKicker}>{"// The story"}</p>
+            <p className={styles.sectionKicker}>The story</p>
             <h2 id="story-heading" className={styles.sectionTitle}>
               Not just an event.
               <br />
               A culture of building.
             </h2>
             <p className={styles.body}>
-              HACKNITR brings curious minds into the same room to question what exists and prototype what comes
-              next. Code, design and bold experimentation share the same streets here.
-            </p>
-            <p className={styles.body}>
-              You bring the idea. Find your crew, follow a new direction, and turn a rough concept into something
-              people can experience.
+              HACKNITR brings curious minds into one room to question what exists and prototype what comes next.
+              You bring the idea; leave with something people can actually use.
             </p>
           </div>
         </section>
 
         <section className={styles.values} aria-labelledby="values-heading">
           <h2 id="values-heading" className={styles.sectionKicker}>
-            {"// How we build"}
+            How we build
           </h2>
           <Image
             src="/intro/layers/temple.webp"
@@ -181,23 +164,20 @@ export function About({ onClose }: { onClose?: () => void }) {
         <section className={styles.venue} aria-labelledby="venue-heading" data-about-motion>
           <div className={styles.venueArt}>
             <Image
-              src="/tracks/web3-and-decentralization-sunset.webp"
+              src="/about/web3-and-decentralization-sunset.webp"
               alt="The Rourkela steel plant glowing at sunset"
               fill
               sizes="(max-width: 48rem) 100vw, 32vw"
               className={styles.cover}
             />
-            <p className={styles.venueTag}>[&nbsp;&nbsp;Spawn point&nbsp;&nbsp;/&nbsp;&nbsp;Rourkela&nbsp;&nbsp;]</p>
+            <p className={styles.venueTag}>Spawn point</p>
           </div>
           <div className={styles.venueCopy}>
-            <p className={styles.sectionKicker}>{"// Where it all comes together"}</p>
+            <p className={styles.sectionKicker}>The venue</p>
             <h2 id="venue-heading" className={styles.venueTitle}>
               NIT Rourkela
             </h2>
-            <p className={styles.body}>
-              A campus of makers, a city of possibilities. The next chapter of HACKNITR begins here in Odisha.
-            </p>
-            <p className={styles.note}>Event dates &amp; on-ground details&nbsp;&nbsp;/&nbsp;&nbsp;Announcing soon</p>
+            <p className={styles.body}>A campus of makers in the heart of Odisha&apos;s steel city.</p>
           </div>
         </section>
       </AboutMotion>
@@ -213,7 +193,7 @@ export function About({ onClose }: { onClose?: () => void }) {
           <span className={styles.closingBush} />
           <span className={styles.closingBridge} />
         </div>
-        <AboutBoat />
+        <AboutBoat onRegister={() => onOpen("REGISTER NOW")} />
         {/* The haze over the left of the scene sits above the boat, so it sails out of the fog. */}
         <span className={styles.closingFog} aria-hidden="true" />
         <div className={styles.closingInner}>
@@ -222,19 +202,10 @@ export function About({ onClose }: { onClose?: () => void }) {
             <br />
             starts here.
           </h2>
-          <p className={styles.closingLead}>Bring your crew to NIT Rourkela and build something the city remembers.</p>
-          <div className={styles.closingActions}>
-            <Link href={routes.register.href} className={styles.registerButton}>
-              Register now <span aria-hidden="true">→</span>
-            </Link>
-            <Link href={routes.schedule.href} className={styles.timelineLink}>
-              See the mission timeline <span aria-hidden="true">→</span>
-            </Link>
-          </div>
+          <p className={styles.closingLead}>Bring your crew. Build something the city remembers.</p>
         </div>
       </section>
-    </Root>
+    </div>
+    </AboutOverlay>
   );
-
-  return onClose ? <AboutOverlay onClose={onClose}>{page}</AboutOverlay> : page;
 }

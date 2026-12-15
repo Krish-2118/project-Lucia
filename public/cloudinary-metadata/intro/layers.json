@@ -1,0 +1,213 @@
+{
+  "assets": [
+    {
+      "id": "img_010",
+      "filename": "arch.webp",
+      "originalPath": "public/intro/layers/arch.webp",
+      "format": "webp",
+      "publicId": "intro/layers/arch",
+      "folder": "public/intro/layers",
+      "alt": "Archway foreground layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333193/intro/layers/arch.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_011",
+      "filename": "bird-1.webp",
+      "originalPath": "public/intro/layers/bird-1.webp",
+      "format": "webp",
+      "publicId": "intro/layers/bird-1",
+      "folder": "public/intro/layers",
+      "alt": "Flying bird silhouette layer 1 for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333192/intro/layers/bird-1.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_012",
+      "filename": "bird-3.webp",
+      "originalPath": "public/intro/layers/bird-3.webp",
+      "format": "webp",
+      "publicId": "intro/layers/bird-3",
+      "folder": "public/intro/layers",
+      "alt": "Flying bird silhouette layer 3 for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333193/intro/layers/bird-3.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_013",
+      "filename": "bird-4.webp",
+      "originalPath": "public/intro/layers/bird-4.webp",
+      "format": "webp",
+      "publicId": "intro/layers/bird-4",
+      "folder": "public/intro/layers",
+      "alt": "Flying bird silhouette layer 4 for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333193/intro/layers/bird-4.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_014",
+      "filename": "bird-5.webp",
+      "originalPath": "public/intro/layers/bird-5.webp",
+      "format": "webp",
+      "publicId": "intro/layers/bird-5",
+      "folder": "public/intro/layers",
+      "alt": "Flying bird silhouette layer 5 for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333194/intro/layers/bird-5.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_015",
+      "filename": "bridge.webp",
+      "originalPath": "public/intro/layers/bridge.webp",
+      "format": "webp",
+      "publicId": "intro/layers/bridge",
+      "folder": "public/intro/layers",
+      "alt": "Bridge layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/intro/layers/bridge.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_016",
+      "filename": "bush-cluster.webp",
+      "originalPath": "public/intro/layers/bush-cluster.webp",
+      "format": "webp",
+      "publicId": "intro/layers/bush-cluster",
+      "folder": "public/intro/layers",
+      "alt": "Foliage bush cluster layer for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/intro/layers/bush-cluster.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_017",
+      "filename": "clouds.webp",
+      "originalPath": "public/intro/layers/clouds.webp",
+      "format": "webp",
+      "publicId": "intro/layers/clouds",
+      "folder": "public/intro/layers",
+      "alt": "Clouds layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/intro/layers/clouds.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_018",
+      "filename": "palace.webp",
+      "originalPath": "public/intro/layers/palace.webp",
+      "format": "webp",
+      "publicId": "intro/layers/palace",
+      "folder": "public/intro/layers",
+      "alt": "Palace landmark layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333196/intro/layers/palace.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_019",
+      "filename": "palm-left.webp",
+      "originalPath": "public/intro/layers/palm-left.webp",
+      "format": "webp",
+      "publicId": "intro/layers/palm-left",
+      "folder": "public/intro/layers",
+      "alt": "Left palm tree framing layer for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333196/intro/layers/palm-left.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_020",
+      "filename": "palm-right.webp",
+      "originalPath": "public/intro/layers/palm-right.webp",
+      "format": "webp",
+      "publicId": "intro/layers/palm-right",
+      "folder": "public/intro/layers",
+      "alt": "Right palm tree framing layer for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333196/intro/layers/palm-right.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_021",
+      "filename": "promenade.webp",
+      "originalPath": "public/intro/layers/promenade.webp",
+      "format": "webp",
+      "publicId": "intro/layers/promenade",
+      "folder": "public/intro/layers",
+      "alt": "Waterfront promenade layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333196/intro/layers/promenade.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_022",
+      "filename": "rickshaw.webp",
+      "originalPath": "public/intro/layers/rickshaw.webp",
+      "format": "webp",
+      "publicId": "intro/layers/rickshaw",
+      "folder": "public/intro/layers",
+      "alt": "Auto-rickshaw vehicle layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/rickshaw.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_023",
+      "filename": "river.webp",
+      "originalPath": "public/intro/layers/river.webp",
+      "format": "webp",
+      "publicId": "intro/layers/river",
+      "folder": "public/intro/layers",
+      "alt": "River water layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/river.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_024",
+      "filename": "sky.webp",
+      "originalPath": "public/intro/layers/sky.webp",
+      "format": "webp",
+      "publicId": "intro/layers/sky",
+      "folder": "public/intro/layers",
+      "alt": "Sky background layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/sky.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_025",
+      "filename": "skyline.webp",
+      "originalPath": "public/intro/layers/skyline.webp",
+      "format": "webp",
+      "publicId": "intro/layers/skyline",
+      "folder": "public/intro/layers",
+      "alt": "City skyline silhouette layer for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/skyline.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_026",
+      "filename": "temple.webp",
+      "originalPath": "public/intro/layers/temple.webp",
+      "format": "webp",
+      "publicId": "intro/layers/temple",
+      "folder": "public/intro/layers",
+      "alt": "Temple landmark layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/temple.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_027",
+      "filename": "track.webp",
+      "originalPath": "public/intro/layers/track.webp",
+      "format": "webp",
+      "publicId": "intro/layers/track",
+      "folder": "public/intro/layers",
+      "alt": "Metro rail track layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/track.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_028",
+      "filename": "train.webp",
+      "originalPath": "public/intro/layers/train.webp",
+      "format": "webp",
+      "publicId": "intro/layers/train",
+      "folder": "public/intro/layers",
+      "alt": "Metro train layer artwork for the Intro parallax scene",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333198/intro/layers/train.webp",
+      "uploaded": true
+    }
+  ]
+}

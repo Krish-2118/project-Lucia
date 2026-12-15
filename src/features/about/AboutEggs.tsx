@@ -1,9 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { createPortal } from "react-dom";
-import { routes } from "@/config/routes";
 import styles from "./about.module.css";
 
 /* Easter eggs on the About page. The GPS wrong turn lives in AboutGps.tsx. */
@@ -82,7 +80,7 @@ const poster = {
  * Wanted stars: each click adds one. At the top level (six stars) a siren wails, the stars blink, police lights flash round the screen,
  * and a WANTED poster invites you to the hackathon. Closing the poster loses the cops: the stars drop to zero.
  */
-export function AboutWanted() {
+export function AboutWanted({ onRegister }: { onRegister: () => void }) {
   const [stars, setStars] = useState(START_STARS);
   const [bumps, setBumps] = useState(0);
   const [posterOpen, setPosterOpen] = useState(false);
@@ -149,9 +147,9 @@ export function AboutWanted() {
                 <span>Last seen</span>
                 {poster.lastSeen}
               </p>
-              <Link href={routes.register.href} className={styles.posterLink}>
+              <button type="button" onClick={onRegister} className={styles.posterLink}>
                 Turn yourself in <span aria-hidden="true">→</span>
-              </Link>
+              </button>
             </div>
           </div>,
           document.body,
@@ -204,7 +202,7 @@ type Spot = { left: number; top: number };
  * Sound it three times and it stops; the captain offers you a boarding pass to HACKNITR.
  * Close the bubble and the boat sails on.
  */
-export function AboutBoat() {
+export function AboutBoat({ onRegister }: { onRegister: () => void }) {
   const boat = useRef<HTMLDivElement>(null);
   const [honks, setHonks] = useState(0);
   const [spot, setSpot] = useState<Spot | null>(null);
@@ -255,9 +253,9 @@ export function AboutBoat() {
           </button>
           <span className={styles.captainName}>Captain</span>
           Boarding pass to HACKNITR 8.0?
-          <Link href={routes.register.href} className={styles.captainLink}>
+          <button type="button" onClick={onRegister} className={styles.captainLink}>
             Register now <span aria-hidden="true">→</span>
-          </Link>
+          </button>
         </div>
       )}
     </>

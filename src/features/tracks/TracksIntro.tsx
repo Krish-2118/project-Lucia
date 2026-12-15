@@ -9,7 +9,7 @@ export function TracksIntro({ children }: { children: ReactNode }) {
   useEffect(() => {
     const panel = intro.current;
     const hero = panel?.closest("section");
-    const scroller = document.scrollingElement;
+    const scroller = panel?.closest<HTMLElement>(`.${styles.overlay}`); // the scene scrolls inside its overlay, not the document
     if (!panel || !hero || !scroller) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,14 +28,14 @@ export function TracksIntro({ children }: { children: ReactNode }) {
       });
     };
 
-    window.addEventListener("scroll", schedule, { passive: true });
+    scroller.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     reducedMotion.addEventListener("change", schedule);
     schedule();
 
     return () => {
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
+      scroller.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       reducedMotion.removeEventListener("change", schedule);
     };

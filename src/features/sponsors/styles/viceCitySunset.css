@@ -71,35 +71,15 @@
   pointer-events: none;
 }
 
-/* A frosted pill with a light outline, like the page's secondary buttons. */
+/* looks: the shared .back chip in main-menu.css */
 .vc-header .back {
   pointer-events: auto;
-  min-height: 44px;
-  padding: 0 1.1rem;
-  border: 1.5px solid rgba(255, 230, 214, 0.8);
-  border-radius: 999px;
-  background: rgba(75, 32, 89, 0.94); /* nearly solid, so cards scrolling underneath don't show through */
-  box-shadow: 0 6px 16px rgba(45, 16, 62, 0.4);
-  color: #ffffff;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  transition: background 0.2s ease;
-}
-
-.vc-header .back:hover {
-  background: rgba(75, 32, 89, 0.8);
 }
 
 @media (max-width: 700px) {
   /* Centred with left: 50%, the cue only got half the width and wrapped to three lines. */
   .vc-scroll-cue {
     width: max-content;
-  }
-}
-
-@media (max-width: 768px) {
-  .vc-header .back kbd {
-    display: none; /* phones have no Esc key */
   }
 }
 
@@ -641,22 +621,7 @@
   overflow: hidden;
 }
 
-.vc-water-ripple-band {
-  position: absolute;
-  inset: 0;
-  filter: url(#vc-water-ripple);
-  opacity: 0.72;
-}
 
-.vc-water-plate-slice {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 943%;
-  object-fit: cover;
-  object-position: center bottom;
-}
 
 .vc-water-shimmer-bands {
   position: absolute;
@@ -938,19 +903,6 @@
   margin-bottom: 34px;
 }
 
-.vc-tier-district {
-  display: inline-block;
-  padding: 4px 14px;
-  margin-bottom: 8px;
-  border-radius: 999px;
-  background: rgba(255, 232, 181, 0.16);
-  border: 1px solid rgba(255, 214, 178, 0.5);
-  font-family: var(--vc-font-tech);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--vc-billboard-yellow);
-}
 
 .vc-tier-title {
   margin: 0;
@@ -963,13 +915,6 @@
   text-shadow: 0 4px 18px rgba(56, 18, 70, 0.45);
 }
 
-.vc-tier-subtitle {
-  margin: 6px 0 0;
-  font-family: var(--vc-font-tech);
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
-  color: #ffdbe9;
-}
 
 /* Architectural Tier Billboard Layout */
 .vc-tier-billboards {
@@ -1007,7 +952,7 @@
     0 12px 28px rgba(48, 16, 62, 0.38);
   color: #4b2059;
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
 .vc-showcase-billboard--title {
@@ -1016,7 +961,6 @@
 
 .vc-showcase-billboard:hover {
   transform: translateY(-4px);
-  filter: brightness(1.06);
   box-shadow:
     0 0 32px rgba(255, 148, 204, 0.68),
     0 16px 34px rgba(48, 16, 62, 0.45);
@@ -1033,7 +977,6 @@
     radial-gradient(circle at 92% 90%, #7d367f 0, transparent 42%);
 }
 
-.vc-showcase-top,
 .vc-showcase-bottom {
   position: relative;
   z-index: 2;
@@ -1043,26 +986,10 @@
   gap: 8px;
 }
 
-.vc-showcase-badge {
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: #4b2059;
-  color: #ffe8be;
-  font-family: var(--vc-font-tech);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
 
-.vc-showcase-loc {
-  font-family: var(--vc-font-tech);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: #6b3074;
-}
 
 .vc-showcase-logo-wrap {
+  flex: 1;
   position: relative;
   z-index: 2;
   display: flex;
@@ -1170,21 +1097,7 @@
   transform: translateY(-2px);
 }
 
-.vc-page-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 34px;
-  font-family: var(--vc-font-tech);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  color: rgba(255, 236, 244, 0.78);
-}
 
-.vc-page-footer code {
-  color: var(--vc-billboard-yellow);
-}
 
 /* ============================================================================
    KEYFRAME ANIMATIONS (SMOOTH 60 FPS GPU TRANSFORMS)
@@ -1371,21 +1284,18 @@
   }
 }
 
+/* opacity, not filter: brightness, so 22 billboards flicker on the compositor instead of repainting */
 @keyframes vcBillboardFlicker {
 
   0%,
   92%,
   96%,
   100% {
-    filter: brightness(1);
+    opacity: 1;
   }
 
   94% {
-    filter: brightness(0.92);
-  }
-
-  95% {
-    filter: brightness(1.04);
+    opacity: 0.86;
   }
 }
 

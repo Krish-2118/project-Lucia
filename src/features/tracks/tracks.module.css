@@ -1,10 +1,10 @@
-:global(body):has(> .page) {
+:where(.overlay) {
   --tracks-ink: var(--ink);
   --tracks-purple: var(--purple);
   --tracks-pink: var(--pink);
   --tracks-cream: color-mix(in srgb, var(--yellow) 28%, var(--white));
   --tracks-aqua: var(--sky);
-  --tracks-art: url("/tracks/campus-street.webp");
+  --tracks-art: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_auto,q_auto/tracks/campus-street");
   --tracks-display: var(--font-anton), Impact, sans-serif;
   --tracks-condensed: var(--font-barlow), "Arial Narrow", sans-serif;
   --tracks-frame: 88rem;
@@ -12,43 +12,30 @@
   color: var(--tracks-ink);
 }
 
-:global(body):has(> .page) > :global(header) {
-  justify-content: space-between;
-  gap: .65rem 1.25rem;
-  border-color: color-mix(in srgb, var(--tracks-purple) 25%, transparent);
-  padding: .85rem var(--tracks-gutter);
-  background: linear-gradient(
-    105deg,
-    color-mix(in srgb, var(--yellow) 62%, var(--white)),
-    color-mix(in srgb, var(--teal) 38%, var(--white)) 72%,
-    color-mix(in srgb, var(--tracks-aqua) 25%, var(--white))
-  );
-  font-family: var(--tracks-condensed);
-  font-weight: 800;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+/* The menu scene: scrolls on its own; the back chip stays in the top left (looks: .back in main-menu.css). */
+.overlay {
+  position: absolute;
+  inset: 0;
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-:global(body):has(> .page) > :global(header) :global(a[aria-current="page"]) {
-  color: #9b1662;
-  text-underline-offset: .3em;
-  text-decoration-thickness: 2px;
+.overlay:has(.briefing[open]) {
+  overflow: hidden;
 }
 
-:global(body):has(> .page) > :global(header) :global(a[href="/register"]) {
-  background: var(--tracks-purple);
-  color: #fff8ef;
+.overlayBack {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 0;
 }
 
-:global(body):has(> .page) > :global(footer) {
-  border-color: var(--tracks-pink);
-  padding: 2rem var(--tracks-gutter);
-  color: #fff8ef;
-  background: linear-gradient(145deg, var(--tracks-purple), var(--tracks-ink));
-  font-family: var(--tracks-condensed);
-  font-weight: 700;
-  letter-spacing: .04em;
-  text-transform: uppercase;
+.overlayBack button {
+  position: absolute;
+  top: 1.25rem;
+  left: var(--tracks-gutter);
 }
 
 .page {
@@ -144,7 +131,7 @@
   left: 54%;
   width: 9%;
   aspect-ratio: 1.86;
-  background: url("/intro/layers/clouds.webp") left top / 200% 200% no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/clouds") left top / 200% 200% no-repeat;
   filter: saturate(.68) brightness(1.15) blur(.05rem);
   mix-blend-mode: screen;
 }
@@ -162,7 +149,7 @@
 }
 
 .bird {
-  --bird-art: url("/intro/layers/bird-1.webp");
+  --bird-art: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/bird-1");
   --bird-size: clamp(1rem, 1.75vw, 2.1rem);
   --flight-time: 20s;
   --flight-delay: -4.8s;
@@ -182,7 +169,7 @@
 }
 
 .bird:nth-child(2) {
-  --bird-art: url("/intro/layers/bird-3.webp");
+  --bird-art: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/bird-3");
   --bird-size: clamp(.85rem, 1.27vw, 1.55rem);
   --flight-time: 22s;
   --flight-delay: -3.9s;
@@ -190,7 +177,7 @@
 }
 
 .bird:nth-child(3) {
-  --bird-art: url("/intro/layers/bird-5.webp");
+  --bird-art: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/bird-5");
   --bird-size: clamp(.8rem, 1.18vw, 1.45rem);
   --flight-time: 23.5s;
   --flight-delay: -3.15s;
@@ -199,7 +186,7 @@
 }
 
 .bird:nth-child(4) {
-  --bird-art: url("/intro/layers/bird-4.webp");
+  --bird-art: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/bird-4");
   --bird-size: clamp(.9rem, 1.45vw, 1.75rem);
   --flight-time: 18s;
   --flight-delay: -5.75s;
@@ -216,7 +203,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
-  min-height: calc(100svh - 3.75rem);
+  min-height: 100svh;
   overflow: clip;
 }
 
@@ -225,8 +212,8 @@
   width: 100%;
   min-height: inherit;
   grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
-  grid-template-rows: auto 1fr;
-  padding-inline: max(1.25rem, 5.6vw);
+  grid-template-rows: minmax(0, 1fr);
+  padding: 4.5rem max(1.25rem, 5.6vw) 2rem; /* top: clear of the pinned back button */
 }
 
 .hero::after {
@@ -237,17 +224,7 @@
   background: linear-gradient(90deg, #fff0b470, #ffefb83b 36%, transparent 72%);
 }
 
-.sector {
-  display: flex;
-  grid-column: 1 / -1;
-  width: min(100%, var(--tracks-frame));
-  margin-inline: auto;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-top: 1.35rem;
-}
 
-.sector,
 .label,
 .topics {
   font-family: var(--tracks-condensed);
@@ -828,10 +805,6 @@
   backdrop-filter: blur(7px);
 }
 
-:global(html):has(.briefing[open]) {
-  overflow: hidden;
-}
-
 .briefingSpread {
   position: relative;
   isolation: isolate;
@@ -1098,7 +1071,7 @@
   content: "";
   background:
     linear-gradient(95deg, #fff0b5ed, #fff0b584 48%, #91e5e514 79%),
-    url("/tracks/off-script-panorama.webp") 65% center / cover no-repeat;
+    url("https://res.cloudinary.com/njiv5l3m/image/upload/f_auto,q_auto/tracks/off-script-panorama") 65% center / cover no-repeat;
 }
 
 .callout h2 {
@@ -1156,7 +1129,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :global(html):has(.page) {
+  .overlay {
     scroll-behavior: smooth;
   }
 
@@ -1535,12 +1508,14 @@
   }
 }
 
-@media (max-width: 54rem), (max-height: 44rem) {
-  :global(body):has(> .page) > :global(footer) {
-    padding-block: .65rem;
-  }
 
-  :global(body):has(> .page) > :global(footer a) {
-    padding-inline: .25rem;
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Phones: the slide already shows the track's art on its cover; the photo strip only repeats it and doubles the slide's height. */
+@media (max-width: 48rem) {
+  .magazinePhotos {
+    display: none;
   }
 }

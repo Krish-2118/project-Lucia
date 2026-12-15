@@ -1,0 +1,15 @@
+{
+  "assets": [
+    {
+      "id": "img_060",
+      "filename": "vice-city-plate.jpg",
+      "originalPath": "public/sponsors/vice-city-plate.jpg",
+      "format": "jpg",
+      "publicId": "sponsors/vice-city-plate",
+      "folder": "public/sponsors",
+      "alt": "Vice City themed license plate backdrop for the Sponsors section",
+      "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333239/sponsors/vice-city-plate.jpg",
+      "uploaded": true
+    }
+  ]
+}
