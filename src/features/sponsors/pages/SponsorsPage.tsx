@@ -130,7 +130,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
 
   const content = (
     <div className={`vc-app ${onClose ? "vc-app--overlay" : "vc-app--route"}`}>
-      <HackNitrHeader onClose={onClose} scrollContainerRef={scrollContainerRef} />
+      <HackNitrHeader onClose={onClose} />
       {!busted && <WantedStars stars={stars} />}
 
       <main>
@@ -309,20 +309,11 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
                 <a href="#city-skyline" className="vc-cta-secondary">
                   BACK TO SKYLINE ↑
                 </a>
-                {onClose && (
-                  <button type="button" className="back" onClick={onClose}>
-                    ← BACK TO MAIN MENU
-                  </button>
-                )}
               </div>
             </motion.div>
 
             <footer className="vc-page-footer">
               <span>HACKNITR 8.0 // OUR SPONSORS</span>
-              <span>•</span>
-              <span>
-                MANAGE SPONSORS IN <code>src/features/sponsors/data/sponsors.ts</code>
-              </span>
             </footer>
           </section>
         </div>

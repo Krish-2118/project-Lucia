@@ -7,7 +7,7 @@ import { headerRoutes, routes } from "@/config/routes";
 
 export function SiteHeader() {
   const pathname = usePathname();
-  if (pathname === routes.sponsors.href) {
+  if (pathname === routes.sponsors.href || pathname === routes.about.href) {
     return null;
   }
 

@@ -66,6 +66,43 @@
   transition: background 0.3s ease, padding 0.3s ease, box-shadow 0.3s ease;
 }
 
+/* The bar holds one button, so let clicks pass through the rest of it. */
+.vc-header {
+  pointer-events: none;
+}
+
+/* A frosted pill with a light outline, like the page's secondary buttons. */
+.vc-header .back {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1.5px solid rgba(255, 230, 214, 0.8);
+  border-radius: 999px;
+  background: rgba(75, 32, 89, 0.94); /* nearly solid, so cards scrolling underneath don't show through */
+  box-shadow: 0 6px 16px rgba(45, 16, 62, 0.4);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  transition: background 0.2s ease;
+}
+
+.vc-header .back:hover {
+  background: rgba(75, 32, 89, 0.8);
+}
+
+@media (max-width: 700px) {
+  /* Centred with left: 50%, the cue only got half the width and wrapped to three lines. */
+  .vc-scroll-cue {
+    width: max-content;
+  }
+}
+
+@media (max-width: 768px) {
+  .vc-header .back kbd {
+    display: none; /* phones have no Esc key */
+  }
+}
+
 .vc-header.is-scrolled {
   padding: 12px 40px;
   background: rgba(114, 65, 146, 0.82);
@@ -1084,7 +1121,8 @@
   margin: 6px 0 8px;
   font-family: var(--vc-font-display);
   font-size: clamp(2.1rem, 4.4vw, 3.6rem);
-  font-style: italic;
+  font-weight: 600;
+  line-height: 1.05;
   letter-spacing: 0.04em;
   color: #ffffff;
 }
@@ -1461,56 +1499,6 @@
   .vc-tier-billboards--silver,
   .vc-tier-billboards--partner {
     grid-template-columns: 1fr;
-  }
-}
-
-/* Phones: the header takes two rows so every link stays on screen. */
-@media (max-width: 700px) {
-  .vc-header,
-  .vc-header.is-scrolled {
-    padding: 10px 14px 4px;
-  }
-
-  .vc-header-inner {
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .vc-header-left,
-  .vc-nav {
-    width: 100%;
-    justify-content: space-between;
-  }
-
-  .vc-header-left .back,
-  .vc-nav a {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
-  .vc-nav-item {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* The pill keeps its small size; the invisible layer gives it a 44px tap area. */
-  .vc-nav .vc-register-pill {
-    position: relative;
-    min-height: 0;
-    margin-left: 0;
-  }
-
-  .vc-register-pill::after {
-    content: "";
-    position: absolute;
-    inset: 50% 0 auto;
-    height: 44px;
-    translate: 0 -50%;
-  }
-
-  .vc-hero-heading-wrap {
-    top: 120px; /* below the two-row header */
   }
 }
 

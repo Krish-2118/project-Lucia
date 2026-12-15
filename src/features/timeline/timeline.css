@@ -81,4 +81,5 @@
   .is-left .tl-text{left:36px;right:auto;text-align:left;transform:translateX(-24px)}
   .is-right .tl-text{right:36px;left:auto;text-align:right;transform:translateX(24px)}
   .tl-level.is-on .tl-text{transform:none}
+  .scene.timeline{padding-bottom:8vh} /* less blank space under FINISH */
 }
