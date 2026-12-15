@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { trainNotes, type TrainNote } from "@/content/train-notes";
+import { unlock } from "@/features/hunt/hunt";
+import type { Opened } from "@/features/hunt/types";
 import { TrainLetter } from "./TrainLetter";
 import { playCaseThud, playTrainHorn } from "./train-sound";
 import "./train.css";
@@ -28,14 +29,15 @@ export function TrainEgg() {
   const briefcase = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const phase = useRef<Phase>("idle");
-  const lastNote = useRef(-1);
+  const stale = useRef<ReturnType<typeof setTimeout>>(undefined);
   const startRef = useRef<(clickX?: number) => void>(() => {});
   const [shown, setShown] = useState<Phase>("idle");
   const [geometry, setGeometry] = useState<Geometry | null>(null);
-  const [note, setNote] = useState<TrainNote | null>(null);
+  const [note, setNote] = useState<Opened | null>(null);
   const [from, setFrom] = useState<DOMRect | null>(null);
 
   const clearTimers = () => {
+    clearTimeout(stale.current);
     timers.current.forEach(clearTimeout);
     timers.current = [];
   };
@@ -61,19 +63,23 @@ export function TrainEgg() {
     setPhase("idle");
   };
 
-  const open = () => {
+  const expire = () => {
+    clearTimeout(stale.current);
+    stale.current = setTimeout(() => {
+      if (phase.current === "ready") reset();
+    }, STALE_MS);
+  };
+
+  const open = async () => {
     if (phase.current !== "ready" || !briefcase.current) return;
     const box = briefcase.current.getBoundingClientRect();
-    // Never deal the same note twice in a row.
-    let index = Math.floor(Math.random() * trainNotes.length);
-    if (trainNotes.length > 1 && index === lastNote.current) index = (index + 1) % trainNotes.length;
-    lastNote.current = index;
-    const picked = trainNotes[index];
-    setNote(picked);
+    clearTimeout(stale.current); // the case waits while the visitor signs in
+    const opened = await unlock("train");
+    if (phase.current !== "ready") return;
+    if (!opened) return expire();
+    setNote(opened);
     setFrom(box);
     setPhase("opened");
-    // Seam for the future passport: it can listen for this and count the find.
-    window.dispatchEvent(new CustomEvent("hn8:egg", { detail: { id: "train", note: picked.heading } }));
   };
 
   const start = (clickX?: number) => {
@@ -123,9 +129,7 @@ export function TrainEgg() {
       if (phase.current !== "dropping") return;
       setPhase("ready");
       playCaseThud();
-      later(STALE_MS, () => {
-        if (phase.current === "ready") reset();
-      });
+      expire();
     });
   };
 
@@ -201,7 +205,7 @@ export function TrainEgg() {
         )}
       </div>
       {note && createPortal(
-        <TrainLetter note={note} from={from} onClose={reset} />,
+        <TrainLetter egg={note} from={from} onClose={reset} />,
         document.body,
       )}
     </>

@@ -3,6 +3,8 @@ node_modules/
 out/
 coverage/
 *.tsbuildinfo
+# Keys and secrets: only the empty template is committed
+.env
 .env*
 !.env.example
 .vercel/
@@ -18,3 +20,6 @@ graphify-out
 
 # Cloudinary upload bundle
 /public.zip
+
+# The egg hunt's real riddles and answers: this repository is public
+supabase/*.private.sql

@@ -1,0 +1,54 @@
+/* Xori on the main menu (Xori.tsx): hovers over the river between the auto and the palm, with a speech bubble above.
+   The bubble matches the Register button: black, pink line, hard yellow shadow. */
+.xori{position:absolute;z-index:3;right:21%;bottom:22%;width:clamp(118px,11vw,190px);pointer-events:none}
+.xori>*{pointer-events:auto}
+/* scrolled back up into the intro: the menu is covered, so Xori must not be clickable or focusable either */
+.opening:not(.done) .xori{visibility:hidden}
+
+.xori-bot{display:block;position:relative;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transform-origin:100% 100%;transition:scale .45s cubic-bezier(.3,1.5,.5,1);animation:xori-arrive 1s cubic-bezier(.2,.9,.25,1) backwards}
+.xori-bot:focus-visible{outline:2px solid var(--white);outline-offset:4px;border-radius:12px}
+.xori-float{display:block;animation:xori-float 3.2s ease-in-out infinite alternate}
+.xori-float img{display:block;width:100%;height:auto;user-select:none;filter:drop-shadow(0 6px 10px rgb(30 15 61/.35));transform-origin:50% 88%;transition:rotate .3s ease}
+.xori-bot:hover img{rotate:-4deg}
+.xori[data-view=open] img{animation:xori-nod .9s ease-in-out}
+@keyframes xori-arrive{from{transform:translate(90%,-160%) rotate(22deg) scale(.45);opacity:0}25%{opacity:1}70%{transform:translate(-5%,5%) rotate(-5deg) scale(1.04)}to{transform:none}}
+@keyframes xori-float{from{transform:translateY(0)}to{transform:translateY(-5%)}}
+@keyframes xori-nod{25%{transform:rotate(-7deg)}55%{transform:rotate(6deg)}80%{transform:rotate(-2deg)}}
+
+/* dismissed: a smaller Xori with the letters' "?" seal as a badge */
+.xori[data-view=small] .xori-bot{scale:.62}
+.xori-badge{position:absolute;right:4%;top:0;display:grid;place-items:center;width:44px;height:44px;border:4px solid var(--ink);border-radius:50%;
+  background:var(--pink);color:var(--yellow);font:400 24px/1 var(--font-anton);scale:0;transition:scale .3s cubic-bezier(.3,1.6,.5,1)}
+.xori[data-view=small] .xori-badge{scale:1}
+
+.xori-bubble{position:absolute;right:0;bottom:calc(100% + 24px);width:340px;padding:18px 20px 20px;background:#000;color:var(--white);
+  border:2px solid var(--pink);box-shadow:6px 6px 0 var(--yellow),0 14px 34px rgb(0 0 0/.45);transform-origin:calc(100% - 70px) calc(100% + 20px);
+  animation:xori-speak .42s cubic-bezier(.2,1.3,.4,1) backwards}
+.xori-bubble::after{content:'';position:absolute;right:58px;bottom:-12px;width:20px;height:20px;background:#000;border:solid var(--pink);border-width:0 2px 2px 0;transform:rotate(45deg)}
+@keyframes xori-speak{from{transform:scale(.3);opacity:0}}
+.xori-bubble p{margin:0}
+.xori-name{color:var(--yellow);font:700 13px/1 var(--font-barlow);letter-spacing:.14em;text-transform:uppercase}
+.xori-bubble .xori-title{margin:8px 0 8px;font:400 27px/1.12 var(--font-anton);text-transform:uppercase;text-wrap:balance}
+.xori-body{font:500 18px/1.35 var(--font-barlow);color:rgb(255 255 255/.86)}
+.xori-actions{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:16px}
+.xori-actions .xori-later,.xori-actions button.xori-go{min-height:40px;cursor:pointer;font:700 17px/1 var(--font-barlow);letter-spacing:.02em;white-space:nowrap}
+.xori-actions .xori-later:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.xori-go{flex:1;display:grid;place-items:center;min-height:40px;padding:0 14px;border:0;background:var(--pink);color:var(--ink);font:700 17px/1 var(--font-barlow);text-decoration:none;white-space:nowrap;transition:background .15s}
+.xori-go:hover{background:#ff86be}
+.xori-go:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.xori-bubble .xori-stars{margin-top:12px;font-size:23px}
+.xori-later{flex:1 0 auto;padding:0 16px;border:1px solid rgb(255 255 255/.35);background:none;color:var(--white);transition:border-color .15s,background .15s}
+.xori-later:hover{border-color:var(--white);background:rgb(255 255 255/.1)}
+
+@media(max-width:1000px){.xori{right:7%}}
+/* phones: over the river, right of the menu's labels and above the auto's roof, where the coconut and the bug report land */
+@media(max-width:700px){
+  .xori{right:5%;bottom:27%;width:92px}
+  .xori-bubble{width:min(300px,88vw);padding:15px 16px 16px;bottom:calc(100% + 18px)}
+  .xori-bubble::after{right:34px}
+  .xori-bubble .xori-title{font-size:23px}
+  .xori-body{font-size:17px}
+  .xori[data-view=small] .xori-bot{scale:.76}
+  .xori-badge{width:32px;height:32px;border-width:3px;font-size:17px}
+}

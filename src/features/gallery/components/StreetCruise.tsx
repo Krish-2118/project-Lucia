@@ -5,6 +5,7 @@ import { CameraLightbox } from "@/features/gallery/components/CameraLightbox";
 import { GalleryCard } from "@/features/gallery/components/GalleryCard";
 import { GalleryHud } from "@/features/gallery/components/GalleryHud";
 import { SunriseMessage } from "@/features/gallery/components/SunriseMessage";
+import { unlock } from "@/features/hunt/hunt";
 import { LetterButton } from "@/components/ui/letter/LetterButton";
 import { galleryItems } from "@/content/galleryItems";
 import "@/features/gallery/gallery.css";
@@ -506,7 +507,8 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
               <LetterButton
                 className="gal-sunrise-letter"
                 label="Open the letter from the sunrise"
-                onOpen={(rect) => {
+                onOpen={async (rect) => {
+                  if (!(await unlock("sunrise"))) return;
                   setSunriseFrom(rect);
                   setSunriseOpen(true);
                 }}

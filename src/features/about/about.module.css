@@ -1386,6 +1386,11 @@
   letter-spacing: .2em;
 }
 
+/* "Claim point" in the poster and the captain's bubble */
+.eggClaim {
+  margin: .4rem 0 .35rem;
+}
+
 .posterLink {
   margin-top: .5rem;
   padding: .7rem 1.8rem .6rem;
