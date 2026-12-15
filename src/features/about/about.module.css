@@ -1597,8 +1597,8 @@
 /* A cream pill with an ink outline and a hard shadow, like the page's cards. */
 .overlayBack button {
   position: absolute;
-  top: .75rem;
-  left: .75rem;
+  top: 1.5rem; /* the same row as the wanted stars */
+  left: var(--about-gutter); /* the same left edge as the logo and the text */
   min-height: 44px;
   padding: 0 1.1rem;
   border: 2.5px solid var(--about-ink);
@@ -1636,18 +1636,18 @@
 
 /* Room for that button above the hero's logo. */
 .overlayScroll .heroLogo {
-  top: 4.5rem;
+  top: 5.5rem;
 }
 
 @media (max-width: 48rem) {
   .overlayScroll .hero {
-    padding-top: 5rem;
+    padding-top: 5.5rem;
   }
 }
 
 @media (min-width: 48.01rem) {
   .overlayScroll .heroInner {
-    margin-top: 3rem;
+    margin-top: 4rem;
   }
 }
 
