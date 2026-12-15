@@ -64,3 +64,9 @@ export const backdrop: { items: Item[]; birds: Bird[] } = {
   ],
   birds: [[1, 300, 52, 54, 0.45], [4, 340, 46, 60, 0.52], [3, 270, 56, 50, 0.58], [5, 380, 44, 64, 0.9]],
 };
+
+// Phones held upright (up to 700px wide) only see the middle of the canvas (about x 950-1610), so the menu's palm would be off-screen.
+// There it stands just right of the auto instead: mirrored, so it leans over the roof, and big enough that its coconuts hang between the
+// corner text and the menu, where nothing covers them (src/features/coconut). The query is repeated in coconut.css and rickshaw.css.
+export const PHONE = "(max-width: 700px) and (orientation: portrait)";
+export const phonePalm: Layer = { name: "palm-right", h: 1584, left: 1140, bottom: 1394, flip: true };

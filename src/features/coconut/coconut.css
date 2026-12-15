@@ -40,6 +40,14 @@
 
 /* The letter (the shared LetterButton, src/components/ui/letter) floats over the cracked coconut. */
 .coco-letter{position:absolute;transform:translate(-50%,-50%);pointer-events:auto}
+/* On the auto's roof (phones) it is small, so the touch target reaches a little past the envelope. */
+.coco-letter-roof::after{content:'';position:absolute;inset:-25% -15%}
+
+/* Phones held upright (PHONE in src/content/scene-layout.ts, same query): the tree stands beside the auto, mirrored (phonePalm there).
+   The menu layout places the tree with an inline box, hence !important. The halves and letter are on the auto then (CoconutPalm.tsx). */
+@media (max-width:700px) and (orientation:portrait){
+  .coco-tree{left:var(--phone-left)!important;bottom:var(--phone-bottom)!important;width:var(--phone-width)!important;height:var(--phone-height)!important;scale:var(--phone-flip)}
+}
 
 /* The puzzle (opened by the shared LetterReveal): the menu's info scene (eyebrow, Anton title, ink card with the pink offset shadow), plus an answer field. */
 .coco-question{font-size:20px;line-height:1.4;margin:0 0 14px}

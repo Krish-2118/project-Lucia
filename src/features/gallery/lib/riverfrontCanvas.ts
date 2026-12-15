@@ -14,6 +14,191 @@ export interface RiverfrontDrawParams {
   timeSec: number;
   reducedMotion: boolean;
   assets: RiverfrontAssets | null;
+  /**
+   * The sunrise easter egg, past the last photo (StreetCruise works these out from the scroll). moon, 0..1: the moon rises from
+   * behind the bridge, shines over it and sets behind it again. dawn, 0..1: then the night ends and a new sun rises from behind the bridge.
+   */
+  moon?: number;
+  dawn?: number;
+}
+
+const HORIZON_FRAC = 0.61;
+
+export interface NightMoon {
+  x: number;
+  y: number;
+  r: number;
+  /** 0..1: how high it is, for its glow and the moonlight on the river. */
+  height: number;
+}
+
+/**
+ * The moon for a given moon phase (0..1): like the sun, it rises straight up from behind the bridge, hangs high over it, and goes
+ * back down behind it. The horizon and the bridge hide it at both ends.
+ */
+export function getNightMoon(
+  width: number,
+  height: number,
+  moon: number,
+  smoothMX: number,
+  assets: RiverfrontAssets | null,
+): NightMoon {
+  const horizonY = Math.round(height * HORIZON_FRAC);
+  const { bridgeY } = getBridgeBox(width, height, horizonY, smoothMX, assets);
+  const r = Math.max(30, Math.min(width, height) * 0.07);
+  const peakY = Math.max(r * 1.6, bridgeY - r * 1.6);
+  // quick to clear the bridge (so scrolling past the last photo shows it straight away), then it hangs high and sets as quickly
+  const arc = smoothstep(0, 0.25, moon) * (1 - smoothstep(0.75, 1, moon));
+  return {
+    x: width * 0.5 + smoothMX * -8,
+    y: lerp(horizonY + r * 1.2, peakY, arc),
+    r,
+    height: arc,
+  };
+}
+
+/** The moon: a pale disc with a few soft craters and a cool glow. Drawn before the bridge and the palms, so they stay in front of it. */
+function drawMoon(ctx: CanvasRenderingContext2D, width: number, waterlineY: number, moon: NightMoon): void {
+  const { x, y, r } = moon;
+  const glowA = smoothstep(0, 0.5, moon.height);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, width, waterlineY);
+  ctx.clip();
+
+  const glow = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 4.2);
+  glow.addColorStop(0, `rgba(214, 218, 255, ${(0.34 * glowA).toFixed(3)})`);
+  glow.addColorStop(0.4, `rgba(170, 160, 255, ${(0.12 * glowA).toFixed(3)})`);
+  glow.addColorStop(1, "rgba(170, 160, 255, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, width, waterlineY);
+
+  const disc = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+  disc.addColorStop(0, "rgb(255, 252, 240)");
+  disc.addColorStop(0.7, "rgb(232, 226, 255)");
+  disc.addColorStop(1, "rgb(186, 176, 238)");
+  ctx.fillStyle = disc;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(150, 138, 210, 0.32)";
+  for (const [cx, cy, cr] of MOON_CRATERS) {
+    ctx.beginPath();
+    ctx.arc(x + cx * r, y + cy * r, cr * r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+const MOON_CRATERS: readonly (readonly [number, number, number])[] = [
+  [-0.32, -0.18, 0.2], [0.28, 0.22, 0.16], [0.05, -0.42, 0.1], [-0.12, 0.4, 0.12], [0.42, -0.12, 0.08],
+];
+
+/** The bridge's box on the canvas, grounded flush on the horizon (zoomed in ~1.22x and trimmed). */
+function getBridgeBox(width: number, height: number, horizonY: number, smoothMX: number, assets: RiverfrontAssets | null) {
+  const bridgeW = Math.min(width * 0.68, height * 1.46);
+  const bridgeH = assets ? bridgeW * (assets.bridge.height / assets.bridge.width) : height * 0.23;
+  const bridgeX = width * 0.5 - bridgeW * 0.5 + smoothMX * -8;
+  const bridgeY = horizonY - bridgeH + Math.round(bridgeH * 0.025);
+  return { bridgeW, bridgeH, bridgeX, bridgeY };
+}
+
+export interface DawnSun {
+  /** Centre and radius of the rising sun, in canvas (= gallery viewport) pixels. */
+  x: number;
+  y: number;
+  r: number;
+  /** 0..1: the warm glow spreading over the night sky. */
+  glow: number;
+  /** 0..1: how far the sun has risen, from below the horizon to clear of the bridge. */
+  rise: number;
+  /** Opacity of the sun's disc: it gives way to the letter once it is up. */
+  disc: number;
+}
+
+/**
+ * The sunrise easter egg's sun for a given dawn (0..1). Shared with StreetCruise, which puts the clickable letter exactly on it.
+ * It rises from behind the bridge, where the evening sun set, and stops clear of the bridge's top.
+ */
+export function getDawnSun(width: number, height: number, dawn: number, smoothMX: number, assets: RiverfrontAssets | null): DawnSun {
+  const horizonY = Math.round(height * HORIZON_FRAC);
+  const { bridgeY } = getBridgeBox(width, height, horizonY, smoothMX, assets);
+  const r = Math.max(54, Math.min(width, height) * 0.13);  // the same size as the evening sun
+  const restY = Math.max(r * 1.2, bridgeY - r * 0.55);
+  const rise = smoothstep(0.25, 0.85, dawn);
+  return {
+    x: width * 0.5 + smoothMX * -8,
+    y: lerp(horizonY + r * 1.1, restY, rise),
+    r,
+    glow: smoothstep(0.05, 0.6, dawn),
+    rise,
+    disc: 1 - 0.75 * smoothstep(0.8, 0.97, dawn),
+  };
+}
+
+/** The dawn: a warm wash over the night sky, a glow on the horizon, and the new sun with slow beams. Drawn before the bridge, so it rises behind it. */
+function drawDawn(ctx: CanvasRenderingContext2D, width: number, horizonY: number, waterlineY: number, sun: DawnSun, t: number): void {
+  const { x, y, r, glow, rise, disc } = sun;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, width, waterlineY);
+  ctx.clip();
+
+  const wash = ctx.createLinearGradient(0, waterlineY, 0, 0);
+  wash.addColorStop(0, `rgba(255, 170, 122, ${(0.55 * glow).toFixed(3)})`);
+  wash.addColorStop(0.45, `rgba(255, 108, 152, ${(0.24 * glow).toFixed(3)})`);
+  wash.addColorStop(1, `rgba(96, 70, 180, ${(0.14 * glow).toFixed(3)})`);
+  ctx.fillStyle = wash;
+  ctx.fillRect(0, 0, width, waterlineY);
+
+  const horizonGlow = ctx.createRadialGradient(x, horizonY, 0, x, horizonY, width * 0.55);
+  horizonGlow.addColorStop(0, `rgba(255, 222, 150, ${(0.6 * glow).toFixed(3)})`);
+  horizonGlow.addColorStop(0.4, `rgba(255, 140, 150, ${(0.25 * glow).toFixed(3)})`);
+  horizonGlow.addColorStop(1, "rgba(255, 140, 150, 0)");
+  ctx.fillStyle = horizonGlow;
+  ctx.fillRect(0, 0, width, waterlineY);
+
+  if (rise > 0.001) {
+    const sunGlow = ctx.createRadialGradient(x, y, r * 0.4, x, y, r * 3.4);
+    sunGlow.addColorStop(0, `rgba(255, 232, 150, ${(0.42 * glow).toFixed(3)})`);
+    sunGlow.addColorStop(0.45, `rgba(255, 136, 152, ${(0.18 * glow).toFixed(3)})`);
+    sunGlow.addColorStop(1, "rgba(255, 136, 152, 0)");
+    ctx.fillStyle = sunGlow;
+    ctx.fillRect(0, 0, width, waterlineY);
+
+    const beamRadius = width * 0.65;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-t * 0.032);
+    ctx.globalAlpha = 0.1 * rise;
+    const beamGrad = ctx.createRadialGradient(0, 0, r * 0.8, 0, 0, beamRadius);
+    beamGrad.addColorStop(0, "rgba(255, 236, 170, 0.95)");
+    beamGrad.addColorStop(0.55, "rgba(255, 212, 150, 0.35)");
+    beamGrad.addColorStop(1, "rgba(255, 212, 150, 0)");
+    ctx.fillStyle = beamGrad;
+    for (let i = 0; i < 10; i += 1) {
+      const angle = (i / 10) * Math.PI * 2, spread = 0.07;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(Math.cos(angle - spread) * beamRadius, Math.sin(angle - spread) * beamRadius);
+      ctx.lineTo(Math.cos(angle + spread) * beamRadius, Math.sin(angle + spread) * beamRadius);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    const discGrad = ctx.createRadialGradient(x, y - r * 0.12, r * 0.1, x, y, r);
+    discGrad.addColorStop(0, `rgba(255, 252, 220, ${disc.toFixed(3)})`);
+    discGrad.addColorStop(0.68, `rgba(255, 206, 112, ${disc.toFixed(3)})`);
+    discGrad.addColorStop(0.95, `rgba(255, 118, 140, ${(0.92 * disc).toFixed(3)})`);
+    discGrad.addColorStop(1, "rgba(255, 118, 140, 0)");
+    ctx.fillStyle = discGrad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 type Rgb = readonly [number, number, number];
@@ -329,10 +514,16 @@ export function drawRiverfrontScene({
   timeSec,
   reducedMotion,
   assets,
+  moon = 0,
+  dawn = 0,
 }: RiverfrontDrawParams): void {
   const p = clamp01(smoothP);
   const t = reducedMotion ? 0 : timeSec;
-  const horizonY = Math.round(height * 0.61);
+  const horizonY = Math.round(height * HORIZON_FRAC);
+  const moonT = clamp01(moon);
+  const dawnT = clamp01(dawn);
+  const nightMoon = moonT > 0 && moonT < 1 ? getNightMoon(width, height, moonT, smoothMX, assets) : null;
+  const dawnSun = dawnT > 0 ? getDawnSun(width, height, dawnT, smoothMX, assets) : null;
   const waterlineY = horizonY + 2;
   const nightBlend = smoothstep(0.12, 0.95, p);
   const duskGlow = smoothstep(0.55, 0.9, p);
@@ -348,7 +539,7 @@ export function drawRiverfrontScene({
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, width, waterlineY);
 
-  const starsAlpha = smoothstep(0.55, 0.9, p);
+  const starsAlpha = smoothstep(0.55, 0.9, p) * (1 - smoothstep(0.05, 0.55, dawnT));
   if (starsAlpha > 0.01) {
     ctx.save();
     for (const star of STARS) {
@@ -361,6 +552,10 @@ export function drawRiverfrontScene({
     }
     ctx.restore();
   }
+
+  // LAYER 1b: past the last photo (the sunrise easter egg), the moon rising and setting, then the dawn and the new sun, behind the bridge
+  if (nightMoon) drawMoon(ctx, width, waterlineY, nightMoon);
+  if (dawnSun) drawDawn(ctx, width, horizonY, waterlineY, dawnSun, t);
 
   // =========================================================================
   // LAYER 2: Clean Natural Retro Sun + Soft Glow + Gentle Sunbeams (No Stripes)
@@ -438,13 +633,7 @@ export function drawRiverfrontScene({
     ctx.restore();
   }
 
-  // Zoomed-in (~1.22x larger) trimmed bridge geometry grounded flush on horizonY
-  const bridgeW = Math.min(width * 0.68, height * 1.46);
-  const bridgeH = assets
-    ? bridgeW * (assets.bridge.height / assets.bridge.width)
-    : height * 0.23;
-  const bridgeX = width * 0.5 - bridgeW * 0.5 + smoothMX * -8;
-  const bridgeY = horizonY - bridgeH + Math.round(bridgeH * 0.025);
+  const { bridgeW, bridgeH, bridgeX, bridgeY } = getBridgeBox(width, height, horizonY, smoothMX, assets);
   const deckY = bridgeY + bridgeH * 0.775;
 
   const metroH = Math.max(24, Math.round(bridgeH * 0.195));
@@ -587,7 +776,8 @@ export function drawRiverfrontScene({
   }
 
   const colW = Math.max(90, sunRadius * 2.1);
-  const colAlpha = Math.max(0.14, sunVis * 0.5);
+  const dawnGlow = dawnSun ? dawnSun.glow : 0;
+  const colAlpha = Math.max(0.14, sunVis * 0.5, dawnGlow * 0.5);
   const colGrad = ctx.createLinearGradient(0, horizonY, 0, height);
   colGrad.addColorStop(0, `rgba(255, 224, 138, ${colAlpha.toFixed(3)})`);
   colGrad.addColorStop(0.55, `rgba(255, 102, 152, ${(colAlpha * 0.55).toFixed(3)})`);
@@ -601,12 +791,32 @@ export function drawRiverfrontScene({
     const ry = horizonY + Math.pow(frac, 1.35) * riverH;
     const rw = colW * (0.35 + frac * 1.15) * (0.7 + 0.3 * Math.sin(t * 2.1 + r * 1.4));
     const rx = sunX - rw * 0.5 + Math.sin(t * 1.4 + r * 2.2) * (10 + frac * 16);
-    const shimmerAlpha = (0.14 + 0.16 * Math.sin(t * 2.6 + r)) * Math.max(0.35, sunVis);
+    const shimmerAlpha = (0.14 + 0.16 * Math.sin(t * 2.6 + r)) * Math.max(0.35, sunVis, dawnGlow);
     ctx.fillStyle =
       nightBlend > 0.65
         ? `rgba(255, 130, 178, ${shimmerAlpha.toFixed(3)})`
         : `rgba(255, 234, 166, ${shimmerAlpha.toFixed(3)})`;
     ctx.fillRect(rx, ry, rw, 1.5 + frac * 1.5);
+  }
+
+  // Moonlight on the river under the moon, brightest when it is high (sunrise easter egg)
+  if (nightMoon) {
+    const moonA = smoothstep(0, 0.6, nightMoon.height);
+    const moonColW = nightMoon.r * 2.4;
+    const moonCol = ctx.createLinearGradient(0, horizonY, 0, height);
+    moonCol.addColorStop(0, `rgba(214, 218, 255, ${(0.32 * moonA).toFixed(3)})`);
+    moonCol.addColorStop(0.6, `rgba(160, 150, 255, ${(0.12 * moonA).toFixed(3)})`);
+    moonCol.addColorStop(1, "rgba(160, 150, 255, 0)");
+    ctx.fillStyle = moonCol;
+    ctx.fillRect(nightMoon.x - moonColW * 0.5, horizonY, moonColW, riverH);
+    for (let r = 0; r < 10; r += 1) {
+      const frac = (r + 0.5) / 10;
+      const ry = horizonY + Math.pow(frac, 1.35) * riverH;
+      const rw = moonColW * (0.4 + frac) * (0.7 + 0.3 * Math.sin(t * 1.9 + r * 1.7));
+      const rx = nightMoon.x - rw * 0.5 + Math.sin(t * 1.2 + r * 2.4) * (6 + frac * 12);
+      ctx.fillStyle = `rgba(226, 228, 255, ${((0.16 + 0.14 * Math.sin(t * 2.3 + r)) * moonA).toFixed(3)})`;
+      ctx.fillRect(rx, ry, rw, 1.2 + frac * 1.2);
+    }
   }
 
   const diyaAlpha = smoothstep(0.6, 0.9, p);
@@ -639,10 +849,15 @@ export function drawRiverfrontScene({
   if (assets) {
     const palmH = Math.max(460, height * 1.04);
     const palmSink = Math.round(palmH * 0.155);
+    // The sun sets in the middle of the sky, and nothing else that rises or sets there is bigger than it. On a screen taller than it is
+    // wide (a phone held upright), palms this tall are each wider than half of it, and their leaves would cover that middle. There each
+    // palm is pushed out to its side until it stops short of the middle column, so the trees frame the sky from the edges. Wide screens
+    // keep the usual places.
+    const clearX = sunRadius * 1.2;
 
     if (assets.palmLeft) {
       const leftW = palmH * (assets.palmLeft.width / assets.palmLeft.height);
-      const leftX = -leftW * 0.3 + smoothMX * -16;
+      const leftX = Math.min(-leftW * 0.3, width * 0.5 - clearX - leftW) + smoothMX * -16;
       const leftPivotX = leftX + leftW * 0.72;
       const leftPivotY = height + palmSink + smoothMY * -6;
       const leftSway = Math.sin(t * 0.8) * 0.018;
@@ -655,7 +870,7 @@ export function drawRiverfrontScene({
 
     if (assets.palmRight) {
       const rightW = palmH * (assets.palmRight.width / assets.palmRight.height);
-      const rightX = width - rightW * 0.7 + smoothMX * -16;
+      const rightX = Math.max(width - rightW * 0.7, width * 0.5 + clearX) + smoothMX * -16;
       const rightPivotX = rightX + rightW * 0.28;
       const rightPivotY = height + palmSink + smoothMY * -6;
       const rightSway = Math.sin(t * 0.8 + 1.4) * 0.018;
