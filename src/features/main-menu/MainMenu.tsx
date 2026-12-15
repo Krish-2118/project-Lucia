@@ -13,13 +13,15 @@ import { CoconutPalm } from "@/features/coconut/CoconutPalm";
 import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
 import { RickshawEgg } from "@/features/rickshaw/RickshawEgg";
 import { BugReport } from "@/features/rickshaw/BugReport";
-import { coconutPuzzles } from "@/content/coconut-puzzles";
+import { Xori } from "@/features/xori/Xori";
+import { unlock } from "@/features/hunt/hunt";
+import type { Opened } from "@/features/hunt/types";
 import { menuDetails, menuItems } from "@/content/menu";
 import "./main-menu.css";
 
 // The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
 // On phones the coconut lands on the auto's roof: roof is that element, handed from the auto to the palm.
-function CityBackdrop({ onLetter, onReport }: { onLetter: (from: DOMRect) => boolean; onReport: (from: DOMRect) => boolean }) {
+function CityBackdrop({ onLetter, onReport }: { onLetter: (from: DOMRect) => Promise<boolean>; onReport: (from: DOMRect) => Promise<boolean> }) {
   const [roof, setRoof] = useState<HTMLDivElement | null>(null);
   return (
     <div className="backdrop" aria-hidden="true">
@@ -65,7 +67,7 @@ const sceneOf: Record<string, string> = { "EVENT MAP": "map", TIMELINE: "timelin
 
 export function MainMenu() {
   const [active, setActive] = useState(0), [scene, setScene] = useState("");
-  const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), [puzzle, setPuzzle] = useState(0), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), [reportFrom, setReportFrom] = useState<DOMRect | null>(null), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
+  const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), [egg, setEgg] = useState<Opened | null>(null), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), [reportFrom, setReportFrom] = useState<DOMRect | null>(null), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   const fadeTo = (next: string) => {
     if (fade.current) return;
@@ -92,15 +94,23 @@ export function MainMenu() {
   };
   const close = () => setScene("");
   const back = () => fadeTo("");
-  // The coconut's letter was clicked: open a random puzzle, flying in from where the letter floated.
-  const openLetter = (from: DOMRect) => {
-    if (scene || fade.current) return false;
-    setPuzzle(Math.floor(Math.random() * coconutPuzzles.length)); setLetterFrom(from); setScene("coconut");
+  // An egg on the menu was clicked: once it is unlocked (signed in), its scene opens. False = it stays sealed, or another scene is opening.
+  const openEgg = async (id: "coconut" | "rickshaw") => {
+    const busy = () => !!fade.current || !!document.querySelector(".scene-layer");
+    const opened = busy() ? null : await unlock(id);
+    if (!opened || busy()) return false;
+    setEgg(opened);
+    return true;
+  };
+  // The coconut's letter was clicked: open the puzzle, flying in from where the letter floated.
+  const openLetter = async (from: DOMRect) => {
+    if (!(await openEgg("coconut"))) return false;
+    setLetterFrom(from); setScene("coconut");
     return true;
   };
   // The rickshaw's passenger was clicked: open the bug report, flying in from where they sit.
-  const openReport = (from: DOMRect) => {
-    if (scene || fade.current) return false;
+  const openReport = async (from: DOMRect) => {
+    if (!(await openEgg("rickshaw"))) return false;
     setReportFrom(from); setScene("bug");
     return true;
   };
@@ -133,6 +143,7 @@ export function MainMenu() {
       <div className="location">ROURKELA <span>•</span> ODISHA</div>
       <MenuList active={active} onSelect={setActive} onActivate={go} />
       <button className="register-pill" onClick={() => go("REGISTER NOW")}>REGISTER <span>↗</span></button>
+      <Xori />
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div className={`scene-layer${dramatic(scene) ? " zoom" : ""}${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
@@ -140,7 +151,7 @@ export function MainMenu() {
             : scene === "about" ? <About onClose={back} onOpen={go} />
             : scene === "contact" ? <ContactPhone onClose={back} />
             : scene === "tracks" ? <Tracks onClose={back} onRegister={() => go("REGISTER NOW")} />
-            : scene === "coconut" ? <CoconutPuzzle index={puzzle} from={letterFrom} onClose={close} /> : scene === "bug" ? <BugReport from={reportFrom} onClose={close} /> : <InfoScene title={scene} onClose={back} />}
+            : scene === "coconut" && egg ? <CoconutPuzzle egg={egg} from={letterFrom} onClose={close} /> : scene === "bug" && egg ? <BugReport egg={egg} from={reportFrom} onClose={close} /> : <InfoScene title={scene} onClose={back} />}
           {graded.has(scene) && <div className="postfx" aria-hidden="true" />}
         </div>
       )}

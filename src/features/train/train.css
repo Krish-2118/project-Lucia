@@ -257,23 +257,49 @@
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
 }
-.train-blank:not(:disabled):hover,
-.train-blank:not(:disabled):focus-visible {
+.train-blank:hover,
+.train-blank:focus-visible {
   border-color: var(--yellow);
   background: rgb(255 210 74 / 0.16);
   outline: none;
-}
-.train-blank:disabled {
-  cursor: default;
 }
 .train-blank.is-filled {
   border-style: solid;
   background: rgb(255 210 74 / 0.16);
 }
-.train-blank.is-wrong {
+.train-code.is-wrong {
   border-color: var(--pink);
-  color: var(--pink);
   animation: train-nope 0.38s ease-in-out;
+}
+.train-clue {
+  margin-bottom: 16px;
+  color: var(--yellow);
+}
+.train-miss {
+  margin: 12px 0 0;
+  color: var(--pink);
+  font-weight: 700;
+  font-size: 15px;
+}
+.train-stamp {
+  margin-top: 16px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid var(--yellow);
+  background: var(--yellow);
+  color: var(--ink);
+  font: 700 14px / 1 var(--font-barlow);
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.train-stamp:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.train-stamp:focus-visible {
+  outline: 2px solid var(--white);
+  outline-offset: 2px;
 }
 
 .train-chips {
@@ -421,5 +447,12 @@
   }
   .train-note-stamp br {
     display: none;
+  }
+}
+/* keep the note's first lines clear of the stamp in the corner (on phones the stamp sits above them) */
+@media (min-width: 701px) {
+  .train-note h3,
+  .train-note h3 + p {
+    padding-right: 92px;
   }
 }

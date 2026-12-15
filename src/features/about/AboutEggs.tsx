@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ClaimPoint } from "@/features/hunt/ClaimPoint";
+import { unlock } from "@/features/hunt/hunt";
 import styles from "./about.module.css";
 
 /* Easter eggs on the About page. The GPS wrong turn lives in AboutGps.tsx. */
@@ -86,15 +88,20 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
   const [posterOpen, setPosterOpen] = useState(false);
   const { shown: flashing, run, trigger } = useTimedFlag(3200);
   const close = useRef<HTMLButtonElement>(null);
+  const caught = useRef(false); // at the top level, until the poster is up or was left sealed
 
-  const tap = () => {
+  const tap = async () => {
+    if (caught.current) return;
     const next = Math.min(stars + 1, MAX_STARS);
     setStars(next);
     setBumps((count) => count + 1);
     if (next < MAX_STARS) return;
+    caught.current = true;
     playSiren();
     trigger();
-    setPosterOpen(true);
+    if (await unlock("wanted")) setPosterOpen(true);
+    else setStars(0);
+    caught.current = false;
   };
 
   const losePolice = useCallback(() => {
@@ -147,6 +154,7 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
                 <span>Last seen</span>
                 {poster.lastSeen}
               </p>
+              <ClaimPoint egg="wanted" className={styles.eggClaim} />
               <button type="button" onClick={onRegister} className={styles.posterLink}>
                 Turn yourself in <span aria-hidden="true">→</span>
               </button>
@@ -214,13 +222,18 @@ export function AboutBoat({ onRegister }: { onRegister: () => void }) {
     if (!stopped || !element) return;
     const drives = element.getAnimations();
     for (const drive of drives) drive.updatePlaybackRate(0.3);
-    const brake = window.setTimeout(() => {
+    let here = true;
+    const brake = window.setTimeout(async () => {
       for (const drive of drives) drive.pause();
+      const opened = await unlock("boat");
+      if (!here) return;
+      if (!opened) return setHonks(0); // left sealed: it sails on
       const scene = element.offsetParent?.getBoundingClientRect();
       const box = element.getBoundingClientRect();
       setSpot({ left: box.left - (scene?.left ?? 0), top: box.top - (scene?.top ?? 0) });
     }, BRAKE_MS);
     return () => {
+      here = false;
       window.clearTimeout(brake);
       for (const drive of drives) {
         drive.updatePlaybackRate(1);
@@ -253,6 +266,7 @@ export function AboutBoat({ onRegister }: { onRegister: () => void }) {
           </button>
           <span className={styles.captainName}>Captain</span>
           Boarding pass to HACKNITR 8.0?
+          <ClaimPoint egg="boat" className={styles.eggClaim} />
           <button type="button" onClick={onRegister} className={styles.captainLink}>
             Register now <span aria-hidden="true">→</span>
           </button>

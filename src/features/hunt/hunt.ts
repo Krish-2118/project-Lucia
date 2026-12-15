@@ -1,0 +1,124 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import type { EggId } from "@/content/eggs";
+import type { Answer, Me, Opened, Solved } from "./types";
+
+// The egg hunt in the browser: who is signed in, and the one way to open an egg. Any egg calls `await unlock("<id>")` when it is found and
+// shows its card only if that returns something. The server decides what counts; this only shows it.
+
+type Gate = { egg: EggId; mode: "sign-in" | "opening" | "error" };
+type Hunt = {
+  /** off: the server has no keys yet (.env.example) */
+  status: "loading" | "off" | "out" | "in";
+  me: Me | null;
+  /** The sealed-egg card, when it is up (HuntLayer.tsx). */
+  gate: Gate | null;
+  /** The "secret found" notice. */
+  notice: { id: number; found: number; place: number | null } | null;
+  signIn: "idle" | "busy" | "failed" | "crowded";
+  /** Failed sign-ins so far: each one needs a newly drawn Google button. */
+  failures: number;
+};
+
+const initial: Hunt = { status: "loading", me: null, gate: null, notice: null, signIn: "idle", failures: 0 };
+let hunt = initial;
+const listeners = new Set<() => void>();
+const set = (change: Partial<Hunt>) => { hunt = { ...hunt, ...change }; listeners.forEach((tell) => tell()); };
+
+async function call<T>(path: string, body?: unknown): Promise<{ status: number; data: T | null }> {
+  try {
+    const response = await fetch(path, body === undefined ? { cache: "no-store" }
+      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { status: response.status, data: await response.json() as T };
+  } catch { return { status: 0, data: null }; }
+}
+export const post = <T,>(path: string, body: unknown = {}) => call<T>(path, body);
+
+let loading: Promise<void> | null = null;
+/** Asks the server who is signed in, once per page load (again if that failed). */
+const load = () => loading ??= call<{ me?: Me | null; off?: boolean }>("/api/me").then(({ status, data }) => {
+  if (status !== 200 || !data) { loading = null; set({ status: "out" }); return; }
+  set(data.off ? { status: "off" } : { status: data.me ? "in" : "out", me: data.me ?? null });
+});
+
+const subscribe = (tell: () => void) => { listeners.add(tell); void load(); return () => { listeners.delete(tell); }; };
+export const useHunt = () => useSyncExternalStore(subscribe, () => hunt, () => initial);
+
+/** Right now, for code outside React. */
+export const isSignedIn = () => hunt.status === "in";
+
+// The gate waits for the visitor: signed in / try again (true) or dismissed (false).
+let settleGate: ((go: boolean) => void) | null = null;
+const ask = (gate: Gate) => new Promise<boolean>((resolve) => { settleGate = resolve; set({ gate, signIn: "idle" }); });
+export const answerGate = (go: boolean) => { const settle = settleGate; settleGate = null; settle?.(go); };
+
+const found = (me: Me, isNew: boolean) =>
+  set({ me, ...(isNew && { notice: { id: Date.now(), found: me.found.length, place: me.place } }) });
+export const dismissNotice = () => set({ notice: null });
+
+let busy = false;
+/**
+ * Opens an egg: asks the visitor to sign in if needed, then gets what is inside from the server. Opening is not a point yet: that is
+ * claim() (the ClaimPoint button) or, for an egg with a riddle, guess().
+ * Returns null if they chose not to, so the egg stays sealed where it is. One at a time: a second call while one is running gets null.
+ */
+export async function unlock(egg: EggId): Promise<Opened | null> {
+  if (busy) return null;
+  busy = true;
+  try {
+    await load();
+    for (;;) {
+      if (hunt.status !== "in") {
+        if (!(await ask({ egg, mode: "sign-in" }))) return null;
+        set({ gate: { egg, mode: "opening" } });
+      }
+      const { status, data } = await post<Opened>(`/api/eggs/${egg}`);
+      if (status === 200 && data) { set({ me: data.me }); return data; }
+      if (status === 401) { set({ status: "out", me: null }); continue; } // the session ran out: sign in again
+      if (!(await ask({ egg, mode: "error" }))) return null;
+      set({ gate: { egg, mode: "opening" } });
+    }
+  } finally { busy = false; set({ gate: null }); }
+}
+
+/** Claims the point of an egg without a riddle. Returns whether the visitor has it now. */
+export async function claim(egg: EggId): Promise<boolean> {
+  const { status, data } = await post<{ me: Me; isNew: boolean }>(`/api/eggs/${egg}/claim`);
+  if (status === 401) {
+    set({ status: "out", me: null });
+    return !!(await unlock(egg)) && claim(egg);
+  }
+  if (status !== 200 || !data) return false;
+  found(data.me, data.isNew);
+  return true;
+}
+
+export type Verdict = { result: "right"; solved: Solved | null } | { result: "wrong" } | { result: "wait"; seconds: number } | { result: "error" };
+
+/** Sends a guess to the server. Signs the visitor in again first if their session ran out meanwhile. */
+export async function guess(egg: EggId, answer: Answer): Promise<Verdict> {
+  const { status, data } = await post<{ status: string; seconds?: number; me?: Me; isNew?: boolean; solved?: Solved | null }>(`/api/eggs/${egg}/answer`, { answer });
+  if (status === 401) {
+    set({ status: "out", me: null });
+    return (await unlock(egg)) ? guess(egg, answer) : { result: "error" };
+  }
+  if (status !== 200 || !data) return { result: "error" };
+  if (data.status === "right" && data.me) { found(data.me, !!data.isNew); return { result: "right", solved: data.solved ?? null }; }
+  return data.status === "wait" ? { result: "wait", seconds: data.seconds ?? 60 } : { result: "wrong" };
+}
+
+/** Google's reply, from the button (google.ts). Returns whether it worked. */
+export async function signIn(credential: string) {
+  set({ signIn: "busy" });
+  const { status, data } = await post<{ me: Me }>("/api/auth/google", { credential });
+  if (status !== 200 || !data) { set({ signIn: status === 429 ? "crowded" : "failed", failures: hunt.failures + 1 }); return false; }
+  set({ status: "in", me: data.me, signIn: "idle" });
+  answerGate(true);
+  return true;
+}
+
+export async function signOut() {
+  const { status } = await post("/api/auth/signout");
+  if (status === 200) set({ status: "out", me: null, signIn: "idle" });
+}

@@ -2,13 +2,16 @@
 
 import { useEffect, useRef } from "react";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
-import { trainCopy, type TrainNote } from "@/content/train-notes";
+import { trainCopy } from "@/content/train-notes";
+import { ClaimPoint } from "@/features/hunt/ClaimPoint";
+import type { Opened } from "@/features/hunt/types";
 import { TrainPuzzle } from "./TrainPuzzle";
 import "./train.css";
 
 // The note from the briefcase. It arrives in the same envelope as the coconut puzzle and the
 // Herald, but is rendered in a body portal (see TrainEgg) so the intro's wordmark mask can't clip it.
-export function TrainLetter({ note, from, onClose }: { note: TrainNote; from: DOMRect | null; onClose: () => void }) {
+export function TrainLetter({ egg, from, onClose }: { egg: Opened; from: DOMRect | null; onClose: () => void }) {
+  const riddle = egg.riddle?.kind === "line" ? null : egg.riddle; // none in the database: a plain note with "Claim point"
   const back = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
 
@@ -53,9 +56,9 @@ export function TrainLetter({ note, from, onClose }: { note: TrainNote; from: DO
             <br />
             8:08
           </span>
-          <h3>{note.heading}</h3>
-          <p>{note.body}</p>
-          <TrainPuzzle note={note} />
+          <h3>{riddle ? riddle.heading : trainCopy.plain.heading}</h3>
+          <p>{riddle ? riddle.body : trainCopy.plain.body}</p>
+          {riddle ? <TrainPuzzle riddle={riddle} solvedBefore={egg.done ? egg.solved ?? trainCopy.solved : null} /> : <ClaimPoint egg="train" />}
           <p className="train-note-foot">{trainCopy.footer}</p>
         </article>
       </LetterReveal>

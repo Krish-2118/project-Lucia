@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HuntLayer } from "@/features/hunt/HuntLayer";
 import { Intro } from "@/features/intro/Intro";
 import { Loader } from "@/features/loader/Loader";
 import { MainMenu } from "@/features/main-menu/MainMenu";
@@ -12,6 +13,7 @@ export default function HomePage() {
       <Intro>
         <MainMenu />
       </Intro>
+      <HuntLayer />
       <Loader />
     </>
   );

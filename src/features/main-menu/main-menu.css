@@ -31,3 +31,11 @@
 .postfx::after{content:"";position:absolute;inset:-60px;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");will-change:transform;animation:postfx-grain .9s steps(7) infinite}
 @keyframes postfx-grain{0%{transform:translate(0,0)}15%{transform:translate(-22px,14px)}30%{transform:translate(18px,-26px)}45%{transform:translate(-30px,-8px)}60%{transform:translate(26px,22px)}75%{transform:translate(-10px,30px)}90%{transform:translate(12px,-18px)}}
 @media(prefers-reduced-motion:reduce){.postfx::after{animation:none}}
+/* Keep the menu's empty space off the easter eggs behind it: the coconut's and the rickshaw's letters must be tappable.
+   The footer is only text. On phones each menu button is as wide as its label; the highlight bar keeps its old size (68% of .menu's width + 20px). */
+.game>footer{pointer-events:none}
+@media(max-width:700px){
+  .menu{justify-items:start;pointer-events:none}
+  .menu-item{pointer-events:auto}
+  .menu-item:before{right:auto;width:calc(min(390px,85vw)*.68 + 20px);pointer-events:none}
+}
