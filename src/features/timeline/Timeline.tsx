@@ -57,7 +57,11 @@ export function Timeline({ onClose }: { onClose: () => void }) {
     const draw = () => {
       frame = 0;
       const r = column.current!.getBoundingClientRect(), view = el.getBoundingClientRect();
-      const y = Math.min(Math.max(view.top + view.height * 0.55 - r.top, 0), H); // the marker rides at 55% of the screen height
+      // The marker rides at 55% of the screen height. On phones it also speeds up over the last stretch of scrolling,
+      // because the page stops before that line reaches the end of the road.
+      const left = el.scrollHeight - el.clientHeight - el.scrollTop;
+      const catchUp = matchMedia("(max-width: 768px)").matches ? Math.max(view.height * 0.45 - left, 0) : 0;
+      const y = Math.min(Math.max(view.top + view.height * 0.55 - r.top + catchUp, 0), H);
       const [len, x, py] = at(y);
       lit.current!.style.strokeDashoffset = String(total - len);
       marker.current!.style.transform = `translate(${x}px,${py}px)`;

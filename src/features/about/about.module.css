@@ -27,44 +27,6 @@
   color: var(--about-ink);
 }
 
-:global(body):has(> .page) > :global(header),
-.overlayHeader {
-  justify-content: space-between;
-  gap: .65rem 1.25rem;
-  border-color: color-mix(in srgb, var(--purple) 25%, transparent);
-  padding: .85rem var(--about-bar-gutter);
-  color: var(--ink);
-  background: linear-gradient(
-    105deg,
-    color-mix(in srgb, var(--yellow) 62%, var(--white)),
-    color-mix(in srgb, var(--teal) 38%, var(--white)) 72%,
-    color-mix(in srgb, var(--sky) 25%, var(--white))
-  );
-  font-family: var(--about-label);
-  font-weight: 800;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-}
-
-/* On About the bar flows straight into the hero picture (the hero fades from the bar's colours), so no line under it. */
-:global(body):has(> .page) > :global(header),
-.overlayHeader {
-  border-bottom-color: transparent;
-}
-
-:global(body):has(> .page) > :global(header) :global(a[aria-current="page"]),
-.overlayHeader :global(a[aria-current="page"]) {
-  color: #9b1662;
-  text-underline-offset: .3em;
-  text-decoration-thickness: 2px;
-}
-
-:global(body):has(> .page) > :global(header) :global(a[href="/register"]),
-.overlayHeader :global(a[href="/register"]) {
-  background: var(--purple);
-  color: #fff8ef;
-}
-
 :global(body):has(> .page) > :global(footer),
 .overlayFooter {
   border-color: var(--pink);
@@ -1098,6 +1060,63 @@
   }
 }
 
+/* Phones: the captain's bubble stays on screen, in the right corner, clear of the timeline link. */
+@media (max-width: 48rem) {
+  /* clip, unlike hidden, can't be scrolled sideways when the boat (partly off screen) takes focus. */
+  .closing {
+    overflow: clip;
+  }
+
+  .closing .captain {
+    right: 1rem;
+    left: auto !important; /* overrides the boat position set inline */
+    max-width: 15rem;
+    gap: .2rem;
+    padding-block: .55rem .6rem;
+    font-size: 1rem;
+    translate: 0 calc(-100% - .4rem);
+  }
+}
+
+@media (max-width: 30rem) {
+  .closing .captain {
+    max-width: calc(100% - 2rem); /* room for the question on one line, so the bubble stays short */
+  }
+}
+
+/* Phones: at least 44px to tap. The extra area is invisible, so nothing looks bigger. */
+@media (max-width: 48rem) {
+  :global(body):has(> .page) > :global(footer) :global(a),
+  .overlayFooter a,
+  .overlayFooter button,
+  .wanted,
+  .gpsTag,
+  .timelineLink {
+    position: relative;
+  }
+
+  :global(body):has(> .page) > :global(footer) :global(a)::after,
+  .overlayFooter a::after,
+  .overlayFooter button::after,
+  .wanted::after,
+  .gpsTag::after,
+  .timelineLink::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: 44px;
+    translate: -50% -50%;
+  }
+
+  /* Wrapped link rows sit far enough apart that their tap areas don't overlap. */
+  :global(body):has(> .page) > :global(footer) :global(ul),
+  .overlayFooter ul {
+    row-gap: 1.25rem;
+  }
+}
+
 /* ------------------------------------------------------------------
    Motion (skipped entirely for reduced-motion users)
    ------------------------------------------------------------------ */
@@ -1567,8 +1586,72 @@
   overscroll-behavior: contain;
 }
 
+/* The way back to the menu stays in the top left while the page scrolls. */
+.overlayBack {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 0;
+}
+
+/* A cream pill with an ink outline and a hard shadow, like the page's cards. */
+.overlayBack button {
+  position: absolute;
+  top: 1.5rem; /* the same row as the wanted stars */
+  left: var(--about-gutter); /* the same left edge as the logo and the text */
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 2.5px solid var(--about-ink);
+  border-radius: 999px;
+  background: var(--about-paper);
+  box-shadow: 0 4px 0 var(--about-ink);
+  color: var(--about-ink);
+  font: 800 .9rem var(--about-label);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: translate .12s, box-shadow .12s;
+}
+
+.overlayBack button:active {
+  translate: 0 3px;
+  box-shadow: 0 1px 0 var(--about-ink);
+}
+
+.overlayBack button:focus-visible {
+  outline: 3px solid var(--about-pink);
+  outline-offset: 3px;
+}
+
+.overlayBack button kbd {
+  margin-left: .9rem;
+  color: var(--about-pink);
+}
+
+@media (max-width: 48rem) {
+  .overlayBack button kbd {
+    display: none; /* phones have no Esc key */
+  }
+}
+
+/* Room for that button above the hero's logo. */
+.overlayScroll .heroLogo {
+  top: 5.5rem;
+}
+
+@media (max-width: 48rem) {
+  .overlayScroll .hero {
+    padding-top: 5.5rem;
+  }
+}
+
+@media (min-width: 48.01rem) {
+  .overlayScroll .heroInner {
+    margin-top: 4rem;
+  }
+}
+
 /* In the menu, "Home" is a button (it returns to the menu); make it read exactly like the links. */
-.overlayHeader button,
 .overlayFooter button {
   font: inherit;
   letter-spacing: inherit;

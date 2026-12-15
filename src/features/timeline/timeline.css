@@ -74,3 +74,12 @@
   .timeline,.tl-marker i::after,.tl-hint::after{animation:none!important}
   .tl-badge,.tl-text,.tl-day{transition:none}
 }
+
+/* phones: labels sit on the wider, inner side of the road so they stay on screen */
+@media(max-width:768px){
+  .tl-text{width:min(220px,52vw)}
+  .is-left .tl-text{left:36px;right:auto;text-align:left;transform:translateX(-24px)}
+  .is-right .tl-text{right:36px;left:auto;text-align:right;transform:translateX(24px)}
+  .tl-level.is-on .tl-text{transform:none}
+  .scene.timeline{padding-bottom:8vh} /* less blank space under FINISH */
+}
