@@ -143,7 +143,7 @@ export function EventMap({ onClose }: { onClose: () => void }) {
       <header className="emap-head">
         <button className="back emap-back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
         <p className="emap-title">HACKNITR <b>8.0</b></p>
-        <p className="emap-status"><b>OpenCode presents</b><span>{day ? `Day ${day}` : "Both days"} · Dates TBA</span><span>NIT Rourkela</span></p>
+        <p className="emap-status"><b>OpenCode x DSC presents</b><span>{day ? `Day ${day}` : "Both days"} · Dates TBA</span><span>NIT Rourkela</span></p>
         <nav className="emap-tabs" aria-label="Schedule day">
           <span className="emap-tab is-map" aria-hidden="true">Map</span>
           {tabs.map(([t, d]) => <button key={t} className="emap-tab" aria-pressed={day === d} onClick={() => chooseDay(d)}>{t}</button>)}

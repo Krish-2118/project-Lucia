@@ -78,7 +78,7 @@ export function Intro({ children }: { children: ReactNode }) {
             </LivingScene>
             <div className="opening-overlay" ref={overlay} />
             <div className="opening-content" ref={content}>
-              <p className="opening-kicker">OpenCode presents</p>
+              <p className="opening-kicker">OpenCode x DSC presents</p>
               <p className="opening-hint" aria-hidden="true">Scroll</p>
             </div>
           </div>
