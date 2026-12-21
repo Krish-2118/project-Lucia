@@ -49,3 +49,5 @@
   .menu-item{pointer-events:auto}
   .menu-item:before{right:auto;width:calc(min(390px,85vw)*.68 + 20px);pointer-events:none}
 }
+/* menu items that are links (MainMenu.tsx MenuList): centre the label the way a button does */
+a.menu-item{display:flex;align-items:center;text-decoration:none}

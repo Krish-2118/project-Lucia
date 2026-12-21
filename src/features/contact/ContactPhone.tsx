@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { siteConfig } from "@/config/site";
 import { mailboxes, organisers, socials, venue } from "@/content/contact";
 import { playBuzz, playChime, playTap } from "./phone-sound";
 import "./contact-phone.css";
@@ -119,7 +120,7 @@ export function ContactPhone({ onClose }: { onClose: () => void }) {
               <small>{now.toLocaleDateString("en-IN", { weekday: "long" })}</small>
               <b>{now.getDate()}</b>
               <span><i aria-hidden="true" />HACKNITR 8.0</span>
-              <span className="ph-cal-sub">Dates TBA</span>
+              <span className="ph-cal-sub">{siteConfig.dates.label}</span>
             </div>
 
             <ul className="ph-grid" aria-label="Socials">

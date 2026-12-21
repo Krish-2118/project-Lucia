@@ -1,0 +1,44 @@
+/* /about, /tracks and /contact (InfoPage.tsx). The menu's language, in a plain readable page: Anton titles, pink bars, yellow accents. */
+.info{min-height:100svh;background:#0b0518;color:var(--white);font:500 20px/1.5 var(--font-barlow)}
+.info-wrap{width:100%;max-width:1120px;margin:0 auto;padding-inline:clamp(20px,5vw,56px)}
+.info a{color:inherit}
+.info a:focus-visible{outline:2px solid var(--yellow);outline-offset:4px}
+
+.info-head{position:relative;isolation:isolate;overflow:hidden;padding-block:24px clamp(40px,7vw,80px)}
+.info-art{z-index:-2;object-fit:cover;object-position:50% 70%}
+.info-head::after{content:'';position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgb(11 5 24/.92),rgb(11 5 24/.62)),linear-gradient(transparent 60%,#0b0518)}
+.info-nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 24px}
+.info-nav a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:none}
+.info-nav a:not(.info-home):hover{text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:3px;text-underline-offset:6px}
+.info-nav a[aria-current]{color:var(--yellow)}
+.info-home{margin-right:auto}
+.info-home img{width:150px;height:auto}
+.info h1{margin:clamp(48px,9vw,104px) 0 16px;font:400 clamp(46px,8vw,92px)/1 var(--font-anton);text-transform:uppercase;text-wrap:balance}
+.info-intro{max-width:56ch;margin:0;font-size:clamp(20px,2.2vw,24px);line-height:1.4;text-wrap:pretty}
+.info-register{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;margin:28px 0 0}
+
+.info-body{display:grid;gap:clamp(40px,6vw,64px);padding-block:clamp(32px,5vw,56px)}
+.info h2{margin:0 0 12px;font:400 clamp(28px,3.6vw,40px)/1.1 var(--font-anton);text-wrap:balance}
+.info h3{margin:0 0 6px;font:700 24px/1.2 var(--font-barlow)}
+.info-body p{max-width:66ch;margin:0;color:rgb(255 255 255/.86)}
+.info-body p+p{margin-top:12px}
+.info-body :is(p,li) a{text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:4px}
+.info-list{display:grid;margin:0;padding:0;list-style:none}
+.info-list>*{padding-block:22px;border-top:1px solid rgb(255 255 255/.18)}
+.info-list dt{font:700 24px/1.2 var(--font-barlow)}
+.info-list dd{max-width:66ch;margin:6px 0 0;color:rgb(255 255 255/.86)}
+.info-track{display:grid;grid-template-columns:minmax(200px,340px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;scroll-margin-top:24px}
+.info-track img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
+.info-track ul{max-width:66ch;margin:14px 0 0;padding-left:22px;list-style:disc;color:rgb(255 255 255/.86)}
+.info-track li::marker{color:var(--pink)}
+
+.info-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding-block:8px 56px}
+.info-foot p{margin:0;color:rgb(255 255 255/.7)}
+.info .info-go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--pink);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:5px 5px 0 var(--yellow)}
+.info .info-go:hover{background:#ff86be}
+.info-back{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline;text-decoration-color:var(--pink);text-decoration-thickness:2px;text-underline-offset:4px}
+@media(max-width:700px){
+  .info-track{grid-template-columns:minmax(0,1fr)}
+  .info-nav{column-gap:16px}
+  .info-home img{width:112px}
+}

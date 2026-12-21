@@ -10,7 +10,8 @@ import { BugReport } from "@/features/rickshaw/BugReport";
 import { Xori } from "@/features/xori/Xori";
 import { unlock } from "@/features/hunt/hunt";
 import type { Opened } from "@/features/hunt/types";
-import { menuDetails, menuItems } from "@/content/menu";
+import { siteConfig } from "@/config/site";
+import { menuItems, menuPages } from "@/content/menu";
 import "./main-menu.css";
 
 // The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
@@ -30,25 +31,20 @@ function CityBackdrop({ onLetter, onReport }: { onLetter: (from: DOMRect) => Pro
 function MenuList({ active, onSelect, onActivate }: { active: number; onSelect: (i: number) => void; onActivate: (item: string) => void }) {
   return (
     <nav className="menu" aria-label="Main menu">
-      {menuItems.map((item, i) => (
-        <button key={item} className={`menu-item ${active === i ? "selected" : ""}`} onMouseEnter={() => onSelect(i)} onFocus={() => onSelect(i)}
-          onClick={() => { onSelect(i); onActivate(item); }} aria-current={active === i ? "true" : undefined}>
-          <span className="selector" /><span className="menu-label">{item}</span>
-        </button>
-      ))}
+      {menuItems.map((item, i) => {
+        const props = {
+          className: `menu-item ${active === i ? "selected" : ""}`, "aria-current": active === i ? "true" as const : undefined,
+          onMouseEnter: () => onSelect(i), onFocus: () => onSelect(i),
+        };
+        const label = <><span className="selector" /><span className="menu-label">{item}</span></>;
+        const open = () => { onSelect(i); onActivate(item); };
+        const page = menuPages[item];
+        // A real link where the section also has a page, so search engines find it and it can open in a new tab. A plain click opens the scene.
+        return page
+          ? <a key={item} {...props} href={page} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); open(); }}>{label}</a>
+          : <button key={item} {...props} onClick={open}>{label}</button>;
+      })}
     </nav>
-  );
-}
-
-function InfoScene({ title, onClose }: { title: string; onClose: () => void }) {
-  const [heading, body] = menuDetails[title];
-  return (
-    <section className="scene info-scene">
-      <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
-      <p className="eyebrow">HACKNITR • NIT ROURKELA</p>
-      <h2>{title}</h2>
-      <article className="info-card"><h3>{heading}</h3><p>{body}</p></article>
-    </section>
   );
 }
 
@@ -60,7 +56,7 @@ const graded = new Set(["about", "sponsors", "tracks"]);
 const sceneOf: Record<string, string> = { "EVENT MAP": "map", TIMELINE: "timeline", TRACKS: "tracks", GALLERY: "gallery", SPONSORS: "sponsors", "ABOUT HACKNITR": "about", CONTACT: "contact" };
 
 // The big scenes are separate downloads, so the intro and menu start without them. They are fetched quietly once the page has settled,
-// or when their menu item is pointed at; fadeTo waits for them behind the black veil. The rest (InfoScene, the easter eggs) is built in.
+// or when their menu item is pointed at; fadeTo waits for them behind the black veil. The easter eggs are built in.
 type SceneView = ComponentType<{ onClose: () => void; onOpen: (target: string) => void; onRegister: () => void }>;
 const loaders: Record<string, () => Promise<SceneView>> = {
   map: () => import("@/features/event-map/EventMap").then((m) => m.EventMap),
@@ -122,6 +118,7 @@ export function MainMenu() {
   }, [scene]);
   // The intro is scroll-driven: picked before it has landed, its HACKNITR wordmark floats over the scene. Scroll it home first.
   const go = (target: string) => {
+    if (target === "REGISTER NOW") { window.open(siteConfig.registration.url, "_blank", "noopener"); return; } // registration is on Unstop
     const open = () => fadeTo(sceneOf[target] ?? target), end = document.documentElement.scrollHeight - innerHeight;
     if (scrollY >= end - 1) return open();
     scrollTo({ top: end, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -171,7 +168,7 @@ export function MainMenu() {
       <header className="brand">
         <p>WELCOME TO</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- the intro reads this element's box and fades it in; next/image would wrap it */}
-        <h1><img className="brand-logo" src="/intro/brand-hacknitr.svg?v=2" width="694" height="175" alt="HackNITR" /></h1>
+        <h1><img className="brand-logo" src="/intro/brand-hacknitr.svg?v=2" width="694" height="175" alt="HackNITR 8.0" /></h1>
         <small>NATIONAL INSTITUTE OF TECHNOLOGY ROURKELA</small>
         {/* the 8th edition as a full eight-star level */}
         <p className="brand-stars" role="img" aria-label="Edition 8">{"★".repeat(8)}</p>
@@ -179,13 +176,13 @@ export function MainMenu() {
       <div className="edition">DEFINITIVE<br />HACKATHON EXPERIENCE</div>
       <div className="location">ROURKELA <span>•</span> ODISHA</div>
       <MenuList active={active} onSelect={(i) => { setActive(i); warm(sceneOf[menuItems[i]]); }} onActivate={go} />
-      <button className="register-pill" onClick={() => go("REGISTER NOW")}>REGISTER <span>↗</span><i className="pill-shine" aria-hidden="true" /></button>
+      <a className="register-pill" href={siteConfig.registration.url} target="_blank" rel="noopener">REGISTER <span>↗</span><i className="pill-shine" aria-hidden="true" /></a>
       <Xori />
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div className={`scene-layer${!dramatic(scene) ? "" : closing ? " closing" : veil ? " staged" : " zoom"}`} key={scene}>
           {View && loaders[scene] ? <View onClose={back} onOpen={go} onRegister={() => go("REGISTER NOW")} />
-            : scene === "coconut" && egg ? <CoconutPuzzle egg={egg} from={letterFrom} onClose={close} /> : scene === "bug" && egg ? <BugReport egg={egg} from={reportFrom} onClose={close} /> : <InfoScene title={scene} onClose={back} />}
+            : scene === "coconut" && egg ? <CoconutPuzzle egg={egg} from={letterFrom} onClose={close} /> : scene === "bug" && egg ? <BugReport egg={egg} from={reportFrom} onClose={close} /> : null}
           {graded.has(scene) && <div className="postfx" aria-hidden="true" />}
         </div>
       )}

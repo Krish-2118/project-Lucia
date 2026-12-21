@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import { siteConfig } from "@/config/site";
 import { AboutBoat, AboutWanted } from "./AboutEggs";
 import { AboutMotion } from "./AboutMotion";
 import { AboutGps } from "./AboutGps";
@@ -10,10 +11,10 @@ import styles from "./about.module.css";
 
 /* EDIT ME when announced: event facts shown in the hero "Event intel" card. */
 const eventIntel = [
-  { label: "Dates", value: "[dates TBA]", pending: true },
+  { label: "Dates", value: siteConfig.dates.label, pending: false },
   { label: "Venue", value: "NIT Rourkela, Odisha", pending: false },
   { label: "Duration", value: "[duration TBA]", pending: true },
-  { label: "Team size", value: "4 members", pending: false },
+  { label: "Team size", value: "1–4 members", pending: false },
 ] as const;
 
 /* The GPS strip under the hero, like the in-game route to a mission marker. */

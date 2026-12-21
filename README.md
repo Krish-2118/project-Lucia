@@ -1,6 +1,6 @@
 # Project Lucia
 
-A minimal, modular starting point using Next.js App Router, React, strict TypeScript, and Tailwind CSS 4. The site is one page: a scroll intro that lands on a game-style main menu, and every section opens as a scene over it. `/leaderboard` is a page of its own and is not linked from the menu.
+A minimal, modular starting point using Next.js App Router, React, strict TypeScript, and Tailwind CSS 4. The site is one page: a scroll intro that lands on a game-style main menu, and every section opens as a scene over it. `/leaderboard` is a page of its own and is not linked from the menu. `/about`, `/tracks` and `/contact` are plain pages for search engines and shared links; their menu items link to them, and a normal click still opens the scene.
 
 ## Getting started
 
@@ -51,7 +51,7 @@ Empty folders contain `.gitkeep` files so the structure survives a clone. Remove
 - Put feature-specific implementation in `src/features/<feature>/`, with its components, logic, and types together.
 - Move code into shared folders only when multiple features need it. Import source files through the `@/` alias.
 - Components are server components by default. Add `"use client"` only where browser APIs, state, or effects are required.
-- Update site metadata in `src/config/site.ts`. Add design tokens and global styles in `src/app/globals.css`; Tailwind is already wired up.
+- Update site metadata in `src/config/site.ts` (see "Search engines"). Add design tokens and global styles in `src/app/globals.css`; Tailwind is already wired up.
 - Keep secrets in `.env.local`, which Git ignores. Only use `NEXT_PUBLIC_` for values intended to be public.
 - Add behavior-focused tests with new features and wire their runner into `npm run check` when introduced.
 
@@ -78,6 +78,13 @@ How it stays safe:
 - An outside script, image host or embed must be allowed in `next.config.ts` (Content-Security-Policy), or the browser blocks it.
 
 To open an egg from new code, `await unlock("<id>")` (`src/features/hunt/hunt.ts`) and show its card only if that returns something. End the card with `<ClaimPoint egg="<id>" />`.
+
+## Search engines
+
+- `src/config/site.ts` holds the public address, title and description. Canonical links, `sitemap.xml`, `robots.txt` and share images use that address, so it must be the domain visitors end up on.
+- Every Register button opens `registration.url` in that file. After registration closes, update `registration` and the answer in `src/content/about.ts`.
+- If the dates change, update `dates` and `description` there, the text in `src/content/about.ts`, and the share image `src/app/opengraph-image.jpg`, which has the dates drawn in.
+- A new public page needs its own `title`, `description` and `alternates.canonical`, and a line in `src/app/sitemap.ts`.
 
 ## Verification
 
