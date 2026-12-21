@@ -51,8 +51,9 @@ export function EventMap({ onClose }: { onClose: () => void }) {
   const setCam = (c: Cam) => { camRef.current = c; setCamState({ ...c, near: c.z > limits().min * 2.3 }); };
 
   const limits = () => {
-    const r = viewport.current!.getBoundingClientRect(), min = Math.max(r.width / W, r.height / H);
-    return { w: r.width, h: r.height, min, max: min * 4 };
+    // layout size, not getBoundingClientRect: that one is off while the scene zooms in
+    const { clientWidth: w, clientHeight: h } = viewport.current!, min = Math.max(w / W, h / H);
+    return { w, h, min, max: min * 4 };
   };
   const clamp = (c: Cam): Cam => {
     const L = limits(), z = Math.min(Math.max(c.z, L.min), L.max);

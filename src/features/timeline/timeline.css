@@ -1,5 +1,5 @@
 /* Timeline: a winding road you scroll down. Black, restrained: white and greys, pink for the drawn road and headline events,
-   yellow for small captions. Shares .scene/.back/.eyebrow/h2 with the menu. Scroll-driven parts only change transform, opacity or a dash offset. */
+   yellow for small captions. Shares .scene/.back/.eyebrow/h2 with the menu. Scroll-driven parts only change transform or opacity. */
 .scene.timeline{--ease:cubic-bezier(.22,.8,.24,1);position:relative;padding:0 0 22vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   background:
     linear-gradient(rgb(255 255 255/.03) 1px,transparent 1px) 0 0/64px 64px,
@@ -20,7 +20,9 @@
 .tl-svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .tl-path-base{stroke:rgb(255 255 255/.07);stroke-width:26px}
 .tl-path-dash{stroke:rgb(255 255 255/.22);stroke-width:2px;stroke-dasharray:10 14}
-.tl-path-lit{stroke:var(--pink);stroke-width:4px;stroke-dasharray:99999;stroke-dashoffset:99999} /* real length set by Timeline.tsx */
+.tl-path-lit{stroke:var(--pink);stroke-width:4px}
+.tl-lit{position:absolute;inset:0;overflow:hidden;transform:translateY(-100%);will-change:transform;pointer-events:none} /* uncovered by Timeline.tsx */
+.tl-lit .tl-svg{transform:translateY(100%);will-change:transform}
 
 /* marker: a glowing puck that rides the road with the scroll */
 .tl-marker{position:absolute;left:0;top:0;z-index:3;width:0;height:0;will-change:transform;pointer-events:none}

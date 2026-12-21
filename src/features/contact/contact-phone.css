@@ -157,3 +157,10 @@
   .ph{height:min(640px,74svh);--r:44px}
 }
 @media(hover:none){.ph{transform:none}} /* no pointer to tilt toward */
+/* Phones and tablets: solid frosted panels instead of live blurs, which would be redone on every frame of the phone sliding in. */
+@media(max-width:900px),(pointer:coarse){
+  .ph-toast{background:rgb(245 245 250/.94);backdrop-filter:none}
+  .ph-clock{background:rgb(120 170 200/.62);backdrop-filter:none}
+  .ph-mapw,.ph-cal{backdrop-filter:none}
+  .ph-dock{background:rgb(190 175 205/.6);backdrop-filter:none}
+}

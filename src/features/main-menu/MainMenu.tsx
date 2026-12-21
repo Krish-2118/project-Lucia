@@ -1,14 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
+import { flushSync } from "react-dom";
 import { LivingScene } from "@/components/scene/LivingScene";
-import { EventMap } from "@/features/event-map/EventMap";
-import { Timeline } from "@/features/timeline/Timeline";
-import { GalleryExperience } from "@/features/gallery/components/GalleryExperience";
-import { SponsorsPage } from "@/features/sponsors/pages/SponsorsPage";
-import { About } from "@/features/about/About";
-import { ContactPhone } from "@/features/contact/ContactPhone";
-import { Tracks } from "@/features/tracks/Tracks";
 import { CoconutPalm } from "@/features/coconut/CoconutPalm";
 import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
 import { RickshawEgg } from "@/features/rickshaw/RickshawEgg";
@@ -65,17 +59,60 @@ const dramatic = (s: string) => !!s && s !== "coconut" && s !== "bug";
 const graded = new Set(["about", "sponsors", "tracks"]);
 const sceneOf: Record<string, string> = { "EVENT MAP": "map", TIMELINE: "timeline", TRACKS: "tracks", GALLERY: "gallery", SPONSORS: "sponsors", "ABOUT HACKNITR": "about", CONTACT: "contact" };
 
+// The big scenes are separate downloads, so the intro and menu start without them. They are fetched quietly once the page has settled,
+// or when their menu item is pointed at; fadeTo waits for them behind the black veil. The rest (InfoScene, the easter eggs) is built in.
+type SceneView = ComponentType<{ onClose: () => void; onOpen: (target: string) => void; onRegister: () => void }>;
+const loaders: Record<string, () => Promise<SceneView>> = {
+  map: () => import("@/features/event-map/EventMap").then((m) => m.EventMap),
+  timeline: () => import("@/features/timeline/Timeline").then((m) => m.Timeline),
+  tracks: () => import("@/features/tracks/Tracks").then((m) => m.Tracks),
+  gallery: () => import("@/features/gallery/components/GalleryExperience").then((m) => m.GalleryExperience),
+  sponsors: () => import("@/features/sponsors/pages/SponsorsPage").then((m) => m.SponsorsPage),
+  about: () => import("@/features/about/About").then((m) => m.About),
+  contact: () => import("@/features/contact/ContactPhone").then((m) => m.ContactPhone),
+};
+const warm = (id: string | undefined) => { if (id) loaders[id]?.().catch(() => {}); }; // a failed warm-up is retried on open
+const WARM_MS = 4000; // after the loader's 3s hold
+
+const FADE_MS = 850; // the veil is fully black by then (main-menu.css)
+const sleep = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
+// The gallery's canvas needs its pictures: get them ready once the screen is going black, so the palms and the bridge do not pop in later.
+const BLACK_MS = 500, PREPARE_MAX_MS = 1500;
+const prepare = async (id: string) => {
+  if (id !== "gallery") return;
+  await sleep(BLACK_MS);
+  const ready = import("@/features/gallery/lib/riverfrontAssets").then((m) => m.initRiverfrontAssets()).catch(() => {}); // it also draws without them
+  await Promise.race([ready, sleep(PREPARE_MAX_MS)]);
+};
+const nextPaint = () => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+
 export function MainMenu() {
   const [active, setActive] = useState(0), [scene, setScene] = useState("");
-  const [veil, setVeil] = useState(false), [leaving, setLeaving] = useState(false), [egg, setEgg] = useState<Opened | null>(null), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), [reportFrom, setReportFrom] = useState<DOMRect | null>(null), fade = useRef<ReturnType<typeof setTimeout> | 0>(0);
+  const [View, setView] = useState<SceneView | null>(null); // the open scene, if it is one of loaders
+  const [veil, setVeil] = useState(false), [closing, setClosing] = useState(false), [leaving, setLeaving] = useState(false), [egg, setEgg] = useState<Opened | null>(null), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), [reportFrom, setReportFrom] = useState<DOMRect | null>(null), fading = useRef(false), mounted = useRef(false);
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
-  const fadeTo = (next: string) => {
-    if (fade.current) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setScene(next); setLeaving(dramatic(next)); return; }
-    setLeaving(true); setVeil(true);
-    fade.current = setTimeout(() => { fade.current = 0; setScene(next); setVeil(false); setLeaving(dramatic(next)); }, 850);
+  // The scene is built and painted while the screen is still black, so that work never drops frames of the zoom.
+  const fadeTo = async (next: string) => {
+    if (fading.current) return;
+    fading.current = true;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!still) { setLeaving(true); setVeil(true); setClosing(true); }
+    const [Next] = await Promise.all([loaders[next]?.().catch(() => undefined) ?? null, still ? undefined : sleep(FADE_MS), still ? undefined : prepare(next)]);
+    if (!mounted.current) return;
+    const target = Next === undefined ? scene : next; // the download failed (offline): stay where we were
+    flushSync(() => { if (Next !== undefined) { setView(() => Next); setScene(next); } setClosing(false); });
+    if (!still) await nextPaint();
+    fading.current = false;
+    if (!mounted.current) return;
+    setVeil(false); setLeaving(dramatic(target));
   };
-  useEffect(() => () => { if (fade.current) clearTimeout(fade.current); }, []);
+  useEffect(() => {
+    mounted.current = true;
+    const timer = setTimeout(async () => {
+      for (const load of Object.values(loaders)) { if (!mounted.current) return; await load().catch(() => {}); await sleep(150); }
+    }, WARM_MS);
+    return () => { mounted.current = false; clearTimeout(timer); };
+  }, []);
   // While a scene is open the page under it must not scroll: the intro is scroll-driven, so it would rewind to the landing.
   useEffect(() => {
     if (!scene) return;
@@ -96,7 +133,7 @@ export function MainMenu() {
   const back = () => fadeTo("");
   // An egg on the menu was clicked: once it is unlocked (signed in), its scene opens. False = it stays sealed, or another scene is opening.
   const openEgg = async (id: "coconut" | "rickshaw") => {
-    const busy = () => !!fade.current || !!document.querySelector(".scene-layer");
+    const busy = () => fading.current || !!document.querySelector(".scene-layer");
     const opened = busy() ? null : await unlock(id);
     if (!opened || busy()) return false;
     setEgg(opened);
@@ -116,7 +153,7 @@ export function MainMenu() {
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (!document.querySelector(".opening.done") || scene === "map" || fade.current) return; // menu keys only once the intro has landed; the map handles its own keys
+      if (!document.querySelector(".opening.done") || scene === "map" || fading.current) return; // menu keys only once the intro has landed; the map handles its own keys
       if (e.key === "Escape") {
         if (document.querySelector('[role="dialog"][aria-modal="true"], dialog:modal')) return;
         if (scene) { if (dramatic(scene)) fadeTo(""); else close(); }
@@ -129,7 +166,7 @@ export function MainMenu() {
   });
 
   return (
-    <main className={`game${leaving ? " leaving" : ""}${scene && dramatic(scene) && !veil ? " covered" : ""}`}>
+    <main className={`game${leaving ? " leaving" : ""}${dramatic(scene) && !closing ? " covered" : ""}`}>
       <CityBackdrop onLetter={openLetter} onReport={openReport} />
       <header className="brand">
         <p>WELCOME TO</p>
@@ -141,16 +178,13 @@ export function MainMenu() {
       </header>
       <div className="edition">DEFINITIVE<br />HACKATHON EXPERIENCE</div>
       <div className="location">ROURKELA <span>•</span> ODISHA</div>
-      <MenuList active={active} onSelect={setActive} onActivate={go} />
-      <button className="register-pill" onClick={() => go("REGISTER NOW")}>REGISTER <span>↗</span></button>
+      <MenuList active={active} onSelect={(i) => { setActive(i); warm(sceneOf[menuItems[i]]); }} onActivate={go} />
+      <button className="register-pill" onClick={() => go("REGISTER NOW")}>REGISTER <span>↗</span><i className="pill-shine" aria-hidden="true" /></button>
       <Xori />
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
-        <div className={`scene-layer${dramatic(scene) ? " zoom" : ""}${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
-          {scene === "map" ? <EventMap onClose={back} /> : scene === "gallery" ? <GalleryExperience onClose={back} /> : scene === "sponsors" ? <SponsorsPage onClose={back} /> : scene === "timeline" ? <Timeline onClose={back} />
-            : scene === "about" ? <About onClose={back} onOpen={go} />
-            : scene === "contact" ? <ContactPhone onClose={back} />
-            : scene === "tracks" ? <Tracks onClose={back} onRegister={() => go("REGISTER NOW")} />
+        <div className={`scene-layer${!dramatic(scene) ? "" : closing ? " closing" : veil ? " staged" : " zoom"}`} key={scene}>
+          {View && loaders[scene] ? <View onClose={back} onOpen={go} onRegister={() => go("REGISTER NOW")} />
             : scene === "coconut" && egg ? <CoconutPuzzle egg={egg} from={letterFrom} onClose={close} /> : scene === "bug" && egg ? <BugReport egg={egg} from={reportFrom} onClose={close} /> : <InfoScene title={scene} onClose={back} />}
           {graded.has(scene) && <div className="postfx" aria-hidden="true" />}
         </div>
