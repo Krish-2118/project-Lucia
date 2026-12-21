@@ -31,4 +31,7 @@
 .living-grain{z-index:3;inset:-8%;opacity:.1;will-change:transform;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");animation:living-grain .9s steps(6) infinite}
 @keyframes living-grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}100%{transform:translate(0,0)}}
 
+/* Phones: a full-screen moving grain layer costs a lot there and is hardly visible at that size. */
+@media(max-width:900px),(pointer:coarse){.living-grain{display:none}}
+
 @media(prefers-reduced-motion:reduce){.living *,.living::before{animation:none!important}}

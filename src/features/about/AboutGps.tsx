@@ -50,8 +50,9 @@ export function AboutGps({ destination, place }: { destination: string; place: s
     element.style.setProperty("--gps-y", String(offRoad));
     element.style.setProperty("--gps-turn", `${turn}deg`);
     element.style.setProperty("--gps-show", hidden ? "0" : "1");
-    status.current.textContent = label;
-    distance.current.textContent = readout;
+    // Only when the text changed: writing it lays the whole strip out again.
+    if (status.current.textContent !== label) status.current.textContent = label;
+    if (distance.current.textContent !== readout) distance.current.textContent = readout;
   };
 
   const drive = (ms: number, step: (t: number) => void, done: () => void) => {

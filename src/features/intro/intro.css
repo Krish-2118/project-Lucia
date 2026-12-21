@@ -8,6 +8,9 @@
   --op-body:var(--font-barlow);
 }
 html,body{overflow-x:clip}
+/* No page scrollbar on the home page: opening a scene locks the page, and a scrollbar that comes and goes shifts everything sideways. */
+html:has(.opening){scrollbar-width:none}
+html:has(.opening)::-webkit-scrollbar{display:none}
 /* 300svh = 200svh of scroll: zoom, then landing; the menu lives in the sticky stage, so the last frame is the menu itself */
 .opening{position:relative;height:300svh;color:var(--op-ink);font-family:var(--op-body)}
 .opening-stage{position:sticky;top:0;height:100svh;overflow:hidden}
@@ -15,10 +18,13 @@ html,body{overflow-x:clip}
 .opening-ground,.opening-mask{position:absolute;inset:0;pointer-events:none}
 .opening-ground{background:var(--op-ground)}
 /* Without JS: the CSS start frame (stem of the I filling the screen; 72.71% centres it at 4000%) */
-.opening-mask{-webkit-mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;will-change:mask-size,mask-position,opacity}
+.opening-mask{-webkit-mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;will-change:opacity}
 .opening-bg{position:absolute;inset:0;background:var(--op-ground);transform:scale(1.2);will-change:transform}
 /* Decorative only: they must not swallow clicks on the scene below (e.g. the metro easter egg). */
 .opening-overlay{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* Two whole cities live on this page, the intro's and the menu's. Only the one on screen is drawn and animated. */
+.opening.done :is(.opening-mask,.opening-ground),.opening.covering .game>.backdrop{visibility:hidden}
+.opening.done .opening-mask *,.opening.done .opening-mask *::before,.opening.done .opening-mask *::after,.opening.covering .game>.backdrop *,.opening.covering .game>.backdrop *::before,.opening.covering .game>.backdrop *::after{animation-play-state:paused!important}
 .opening-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14svh 0 5svh;pointer-events:none}
 .opening-kicker{margin:0;font-size:20px;font-weight:700;text-shadow:0 1px 12px var(--op-shade)}
 .opening-hint{margin:0;font-size:16px;font-weight:600;opacity:.85}

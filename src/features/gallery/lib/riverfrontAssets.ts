@@ -5,7 +5,7 @@
  * day + night offscreen `<canvas>` pairs (zero `getImageData` inside RAF).
  */
 
-import { cdn } from "@/lib/cdn";
+import { cdn, LAYER } from "@/lib/cdn";
 
 export interface SpritePair {
   day: HTMLCanvasElement;
@@ -42,14 +42,20 @@ export const RIVERFRONT_ASSET_PATHS = {
 
 let cachedAssetsPromise: Promise<RiverfrontAssets> | null = null;
 
-function loadImage(src: string): Promise<HTMLImageElement> {
+// Sizes the sprites are baked at. Phones draw them much smaller, so half of it is enough there (and four times less work and memory).
+const spriteScale = () => (matchMedia("(max-width: 768px)").matches ? 0.5 : 1);
+// Between sprites the browser gets a turn: baked in one go, they froze the page for over half a second just as the gallery opened.
+const breathe = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+const TRIM_MARGIN = 1.12; // trimming cuts the empty edges off, so prepare the sprite a little larger than it ends up
+
+function loadImage(src: string, transform = LAYER): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = "async";
     img.crossOrigin = "anonymous"; // Cloudinary sends CORS headers; without this the canvas trim (getImageData) is blocked
     img.onload = () => resolve(img);
     img.onerror = () => reject(new Error(`Failed to load riverfront asset: ${src}`));
-    img.src = cdn(src);
+    img.src = cdn(src, transform);
   });
 }
 
@@ -101,11 +107,13 @@ function trimTransparentBounds(
   sw: number,
   sh: number,
   checkOpaqueWhite = false,
+  scale = 1,
 ): HTMLCanvasElement {
-  const probeW = Math.max(1, Math.round(sw));
-  const probeH = Math.max(1, Math.round(sh));
+  const probeW = Math.max(1, Math.round(sw * scale));
+  const probeH = Math.max(1, Math.round(sh * scale));
+  const blankGap = Math.max(4, Math.round(16 * scale));
   const probe = createOffscreenCanvas(probeW, probeH);
-  const pCtx = probe.getContext("2d");
+  const pCtx = probe.getContext("2d", { willReadFrequently: true }); // read back below: keep it in main memory
   if (!pCtx) return probe;
 
   pCtx.drawImage(source, sx, sy, sw, sh, 0, 0, probeW, probeH);
@@ -142,7 +150,7 @@ function trimTransparentBounds(
       }
     } else if (current) {
       current.emptyGap += 1;
-      if (current.emptyGap >= 16) {
+      if (current.emptyGap >= blankGap) {
         segments.push(current);
         current = null;
       }
@@ -221,6 +229,7 @@ function bakeSpritePair(
       sw,
       sh,
       checkOpaqueWhite,
+      Math.min(1, (maxWidth * TRIM_MARGIN) / sw), // shrink first, then scan: far fewer pixels to read
     );
     workingSource = trimmedCanvas;
     srcX = 0;
@@ -262,7 +271,7 @@ function bakeSpritePair(
   return { day, night, width: dw, height: dh };
 }
 
-function sliceCloudQuadrants(sheet: HTMLImageElement): SpritePair[] {
+async function sliceCloudQuadrants(sheet: HTMLImageElement, maxWidth: number): Promise<SpritePair[]> {
   const halfW = Math.floor(sheet.naturalWidth / 2);
   const halfH = Math.floor(sheet.naturalHeight / 2);
   const boxes: readonly [number, number, number, number][] = [
@@ -272,91 +281,44 @@ function sliceCloudQuadrants(sheet: HTMLImageElement): SpritePair[] {
     [halfW, halfH, sheet.naturalWidth - halfW, sheet.naturalHeight - halfH],
   ];
 
-  return boxes.map(([sx, sy, sw, sh]) =>
-    bakeSpritePair(sheet, sx, sy, sw, sh, 460, "#46236d", 0.54, {
-      trim: true,
-      checkOpaqueWhite: true,
-    }),
-  );
+  const pairs: SpritePair[] = [];
+  for (const [sx, sy, sw, sh] of boxes) {
+    await breathe();
+    pairs.push(bakeSpritePair(sheet, sx, sy, sw, sh, maxWidth, "#46236d", 0.54, { trim: true, checkOpaqueWhite: true }));
+  }
+  return pairs;
 }
 
 async function buildAssets(): Promise<RiverfrontAssets> {
-  const [
-    cloudsImg,
-    bird1Img,
-    bird3Img,
-    bird4Img,
-    bird5Img,
-    bridgeImg,
-    metroImg,
-    palmLeftImg,
-    palmRightImg,
-  ] = await Promise.all([
-    loadImage(RIVERFRONT_ASSET_PATHS.clouds),
-    loadImage(RIVERFRONT_ASSET_PATHS.birds[0]),
-    loadImage(RIVERFRONT_ASSET_PATHS.birds[1]),
-    loadImage(RIVERFRONT_ASSET_PATHS.birds[2]),
-    loadImage(RIVERFRONT_ASSET_PATHS.birds[3]),
-    loadImage(RIVERFRONT_ASSET_PATHS.bridge),
+  const k = spriteScale();
+  // These two are only used here, so they are fetched at the size they are baked at. The rest reuses the intro's downloads.
+  const sized = (width: number) => `${LAYER},c_limit,w_${width}`;
+  const [cloudsImg, bridgeImg, metroImg, palmLeftImg, palmRightImg, ...birdImgs] = await Promise.all([
+    loadImage(RIVERFRONT_ASSET_PATHS.clouds, sized(1200 * k)),
+    loadImage(RIVERFRONT_ASSET_PATHS.bridge, sized(1800 * k)),
     loadImage(RIVERFRONT_ASSET_PATHS.metro),
     loadImage(RIVERFRONT_ASSET_PATHS.palmLeft),
     loadImage(RIVERFRONT_ASSET_PATHS.palmRight),
+    ...RIVERFRONT_ASSET_PATHS.birds.map((src) => loadImage(src)),
   ]);
 
-  const clouds = sliceCloudQuadrants(cloudsImg);
-  const birds = [bird1Img, bird3Img, bird4Img, bird5Img].map((img) =>
-    bakeSpritePair(img, 0, 0, img.naturalWidth, img.naturalHeight, 96, "#24144c", 0.4, {
-      trim: true,
-    }),
-  );
+  const bake = async (img: HTMLImageElement, maxWidth: number, tint: string, alpha: number, checkOpaqueWhite = false) => {
+    await breathe();
+    return bakeSpritePair(img, 0, 0, img.naturalWidth, img.naturalHeight, maxWidth, tint, alpha, { trim: true, checkOpaqueWhite });
+  };
+
+  const clouds = await sliceCloudQuadrants(cloudsImg, 460 * k);
+  const birds: SpritePair[] = [];
+  for (const img of birdImgs) birds.push(await bake(img, 96, "#24144c", 0.4));
 
   return {
     clouds,
     birds,
-    bridge: bakeSpritePair(
-      bridgeImg,
-      0,
-      0,
-      bridgeImg.naturalWidth,
-      bridgeImg.naturalHeight,
-      1600,
-      "#362169",
-      0.56,
-      { trim: true, checkOpaqueWhite: true },
-    ),
-    metro: bakeSpritePair(
-      metroImg,
-      0,
-      0,
-      metroImg.naturalWidth,
-      metroImg.naturalHeight,
-      900,
-      "#3b2472",
-      0.42,
-      { trim: true },
-    ),
-    palmLeft: bakeSpritePair(
-      palmLeftImg,
-      0,
-      0,
-      palmLeftImg.naturalWidth,
-      palmLeftImg.naturalHeight,
-      720,
-      "#180d3d",
-      0.68,
-      { trim: true },
-    ),
-    palmRight: bakeSpritePair(
-      palmRightImg,
-      0,
-      0,
-      palmRightImg.naturalWidth,
-      palmRightImg.naturalHeight,
-      720,
-      "#180d3d",
-      0.68,
-      { trim: true },
-    ),
+    bridge: await bake(bridgeImg, 1600 * k, "#362169", 0.56, true),
+    metro: await bake(metroImg, 900 * k, "#3b2472", 0.42),
+    // the palms are taller than the screen, on phones too
+    palmLeft: await bake(palmLeftImg, 720, "#180d3d", 0.68),
+    palmRight: await bake(palmRightImg, 720, "#180d3d", 0.68),
   };
 }
 

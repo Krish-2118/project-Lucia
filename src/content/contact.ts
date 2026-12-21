@@ -22,6 +22,7 @@ export const socials = [
 
 export const venue = {
   name: "NIT Rourkela",
+  street: "Sector 1",
   address: "Sector 1, Rourkela, Odisha 769008",
   maps: "https://www.google.com/maps/search/?api=1&query=NIT+Rourkela",
 };

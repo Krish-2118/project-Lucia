@@ -1519,3 +1519,33 @@
     display: none;
   }
 }
+
+/* Phones and tablets: the scenery is a panorama three screens high-by-wide, so its swaying copies (masked, full size) and the blended clouds
+   take more memory than a phone has to spare, and tiles flash while scrolling. The painting and the birds stay. Panels over the moving
+   scenery are a little more solid instead of blurred: a blur there is redone for the whole screen on every scrolled frame. */
+@media (max-width: 900px), (pointer: coarse) {
+  .palmCanopies,
+  .wallTrees,
+  .cloud {
+    display: none;
+  }
+
+  .intro {
+    background: linear-gradient(125deg, #fff5d3e6, #fff0b6cc);
+    backdrop-filter: none;
+  }
+
+  .field::before {
+    background: linear-gradient(170deg, #fff2c8a8, #d7eee299 48%, #c7e7df85);
+    backdrop-filter: none;
+  }
+
+  .howTo {
+    background: #dbf5e4db;
+    backdrop-filter: none;
+  }
+
+  .briefing::backdrop {
+    backdrop-filter: none;
+  }
+}

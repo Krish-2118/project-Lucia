@@ -304,9 +304,8 @@
   gap: 8px;
   padding: 6px 16px;
   border-radius: 999px;
-  background: rgba(71, 32, 86, 0.62);
+  background: rgba(71, 32, 86, 0.78);
   border: 1px solid rgba(255, 220, 185, 0.55);
-  backdrop-filter: blur(6px);
   font-family: var(--vc-font-tech);
   font-size: 0.68rem;
   font-weight: 700;
@@ -1395,6 +1394,11 @@
 
   .vc-hero-heading-wrap {
     top: 22%;
+  }
+
+  /* These are two more full-size masked copies of the picture, only to sway its palms: too heavy for phones. The picture has the palms. */
+  .vc-layer-palms {
+    display: none;
   }
 
   /* Keep hero billboards clean on small mobile while tier sections below show every sponsor clearly */
