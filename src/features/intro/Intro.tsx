@@ -36,7 +36,7 @@ export function Intro({ children }: { children: ReactNode }) {
     const probe = document.createElement("div"); // 100lvh in px: the screen with the address bar hidden
     probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:0;height:100lvh";
     section.append(probe);
-    let frame = 0, w = 0, h = 0, range = 1;
+    let frame = 0, w = 0, h = 0, range = 1, seen = 0; // seen: progress (0-1) as last drawn
     const measure = () => {
       w = document.documentElement.clientWidth; // excludes the scrollbar, matching CSS centring
       h = stage.offsetHeight;
@@ -46,6 +46,7 @@ export function Intro({ children }: { children: ReactNode }) {
       frame = 0;
       if (!hero.current || !mask.current || !skip.current || !ground.current || !bg.current || !overlay.current || !content.current) return;
       const y = 200 * Math.min(Math.max(-hero.current.getBoundingClientRect().top / range, 0), 1); // 0-200
+      seen = y / 200;
       const rest = Math.min(600, w * 0.8), start = 40 * w;
       const k = at(y, 0, 200, [1, 0, 0]); // zoom: 1 = scene fills the screen, 0 = wordmark at rest; log space so the zoom feels even
       // landing: 0 = centred, 1 = exactly on the menu logo. It lands by 180vh and holds still, so the hand-off below happens with nothing moving.
@@ -70,13 +71,18 @@ export function Intro({ children }: { children: ReactNode }) {
       hero.current.classList.toggle("covering", y < 70); // the menu under the intro cannot be seen yet: intro.css stops drawing it
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
-    // The position is measured against the window's height, so a bigger window (closing DevTools, rotating a tablet)
-    // would rewind a landed intro over the menu or an open page, whose scroll is locked. Keep it landed (done from 96.5%).
+    // The position is measured against the window's height, so a resize (closing DevTools, rotating a tablet) would move
+    // it: a landed intro would rewind over the menu or an open page, whose scroll is locked. Stay on the same frame.
     const resize = () => {
-      const landed = section.classList.contains("done"), oldRange = range, oldWidth = w;
+      // Not read from the page: on shrinking, the browser has already pulled the scroll position back by now.
+      const before = seen, oldRange = range, oldWidth = w;
       measure();
       // Only for a real size change: a phone toolbar also fires resize, mid-scroll, without changing either.
-      if (landed && (range !== oldRange || w !== oldWidth) && -section.getBoundingClientRect().top / range < 0.965) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      if (range !== oldRange || w !== oldWidth) {
+        // From 0.9 (draw's 180) the wordmark is on the logo: go to the very end.
+        const top = before >= 0.9 ? document.documentElement.scrollHeight : before * range;
+        scrollTo({ top, behavior: "instant" });
+      }
       queue();
     };
     measure();
