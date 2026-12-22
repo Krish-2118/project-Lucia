@@ -70,7 +70,15 @@ export function Intro({ children }: { children: ReactNode }) {
       hero.current.classList.toggle("covering", y < 70); // the menu under the intro cannot be seen yet: intro.css stops drawing it
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
-    const resize = () => { measure(); queue(); };
+    // The position is measured against the window's height, so a bigger window (closing DevTools, rotating a tablet)
+    // would rewind a landed intro over the menu or an open page, whose scroll is locked. Keep it landed (done from 96.5%).
+    const resize = () => {
+      const landed = section.classList.contains("done"), oldRange = range, oldWidth = w;
+      measure();
+      // Only for a real size change: a phone toolbar also fires resize, mid-scroll, without changing either.
+      if (landed && (range !== oldRange || w !== oldWidth) && -section.getBoundingClientRect().top / range < 0.965) scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" });
+      queue();
+    };
     measure();
     draw();
     addEventListener("scroll", queue, { passive: true });

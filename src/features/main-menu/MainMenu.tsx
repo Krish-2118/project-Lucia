@@ -14,6 +14,7 @@ import { siteConfig } from "@/config/site";
 import { menuItems, menuPages } from "@/content/menu";
 import "./main-menu.css";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
+import { useBackClosesScene } from "./useBackClosesScene";
 
 // The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
 // On phones the coconut lands on the auto's roof: roof is that element, handed from the auto to the palm.
@@ -87,18 +88,23 @@ export function MainMenu() {
   const [active, setActive] = useState(0), [scene, setScene] = useState("");
   const [View, setView] = useState<SceneView | null>(null); // the open scene, if it is one of loaders
   const [veil, setVeil] = useState(false), [closing, setClosing] = useState(false), [leaving, setLeaving] = useState(false), [egg, setEgg] = useState<Opened | null>(null), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), [reportFrom, setReportFrom] = useState<DOMRect | null>(null), fading = useRef(false), mounted = useRef(false);
+  // A page asked for and not yet up. request numbers each opening or closing, so that Back can cancel one half way.
+  const [pending, setPending] = useState(false), request = useRef(0), heading = useRef("");
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   // The scene is built and painted while the screen is still black, so that work never drops frames of the zoom.
   const fadeTo = async (next: string) => {
     if (fading.current) return;
     fading.current = true;
+    heading.current = next;
+    const id = ++request.current;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!still) { setLeaving(true); setVeil(true); setClosing(true); }
     const [Next] = await Promise.all([loaders[next]?.().catch(() => undefined) ?? null, still ? undefined : sleep(FADE_MS), still ? undefined : prepare(next)]);
-    if (!mounted.current) return;
+    if (!mounted.current || id !== request.current) return;
     const target = Next === undefined ? scene : next; // the download failed (offline): stay where we were
-    flushSync(() => { if (Next !== undefined) { setView(() => Next); setScene(next); } setClosing(false); });
+    flushSync(() => { if (Next !== undefined) { setView(() => Next); setScene(next); } setPending(false); setClosing(false); });
     if (!still) await nextPaint();
+    if (id !== request.current) return;
     fading.current = false;
     if (!mounted.current) return;
     setVeil(false); setLeaving(dramatic(target));
@@ -123,15 +129,29 @@ export function MainMenu() {
   useFocusTrap(puzzleLayer, scene === "coconut" || scene === "bug");
   const go = (target: string) => {
     if (target === "REGISTER NOW") { window.open(siteConfig.registration.url, "_blank", "noopener"); return; } // registration is on Unstop
+    if (fading.current) return;
+    setPending(true);
+    const asked = request.current;
     const open = () => fadeTo(sceneOf[target] ?? target), end = document.documentElement.scrollHeight - innerHeight;
     if (scrollY >= end - 1) return open();
     scrollTo({ top: end, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     const t0 = performance.now(); // give up waiting after 1.5s (e.g. the user scrolls against it); opening anyway still beats a dead click
-    const wait = () => (scrollY >= end - 1 || performance.now() - t0 > 1500 ? open() : requestAnimationFrame(wait));
+    const wait = () => (asked !== request.current ? 0 : scrollY >= end - 1 || performance.now() - t0 > 1500 ? open() : requestAnimationFrame(wait));
     requestAnimationFrame(wait);
   };
   const close = () => setScene("");
   const back = () => fadeTo("");
+  // Back: close the open page, or cancel the one on its way. A close already running is left to finish.
+  const onBack = () => {
+    if (fading.current && !heading.current) return;
+    if (fading.current || pending) {
+      request.current++;
+      fading.current = false;
+      setPending(false); setVeil(false); setClosing(false); setLeaving(dramatic(scene));
+    }
+    if (dramatic(scene)) fadeTo(""); else close();
+  };
+  useBackClosesScene(scene || (pending ? "pending" : ""), onBack);
   // An egg on the menu was clicked: once it is unlocked (signed in), its scene opens. False = it stays sealed, or another scene is opening.
   const openEgg = async (id: "coconut" | "rickshaw") => {
     const busy = () => fading.current || !!document.querySelector(".scene-layer");

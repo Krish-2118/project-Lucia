@@ -21,7 +21,6 @@ export function AboutOverlay({
       window.scrollTo({ top: html.scrollHeight, behavior: "instant" });
     }
     const previous = html.style.overflowY;
-    const lockedAt = window.scrollY;
     html.style.setProperty("overflow-y", "hidden");
 
     // The lock doesn't stop the browser scrolling the document to reveal a focused element (Tab back to the top of
@@ -48,7 +47,8 @@ export function AboutOverlay({
         layer.style.visibility = visibility[index] ?? "";
       });
       html.style.setProperty("overflow-y", previous);
-      window.scrollTo({ top: lockedAt, behavior: "instant" });
+      // Back to the intro's end, wherever that is now: a resize moves it.
+      window.scrollTo({ top: html.scrollHeight, behavior: "instant" });
     };
   }, []);
 

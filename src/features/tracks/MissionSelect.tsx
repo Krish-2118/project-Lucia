@@ -170,7 +170,7 @@ export function MissionSelect({
   useEffect(() => () => {
     const id = window.location.hash.slice(1);
     if (id === "mission-select" || missions.some((mission) => mission.id === id)) {
-      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     }
   }, [missions]);
 

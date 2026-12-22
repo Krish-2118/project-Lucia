@@ -24,12 +24,12 @@ export function GalleryExperience({ onClose }: GalleryExperienceProps) {
     }
 
     const prevOverflowY = htmlEl.style.overflowY;
-    const lockedScrollY = window.scrollY;
     htmlEl.style.setProperty("overflow-y", "hidden");
 
     return () => {
       htmlEl.style.setProperty("overflow-y", prevOverflowY);
-      window.scrollTo({ top: lockedScrollY, behavior: "instant" });
+      // Back to the intro's end, wherever that is now: a resize moves it.
+      window.scrollTo({ top: htmlEl.scrollHeight, behavior: "instant" });
     };
   }, []);
 

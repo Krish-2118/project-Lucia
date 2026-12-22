@@ -38,6 +38,7 @@ const SIREN_SWEEP = 0.32; // one rise-and-fall of the yelp
 const playSiren = () => {
   if (!("AudioContext" in window)) return;
   const audio = new AudioContext();
+  const stop = () => { if (audio.state !== "closed") void audio.close(); };
   const filter = audio.createBiquadFilter();
   const volume = audio.createGain();
   filter.type = "lowpass";
@@ -68,7 +69,8 @@ const playSiren = () => {
     tone.start(now);
     tone.stop(end);
   }
-  window.setTimeout(() => void audio.close(), SIREN_SECONDS * 1000 + 300);
+  window.setTimeout(stop, SIREN_SECONDS * 1000 + 300);
+  return stop;
 };
 
 /* EDIT ME: the wanted poster that opens at the top wanted level. */
@@ -93,6 +95,9 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
   useFocusTrap(dialog, posterOpen);
   const caught = useRef(false); // at the top level, until the poster is up or was left sealed
 
+  const siren = useRef<() => void>(undefined);
+  useEffect(() => () => siren.current?.(), []); // leaving About silences it
+
   const tap = async () => {
     if (caught.current) return;
     const next = Math.min(stars + 1, MAX_STARS);
@@ -100,14 +105,18 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
     setBumps((count) => count + 1);
     if (next < MAX_STARS) return;
     caught.current = true;
-    playSiren();
+    siren.current = playSiren();
     trigger();
     if (await unlock("wanted")) setPosterOpen(true);
-    else setStars(0);
+    else {
+      siren.current?.();
+      setStars(0);
+    }
     caught.current = false;
   };
 
   const losePolice = useCallback(() => {
+    siren.current?.();
     setPosterOpen(false);
     setStars(0);
   }, []);
