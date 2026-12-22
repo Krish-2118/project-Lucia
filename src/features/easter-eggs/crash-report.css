@@ -298,6 +298,11 @@
   letter-spacing: 0.12em;
 }
 
+.crash-report-claim {
+  margin-top: 0.8rem;
+  text-align: center;
+}
+
 .crash-report-actions {
   display: flex;
   flex-wrap: wrap;

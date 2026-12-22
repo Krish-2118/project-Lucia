@@ -22,7 +22,7 @@ export function AboutParallax({
     if (!section) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
+    let frame = 0, written = "";
 
     const schedule = () => {
       if (frame) return;
@@ -33,7 +33,10 @@ export function AboutParallax({
         const progress = reducedMotion.matches || height <= 0
           ? 0
           : Math.min(1, Math.max(0, -section.getBoundingClientRect().top / height));
-        section.style.setProperty("--hero-scroll", progress.toFixed(4));
+        const value = progress.toFixed(3);
+        if (value === written) return; // scrolled past the hero: nothing in it moves any more
+        written = value;
+        section.style.setProperty("--hero-scroll", value);
       });
     };
 

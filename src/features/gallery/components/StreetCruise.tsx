@@ -5,6 +5,7 @@ import { CameraLightbox } from "@/features/gallery/components/CameraLightbox";
 import { GalleryCard } from "@/features/gallery/components/GalleryCard";
 import { GalleryHud } from "@/features/gallery/components/GalleryHud";
 import { SunriseMessage } from "@/features/gallery/components/SunriseMessage";
+import { unlock } from "@/features/hunt/hunt";
 import { LetterButton } from "@/components/ui/letter/LetterButton";
 import { galleryItems } from "@/content/galleryItems";
 import "@/features/gallery/gallery.css";
@@ -41,6 +42,16 @@ const CARD_STEP =
 const CARD_SPACING = 620;
 const FOCAL_Z = 220;
 const MAX_PARALLAX_DEG = 3;
+// The canvas is a soft painting: drawn at full phone resolution (3x) it looks the same and costs several times as much. If frames still
+// come in slower than SLOW_MS on average over SLOW_FRAMES, its resolution steps down, to MIN_DPR at the lowest.
+const MAX_DPR = 2;
+const MAX_DPR_PHONE = 1.5;
+const MIN_DPR = 0.75;
+const SLOW_MS = 24;
+const SLOW_FRAMES = 40;
+const COARSE_POINTER = "(max-width: 768px), (pointer: coarse)";
+// The cards' colours follow the sky in this many steps (each step restyles every card).
+const THEME_STEPS = 48;
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = clamp01((x - edge0) / (edge1 - edge0));
@@ -70,7 +81,7 @@ function applyCardThemeVariables(el: HTMLDivElement, themeT: number): void {
   const bgR = Math.round(lerp(255, 32, t));
   const bgG = Math.round(lerp(248, 20, t));
   const bgB = Math.round(lerp(252, 84, t));
-  const bgA = lerp(0.88, 0.78, t);
+  const bgA = lerp(0.93, 0.88, t);
 
   const borderR = 255;
   const borderG = Math.round(lerp(255, 94, t));
@@ -141,6 +152,9 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const canvasMetricRef = useRef({ width: 0, height: 0, dpr: 1 });
+  const qualityRef = useRef({ dpr: 0, phone: false, lastTime: 0, slowMs: 0, frames: 0, skipped: false });
+  const themeStepRef = useRef(-1);
+  const cardStylesRef = useRef<string[]>([]);
   const assetsRef = useRef<RiverfrontAssets | null>(null);
   const lastFrameRef = useRef<StreetCruiseFrame | null>(null);
   const tunnelCameraRef = useRef<HTMLDivElement | null>(null);
@@ -181,10 +195,16 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
     const canvasEl = canvasRef.current;
     if (!viewportEl || !canvasEl) return;
 
-    const rect = viewportEl.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
+    const quality = qualityRef.current;
+    if (!quality.dpr) {
+      quality.phone = window.matchMedia(COARSE_POINTER).matches;
+      quality.dpr = Math.min(window.devicePixelRatio || 1, quality.phone ? MAX_DPR_PHONE : MAX_DPR);
+    }
+    const dpr = quality.dpr;
+    // Layout size, not getBoundingClientRect: that one changes every frame while the scene zooms in or out, and each change would
+    // reallocate the canvas and make the picture shake.
+    const w = Math.max(1, viewportEl.clientWidth);
+    const h = Math.max(1, viewportEl.clientHeight);
     const metric = canvasMetricRef.current;
 
     if (metric.width !== w || metric.height !== h || metric.dpr !== dpr) {
@@ -243,21 +263,40 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
       const { signedVel, smoothMX, smoothMY, reducedMotion } = frame;
       const { cardP: smoothP, moon, dawn } = splitProgress(frame);
 
-      // 1. Render 60fps HTML5 <canvas> riverfront world
-      renderCanvas(frame);
+      // 1. Render the HTML5 <canvas> riverfront world: every frame while scrolling. On phones, every other frame while it only idles.
+      const quality = qualityRef.current;
+      const now = performance.now();
+      const frameMs = now - quality.lastTime;
+      quality.lastTime = now;
+      if (frameMs < 250) { // longer gaps are a hidden tab, not a slow phone
+        quality.slowMs += frameMs;
+        quality.frames += 1;
+        if (quality.frames >= SLOW_FRAMES) {
+          if (quality.slowMs / quality.frames > SLOW_MS && quality.dpr > MIN_DPR) quality.dpr = Math.max(MIN_DPR, quality.dpr * 0.75);
+          quality.slowMs = 0;
+          quality.frames = 0;
+        }
+      }
+      const idle = quality.phone && !reducedMotion && Math.abs(signedVel) < 0.00002;
+      quality.skipped = idle && !quality.skipped;
+      if (!quality.skipped) renderCanvas(frame);
 
       // 1b. Sunrise easter egg: keep the letter on the rising sun, and show it once the sun is up
       const sunriseEl = sunriseRef.current;
       if (sunriseEl && !reducedMotion) {
-        const rect = viewportEl.getBoundingClientRect();
-        const sun = getDawnSun(rect.width, rect.height, dawn, smoothMX, assetsRef.current);
+        const width = viewportEl.clientWidth;
+        const height = viewportEl.clientHeight;
+        const sun = getDawnSun(width, height, dawn, smoothMX, assetsRef.current);
         // Scrolling on into the gallery's outro pushes the whole scene up: the letter then slides down out of the sun's glow so it stays in view.
-        const containerTop = scrollContainerRef?.current?.getBoundingClientRect().top ?? 0;
-        const hiddenTop = Math.max(0, containerTop - rect.top);
-        const letterY = Math.max(sun.y, hiddenTop + Math.max(110, rect.height * 0.22));
-        sunriseEl.style.left = `${sun.x.toFixed(1)}px`;
-        sunriseEl.style.top = `${letterY.toFixed(1)}px`;
-        sunriseEl.style.width = `${(sun.r * 1.15).toFixed(1)}px`;
+        const containerEl = dawn > 0 ? scrollContainerRef?.current : null;
+        const hiddenTop = containerEl
+          ? Math.max(0, containerEl.getBoundingClientRect().top - viewportEl.getBoundingClientRect().top)
+          : 0;
+        const letterY = Math.max(sun.y, hiddenTop + Math.max(110, height * 0.22));
+        // Still below the horizon: leave it parked off screen.
+        if (dawn > 0) sunriseEl.style.left = `${sun.x.toFixed(1)}px`;
+        sunriseEl.style.top = dawn > 0 ? `${letterY.toFixed(1)}px` : "120%";
+        if (dawn > 0) sunriseEl.style.width = `${(sun.r * 1.15).toFixed(1)}px`;
         const up = sunUpRef.current ? dawn > SUN_DOWN : dawn > SUN_UP;
         if (up !== sunUpRef.current) {
           sunUpRef.current = up;
@@ -266,8 +305,11 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
       }
 
       // 2. Automatically morph frosted-glass cards from Pearl sunset -> Night indigo
-      const themeT = smoothstep(0.32, 0.72, smoothP);
-      applyCardThemeVariables(viewportEl, themeT);
+      const themeStep = Math.round(smoothstep(0.32, 0.72, smoothP) * THEME_STEPS);
+      if (themeStep !== themeStepRef.current) {
+        themeStepRef.current = themeStep;
+        applyCardThemeVariables(viewportEl, themeStep / THEME_STEPS);
+      }
 
       if (reducedMotion) {
         return;
@@ -277,14 +319,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
       if (tunnelCameraRef.current) {
         const camYaw = smoothMX * MAX_PARALLAX_DEG;
         const camPitch = -smoothMY * MAX_PARALLAX_DEG;
-        tunnelCameraRef.current.style.setProperty(
-          "--cam-ry",
-          `${camYaw.toFixed(2)}deg`,
-        );
-        tunnelCameraRef.current.style.setProperty(
-          "--cam-rx",
-          `${camPitch.toFixed(2)}deg`,
-        );
+        tunnelCameraRef.current.style.transform = `rotateX(${camPitch.toFixed(2)}deg) rotateY(${camYaw.toFixed(2)}deg)`;
       }
 
       // 5. Track active card closest to focal plane
@@ -323,23 +358,28 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         const bankRollDeg = clampedVel * 580 * laneSign;
         const bankYawDeg = clampedVel * 360 * laneSign;
 
-        cardEl.style.setProperty("--card-z", `${zPx.toFixed(1)}px`);
-        cardEl.style.setProperty("--card-spread", `${spreadPx.toFixed(1)}px`);
-        cardEl.style.setProperty("--card-scale", scale.toFixed(4));
-        cardEl.style.setProperty(
-          "--card-bank-roll",
-          `${bankRollDeg.toFixed(2)}deg`,
-        );
-        cardEl.style.setProperty(
-          "--card-bank-yaw",
-          `${bankYawDeg.toFixed(2)}deg`,
-        );
+        // Written straight to transform (its CSS custom properties would restyle everything inside the card), and only when it changed.
+        const visible = opacity >= 0.015;
+        const transform = visible
+          ? `translate3d(calc(-50% + var(--lane-sign) * var(--lane-offset) + ${spreadPx.toFixed(1)}px), calc(-50% + var(--lane-y)), ${zPx.toFixed(1)}px) ` +
+            `scale(${scale.toFixed(4)}) rotateY(calc(var(--lane-sign) * var(--card-yaw) + ${bankYawDeg.toFixed(2)}deg)) rotateZ(${bankRollDeg.toFixed(2)}deg)`
+          : "";
+        const styleKey = visible ? `${transform}|${opacity.toFixed(3)}` : "hidden";
+        if (cardStylesRef.current[i] === styleKey) continue;
+        cardStylesRef.current[i] = styleKey;
+
+        if (!visible) {
+          cardEl.style.visibility = "hidden";
+          cardEl.style.pointerEvents = "none";
+          cardEl.style.willChange = "auto"; // hidden cards give their GPU memory back
+          continue;
+        }
+        cardEl.style.transform = transform;
         cardEl.style.opacity = opacity.toFixed(3);
         cardEl.style.zIndex = String(Math.round(1000 + zPx));
-
-        const isInteractive = opacity > 0.2 && zPx < 360;
-        cardEl.style.pointerEvents = isInteractive ? "auto" : "none";
-        cardEl.style.visibility = opacity < 0.015 ? "hidden" : "visible";
+        cardEl.style.willChange = "transform, opacity";
+        cardEl.style.pointerEvents = opacity > 0.2 && zPx < 360 ? "auto" : "none";
+        cardEl.style.visibility = "visible";
       }
     },
     [renderCanvas, scrollContainerRef],
@@ -506,7 +546,8 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
               <LetterButton
                 className="gal-sunrise-letter"
                 label="Open the letter from the sunrise"
-                onOpen={(rect) => {
+                onOpen={async (rect) => {
+                  if (!(await unlock("sunrise"))) return;
                   setSunriseFrom(rect);
                   setSunriseOpen(true);
                 }}

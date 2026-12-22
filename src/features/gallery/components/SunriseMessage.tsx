@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
+import { ClaimPoint } from "@/features/hunt/ClaimPoint";
 import { sunriseLetter } from "@/content/gallery-sunrise";
 
 export interface SunriseMessageProps {
@@ -44,6 +45,7 @@ export function SunriseMessage({ from, scrollContainerRef, onClose }: SunriseMes
         <article className="info-card gal-sunrise-card" data-letter-card>
           {sunriseLetter.paragraphs.map((text) => <p key={text}>{text}</p>)}
           <p className="gal-sunrise-signoff">— {sunriseLetter.signoff}</p>
+          <ClaimPoint egg="sunrise" />
         </article>
       </LetterReveal>
     </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import * as layout from "@/content/scene-layout";
 import { cdn } from "@/lib/cdn";
+import { XORI_ART } from "@/features/xori/Xori";
 import "./loader.css";
 
 // Everything the intro and menu draw: scene layers, train, track, birds, wordmark and its mask.
@@ -11,11 +12,13 @@ for (const set of [layout.scene, layout.backdrop]) {
   for (const item of set.items) if (typeof item === "object") layerNames.add(item.name);
   for (const [sprite] of set.birds) layerNames.add(`bird-${sprite}`);
 }
-const assets = [...[...layerNames].map((n) => cdn(`/intro/layers/${n}.webp`)), "/intro/brand-hacknitr.svg?v=2", "/intro/mask-hacknitr.svg"];
+const assets = [...[...layerNames].map((n) => cdn(`/intro/layers/${n}.webp`)), "/intro/brand-hacknitr.svg?v=2", "/intro/mask-hacknitr.svg", XORI_ART];
 
 const MIN_MS = 3000; // never just flash: the badge always holds at least 3s
 const MAX_MS = 15000; // a stalled request must not trap the visitor
 const STARS = 8;
+// "/#menu" (the links on /leaderboard) skips the intro: the page opens already scrolled to the menu, and the badge need not hold its 3s.
+const MENU = "#menu";
 
 // 5-point star centred on (cx, cy)
 const star = (cx: number, cy: number, r: number) =>
@@ -42,7 +45,9 @@ export function Loader() {
     const root = document.documentElement;
     root.style.overflow = "hidden"; // the intro is scroll-driven: hold it at the top until the scene is ready
     root.classList.add("is-loading"); // pauses the covered page (loader.css)
-    scrollTo(0, 0);
+    const toMenu = location.hash === MENU;
+    const place = () => scrollTo({ top: toMenu ? root.scrollHeight : 0, behavior: "instant" });
+    place();
     const tick = () => setLoaded((n) => n + 1);
     // decode() so images are ready to paint the moment the loader lifts; failures still count, so one bad file can't block
     const jobs = assets.map((src) => { const img = new Image(); img.src = src; return img.decode().catch(() => {}).then(tick); });
@@ -54,11 +59,15 @@ export function Loader() {
       finished = true;
       clearTimeout(cap);
       leave = window.setTimeout(() => {
+        if (toMenu) {
+          place(); // again: the page may have grown while loading
+          history.replaceState(null, "", location.pathname); // a refresh plays the intro as usual
+        }
         setPhase("leaving");
         root.style.overflow = "";
         root.classList.remove("is-loading");
         gone = window.setTimeout(() => setPhase("gone"), 900);
-      }, Math.max(0, MIN_MS - (performance.now() - started)) + 450); // hold on the full ring a beat, like a title card
+      }, Math.max(0, (toMenu ? 0 : MIN_MS) - (performance.now() - started)) + 450); // hold on the full ring a beat, like a title card
     };
     const cap = window.setTimeout(finish, MAX_MS);
     Promise.all(jobs).then(finish);

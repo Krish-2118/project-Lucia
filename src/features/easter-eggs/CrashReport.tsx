@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
+import { ClaimPoint } from "@/features/hunt/ClaimPoint";
+import { useHunt } from "@/features/hunt/hunt";
 import { useLetterOpening } from "@/components/ui/useLetterOpening";
 import "./crash-report.css";
 
@@ -321,6 +323,7 @@ export function CrashReport({ incident, from, onClose }: { incident: number; fro
   const dialog = useRef<HTMLDivElement>(null);
   useFocusTrap(dialog);
   const [saved, setSaved] = useState(false);
+  const claimed = !!useHunt().me?.found.includes("helicopter");
   const date = new Date()
     .toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
     .toUpperCase();
@@ -331,8 +334,11 @@ export function CrashReport({ incident, from, onClose }: { incident: number; fro
 
   useEffect(() => {
     sheet.current?.focus({ preventScroll: true });
-    // The 14s read starts once the page is out of the envelope.
-    const timer = ready ? window.setTimeout(() => close.current(), 14_000) : 0;
+  }, [ready]);
+
+  useEffect(() => {
+    // The page closes itself after a 14s read, which starts once it is out of the envelope and its point is claimed.
+    const timer = ready && claimed ? window.setTimeout(() => close.current(), 14_000) : 0;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") close.current();
     };
@@ -347,7 +353,7 @@ export function CrashReport({ incident, from, onClose }: { incident: number; fro
       window.removeEventListener("keydown", onKey);
       used.forEach((type) => box?.removeEventListener(type, keep));
     };
-  }, [ready]);
+  }, [ready, claimed]);
 
   return (
     <div
@@ -458,6 +464,8 @@ export function CrashReport({ incident, from, onClose }: { incident: number; fro
           <span aria-hidden="true">★★★★★</span>
           <span>Wanted level: maximum</span>
         </div>
+
+        <ClaimPoint egg="helicopter" className="crash-report-claim" />
 
         <div className="crash-report-actions">
           <button type="button" onClick={() => { downloadClipping(date, incident); setSaved(true); }}>

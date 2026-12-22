@@ -7,6 +7,7 @@ import { WantedPopup } from "@/features/easter-eggs/WantedPopup";
 import { WantedStars } from "@/features/easter-eggs/WantedStars";
 import { CrashReport } from "@/features/easter-eggs/CrashReport";
 import { FloatingLetter } from "@/components/ui/FloatingLetter";
+import { unlock } from "@/features/hunt/hunt";
 import { addStar, resetStars, setWanted, useWantedStars } from "@/features/easter-eggs/wanted";
 import { HACKNITR_NAV, SPONSORS, TIER_METADATA, getSponsorsByTier } from "../data/sponsors";
 import { HackNitrHeader } from "../components/city/HackNitrHeader";
@@ -114,7 +115,8 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
     }, 300);
   };
 
-  const openLetter = (from: DOMRect) => {
+  const openLetter = async (from: DOMRect) => {
+    if (!(await unlock("helicopter"))) return; // the letter stays over the wreck
     setLetter(null);
     setReport({ from });
     setGone(true);

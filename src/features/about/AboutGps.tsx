@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
+import { huntCopy } from "@/content/eggs";
+import { ClaimPoint } from "@/features/hunt/ClaimPoint";
+import { unlock, useHunt } from "@/features/hunt/hunt";
 import styles from "./about.module.css";
 
 const TRIP_MS = 3200;
@@ -31,6 +35,10 @@ export function AboutGps({ destination, place }: { destination: string; place: s
   const frame = useRef(0);
   const busy = useRef(false);
   const detours = useRef(0);
+  // This egg has no card of its own, so a bar with "Claim point" comes up. Claiming swaps it for the "secret found" notice; on later
+  // visits it says "Point claimed".
+  const [prompt, setPrompt] = useState<"claim" | "claimed" | null>(null);
+  const claimed = !!useHunt().me?.found.includes("gps");
 
   /** Moves the blip: progress along the road (0–1, can overshoot), facing (1 forward, -1 back), rem off the road, tilt. */
   const show = (progress: number, label: string, readout: string, pose: Pose = {}) => {
@@ -42,8 +50,9 @@ export function AboutGps({ destination, place }: { destination: string; place: s
     element.style.setProperty("--gps-y", String(offRoad));
     element.style.setProperty("--gps-turn", `${turn}deg`);
     element.style.setProperty("--gps-show", hidden ? "0" : "1");
-    status.current.textContent = label;
-    distance.current.textContent = readout;
+    // Only when the text changed: writing it lays the whole strip out again.
+    if (status.current.textContent !== label) status.current.textContent = label;
+    if (distance.current.textContent !== readout) distance.current.textContent = readout;
   };
 
   const drive = (ms: number, step: (t: number) => void, done: () => void) => {
@@ -101,10 +110,12 @@ export function AboutGps({ destination, place }: { destination: string; place: s
     busy.current = true;
     element.dataset.gps = "lost";
 
-    const arrive = () => {
+    const arrive = async () => {
       busy.current = false;
       element.dataset.gps = "arrived";
       show(1, DESTINATION, ARRIVED);
+      const opened = element.isConnected && await unlock("gps");
+      if (opened) setPrompt(opened.done ? "claimed" : "claim");
     };
 
     if (reducedMotion()) {
@@ -195,6 +206,14 @@ export function AboutGps({ destination, place }: { destination: string; place: s
           <span className="sr-only">, at {place}</span>
         </p>
       </div>
+      {(prompt === "claimed" || (prompt === "claim" && !claimed)) && createPortal(
+        <div className="hunt-bar" role="region" aria-label={huntCopy.gpsTitle}>
+          <p role="status">{huntCopy.gpsTitle}</p>
+          <ClaimPoint egg="gps" />
+          <button type="button" className="hunt-quiet" onClick={() => setPrompt(null)}>{huntCopy.close}</button>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }

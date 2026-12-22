@@ -100,6 +100,7 @@
   transition: border-color .15s, background .15s;
 }
 .rick-line:hover { border-color: rgb(255 243 220 / .35); background: rgb(255 255 255 / .08); }
+.rick-line.is-checking { border-color: var(--yellow); }
 .rick-line:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 .rick-line-no {
   flex: none;

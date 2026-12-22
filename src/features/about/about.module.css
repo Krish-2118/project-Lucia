@@ -413,6 +413,7 @@
 /* Gold dashes ahead; the stretch already driven turns solid pink. */
 .gpsTrack {
   position: relative;
+  contain: layout; /* the blip moves by left/width: keep that inside this strip */
   flex: 1;
   height: 4px;
   border-radius: 2px;
@@ -1121,6 +1122,7 @@
      (--hero-scroll goes 0 to 1, set by AboutParallax). */
   .heroCity {
     transform: translateY(calc(var(--hero-scroll, 0) * 14%));
+    will-change: transform;
   }
 
   .heroInner,
@@ -1384,6 +1386,11 @@
   font-size: .75rem;
   font-weight: 800;
   letter-spacing: .2em;
+}
+
+/* "Claim point" in the poster and the captain's bubble */
+.eggClaim {
+  margin: .4rem 0 .35rem;
 }
 
 .posterLink {

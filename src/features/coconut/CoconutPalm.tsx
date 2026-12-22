@@ -134,10 +134,10 @@ const wobble = (a: number) => [0, a, -0.8 * a, 0.55 * a, -0.3 * a, 0.12 * a, 0].
 
 type Phase = "hang" | "fall" | "open" | "sent";
 
-// onOpen gets the letter's box on screen and returns whether the puzzle opened (the menu may be busy).
+// onOpen gets the letter's box on screen and resolves to whether the puzzle opened (not if the visitor did not sign in: the letter stays).
 // roof: the element on the auto's roof (RickshawEgg); on phones the coconut lands and cracks open there.
 export function CoconutPalm({ img, box, roof, onOpen }: {
-  img: ReactElement<{ src: string }>; box: CSSProperties; roof: HTMLElement | null; onOpen: (from: DOMRect) => boolean;
+  img: ReactElement<{ src: string }>; box: CSSProperties; roof: HTMLElement | null; onOpen: (from: DOMRect) => Promise<boolean>;
 }) {
   const shake = useRef<HTMLDivElement>(null), nut = useRef<HTMLDivElement>(null), swing = useRef<HTMLDivElement>(null);
   const taps = useRef(0), timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -170,9 +170,9 @@ export function CoconutPalm({ img, box, roof, onOpen }: {
     if (n >= TAPS) later(220, () => drop(toRoof)); // let go near the top of the last shake
   };
 
-  const send = (from: DOMRect) => {
+  const send = async (from: DOMRect) => {
     if (phase !== "open") return;
-    if (onOpen(from)) { setPhase("sent"); regrow(); }
+    if (await onOpen(from)) { setPhase("sent"); regrow(); }
   };
 
   // The coconut is a window onto the palm image itself, so it is exactly the painted one; the scar under it covers the gap it leaves.

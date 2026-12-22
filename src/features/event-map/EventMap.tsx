@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { siteConfig } from "@/config/site";
 import { events, places, type EventType, type HackEvent } from "@/content/events";
 import { H, W, layers } from "@/content/nitrkl-map";
 import "./event-map.css";
@@ -53,8 +54,9 @@ export function EventMap({ onClose }: { onClose: () => void }) {
   const setCam = (c: Cam) => { camRef.current = c; setCamState({ ...c, near: c.z > limits().min * 2.3 }); };
 
   const limits = () => {
-    const r = viewport.current!.getBoundingClientRect(), min = Math.max(r.width / W, r.height / H);
-    return { w: r.width, h: r.height, min, max: min * 4 };
+    // layout size, not getBoundingClientRect: that one is off while the scene zooms in
+    const { clientWidth: w, clientHeight: h } = viewport.current!, min = Math.max(w / W, h / H);
+    return { w, h, min, max: min * 4 };
   };
   const clamp = (c: Cam): Cam => {
     const L = limits(), z = Math.min(Math.max(c.z, L.min), L.max);
@@ -151,7 +153,7 @@ export function EventMap({ onClose }: { onClose: () => void }) {
       <header className="emap-head">
         <button className="back emap-back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
         <p className="emap-title">HACKNITR <b>8.0</b></p>
-        <p className="emap-status"><b>OpenCode presents</b><span>{day ? `Day ${day}` : "Both days"} · Dates TBA</span><span>NIT Rourkela</span></p>
+        <p className="emap-status"><b>OpenCode presents</b><span>{day ? `Day ${day}` : "Both days"} · {siteConfig.dates.label}</span><span>NIT Rourkela</span></p>
         <nav className="emap-tabs" aria-label="Schedule day">
           <span className="emap-tab is-map" aria-hidden="true">Map</span>
           {tabs.map(([t, d]) => <button key={t} className="emap-tab" aria-pressed={day === d} onClick={() => chooseDay(d)}>{t}</button>)}

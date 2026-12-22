@@ -20,10 +20,10 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 
 type Phase = "parked" | "off" | "away" | "back" | "arrived";
 
-// onOpen gets the passenger's (or roof letter's) box on screen and returns whether the report opened (the menu may be busy).
+// onOpen gets the passenger's (or roof letter's) box on screen and opens the report from there.
 // roofRef gets the element on the auto's roof: on phones a coconut from the palm lands there and rides along (src/features/coconut).
 export function RickshawEgg({ img, box, roofRef, onOpen }: {
-  img: ReactElement<{ src: string }>; box: CSSProperties; roofRef?: Ref<HTMLDivElement>; onOpen: (from: DOMRect) => boolean;
+  img: ReactElement<{ src: string }>; box: CSSProperties; roofRef?: Ref<HTMLDivElement>; onOpen: (from: DOMRect) => void;
 }) {
   const [phase, setPhase] = useState<Phase>("parked");
   const [hover, setHover] = useState(false);
