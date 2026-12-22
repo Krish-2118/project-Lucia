@@ -79,7 +79,6 @@ export function Intro({ children }: { children: ReactNode }) {
             <div className="opening-overlay" ref={overlay} />
             <div className="opening-content" ref={content}>
               <p className="opening-kicker">OpenCode presents</p>
-              <p className="opening-hint" aria-hidden="true">Scroll</p>
             </div>
           </div>
         </div>

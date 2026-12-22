@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { createPortal } from "react-dom";
 import styles from "./about.module.css";
 
@@ -86,6 +87,8 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
   const [posterOpen, setPosterOpen] = useState(false);
   const { shown: flashing, run, trigger } = useTimedFlag(3200);
   const close = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialog, posterOpen);
 
   const tap = () => {
     const next = Math.min(stars + 1, MAX_STARS);
@@ -127,7 +130,7 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
       {posterOpen &&
         createPortal(
           <div className={`${styles.eggLayer} ${styles.posterLayer}`}>
-            <div className={styles.poster} role="dialog" aria-modal="true" aria-labelledby="wanted-poster-title">
+            <div ref={dialog} className={styles.poster} role="dialog" aria-modal="true" aria-labelledby="wanted-poster-title">
               <button ref={close} type="button" className={styles.posterClose} onClick={losePolice} aria-label="Close the poster">
                 ×
               </button>

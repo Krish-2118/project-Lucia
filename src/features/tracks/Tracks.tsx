@@ -167,7 +167,10 @@ export function Tracks({ onClose, onRegister }: { onClose: () => void; onRegiste
             <div>
               <h2 id="open-innovation-heading">Doesn&apos;t fit a track? <span className={styles.nowrap}>Go off-script.</span></h2>
             </div>
-            <a className={styles.action} href="#open-innovation">
+            {/* Already on that address, the browser sends no hashchange, so the slideshow would ignore a second click. */}
+            <a className={styles.action} href="#open-innovation" onClick={() => {
+              if (window.location.hash === "#open-innovation") window.dispatchEvent(new HashChangeEvent("hashchange"));
+            }}>
               Open Innovation <span aria-hidden="true">→</span>
             </a>
           </section>

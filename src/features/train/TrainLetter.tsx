@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
 import { trainCopy, type TrainNote } from "@/content/train-notes";
 import { TrainPuzzle } from "./TrainPuzzle";
@@ -11,6 +12,8 @@ import "./train.css";
 export function TrainLetter({ note, from, onClose }: { note: TrainNote; from: DOMRect | null; onClose: () => void }) {
   const back = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
+  const layer = useRef<HTMLDivElement>(null);
+  useFocusTrap(layer);
 
   useEffect(() => {
     close.current = onClose;
@@ -32,7 +35,7 @@ export function TrainLetter({ note, from, onClose }: { note: TrainNote; from: DO
   }, []);
 
   return (
-    <div className="train-letter-layer">
+    <div className="train-letter-layer" ref={layer} role="dialog" aria-modal="true" aria-label={trainCopy.title}>
       <LetterReveal
         className="scene info-scene train-letter"
         from={from}

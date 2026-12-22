@@ -16,6 +16,7 @@ import { BugReport } from "@/features/rickshaw/BugReport";
 import { coconutPuzzles } from "@/content/coconut-puzzles";
 import { menuDetails, menuItems } from "@/content/menu";
 import "./main-menu.css";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 
 // The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
 // On phones the coconut lands on the auto's roof: roof is that element, handed from the auto to the palm.
@@ -82,6 +83,9 @@ export function MainMenu() {
     return () => { root.style.overflow = ""; };
   }, [scene]);
   // The intro is scroll-driven: picked before it has landed, its HACKNITR wordmark floats over the scene. Scroll it home first.
+  // The coconut and bug-report puzzles leave the menu visible behind them, so keep Tab inside the puzzle.
+  const puzzleLayer = useRef<HTMLDivElement>(null);
+  useFocusTrap(puzzleLayer, scene === "coconut" || scene === "bug");
   const go = (target: string) => {
     const open = () => fadeTo(sceneOf[target] ?? target), end = document.documentElement.scrollHeight - innerHeight;
     if (scrollY >= end - 1) return open();
@@ -112,7 +116,8 @@ export function MainMenu() {
         if (scene) { if (dramatic(scene)) fadeTo(""); else close(); }
       }
       if (!scene && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + menuItems.length) % menuItems.length); }
-      if (!scene && e.key === "Enter") { e.preventDefault(); go(menuItems[active]); }
+      // A focused button other than a menu item (Register, say) keeps its own Enter: Enter then does what clicking it does.
+      if (!scene && e.key === "Enter" && !(e.target as Element).closest("a, button:not(.menu-item)")) { e.preventDefault(); go(menuItems[active]); }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -135,7 +140,7 @@ export function MainMenu() {
       <button className="register-pill" onClick={() => go("REGISTER NOW")}>REGISTER <span>↗</span></button>
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
-        <div className={`scene-layer${dramatic(scene) ? " zoom" : ""}${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
+        <div ref={puzzleLayer} className={`scene-layer${dramatic(scene) ? " zoom" : ""}${dramatic(scene) && veil ? " closing" : ""}`} key={scene}>
           {scene === "map" ? <EventMap onClose={back} /> : scene === "gallery" ? <GalleryExperience onClose={back} /> : scene === "sponsors" ? <SponsorsPage onClose={back} /> : scene === "timeline" ? <Timeline onClose={back} />
             : scene === "about" ? <About onClose={back} onOpen={go} />
             : scene === "contact" ? <ContactPhone onClose={back} />

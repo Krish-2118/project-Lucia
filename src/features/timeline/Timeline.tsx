@@ -114,7 +114,6 @@ export function Timeline({ onClose }: { onClose: () => void }) {
         })}
         <p className={`tl-finish${reached === N ? " is-on" : ""}`} style={{ top: H - 40 }}>FINISH</p>
       </div>
-      <p className={`tl-hint${reached > 1 ? " is-off" : ""}`} aria-hidden="true">SCROLL</p>
     </section>
   );
 }

@@ -24,6 +24,14 @@ export function AboutOverlay({
     const lockedAt = window.scrollY;
     html.style.setProperty("overflow-y", "hidden");
 
+    // The lock doesn't stop the browser scrolling the document to reveal a focused element (Tab back to the top of
+    // About), which rewinds the intro and leaves Escape ignored. Hold it at its end.
+    const holdAtEnd = () => {
+      const end = html.scrollHeight - window.innerHeight;
+      if (window.scrollY < end - 1) window.scrollTo({ top: end, behavior: "instant" });
+    };
+    window.addEventListener("scroll", holdAtEnd);
+
     // The intro's flying HACKNITR wordmark sits above the whole home page, this overlay included, and it moves whenever the
     // page underneath does. Hide the intro's layers while About is open (About shows its own logo in the hero).
     const introLayers = [
@@ -35,6 +43,7 @@ export function AboutOverlay({
     for (const layer of introLayers) layer.style.visibility = "hidden";
 
     return () => {
+      window.removeEventListener("scroll", holdAtEnd);
       introLayers.forEach((layer, index) => {
         layer.style.visibility = visibility[index] ?? "";
       });

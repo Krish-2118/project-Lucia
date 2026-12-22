@@ -41,10 +41,12 @@ type Cam = { z: number; x: number; y: number };
 type View = Cam & { near: boolean }; // near: zoomed in enough to show building labels
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tabs: [string, number][] = [["Day 1", 1], ["Day 2", 2], ["All events", 0]];
+const HOLD_STEP_MS = 800; // a held arrow key: the 550ms glide plus a short rest on each event
 
 export function EventMap({ onClose }: { onClose: () => void }) {
   const viewport = useRef<HTMLDivElement>(null), reticle = useRef<HTMLDivElement>(null), camRef = useRef<Cam>({ z: 1, x: 0, y: 0 }), anim = useRef(0);
   const drag = useRef<{ x: number; y: number; cam: Cam } | null>(null);
+  const lastStep = useRef(0); // when an arrow key last moved to another event
   const [cam, setCamState] = useState<View | null>(null);
   const [day, setDay] = useState(1), [sel, setSel] = useState(events[0].id);
   const shown = day ? events.filter((e) => e.day === day) : events;
@@ -103,7 +105,13 @@ export function EventMap({ onClose }: { onClose: () => void }) {
   useEffect(() => { // re-bound every render so handlers see current state
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        // Key repeat fires far faster than the camera glides, and every step restarts the glide: let it finish first.
+        if (e.repeat && performance.now() - lastStep.current < HOLD_STEP_MS) return;
+        lastStep.current = performance.now();
+        step(e.key === "ArrowRight" ? 1 : -1);
+      }
       else if (e.key === "+" || e.key === "=") zoomCentre(1.4);
       else if (e.key === "-" || e.key === "_") zoomCentre(1 / 1.4);
     };
