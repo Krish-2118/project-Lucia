@@ -79,20 +79,9 @@ The art is built from separate layers, not one flat picture. Each element is gen
 
 ---
 
-## D. Gallery tiles (full images, no cut-out) — 1:1 each
-
-Same STYLE, with stylised faces (no real people):
-
-- `gallery-1.png` **Night Shift:** a hackathon hall in the evening, rows of glowing laptops, students as stylised figures, purple room lit with pink and cyan screen light.
-- `gallery-2.png` **The Crew:** five friends with arms around each other on the riverside promenade, cyan sky and yellow sun behind, seen from behind.
-- `gallery-3.png` **Build Mode:** close-up of hands on a keyboard and a monitor of abstract colourful code shapes, teal and pink glow.
-- `gallery-4.png` **City Lights:** the city skyline and bridge at golden hour from a hill, warm windows lighting up.
-- `gallery-5.png` **Idea in Motion:** a whiteboard full of sketches and arrows, a glowing yellow light bulb, a stylised figure from behind.
-- `gallery-6.png` **After Hours:** a rooftop at sunrise, two stylised figures with laptops and chai, peach and cyan sky.
-
----
-
 ## Not for Gemini
+
+- **Gallery photos:** real event photos, not generated art. How to add one is at the top of `src/content/galleryItems.ts`.
 
 - **Wordmark** (`logo.svg` + `mask.svg`): has to be vector, so make it in Claude Design. Image models can't produce clean SVG or reliable lettering.
 - **Map pins and UI icons:** already drawn in code.

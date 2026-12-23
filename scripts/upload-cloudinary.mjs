@@ -1,6 +1,7 @@
 // Uploads the images listed in public/cloudinary-metadata/ to Cloudinary under their publicId, then writes each
 // secure URL back into the metadata ("cloudinaryUrl", "uploaded": true) in every JSON file that lists it.
 // Credentials: put CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name> in .env.local (git-ignored). Never printed.
+// Only the images the site loads from that account (cloudFor in src/lib/cdn.ts) are sent; the rest are skipped.
 // Usage:  node scripts/upload-cloudinary.mjs            site images only (skips the raw originals in intro/raw)
 //         node scripts/upload-cloudinary.mjs --all      everything, raw originals included
 //         node scripts/upload-cloudinary.mjs --dry      list what would be uploaded, send nothing
@@ -9,6 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cloudFor } from '../src/lib/cdn.ts';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const metaDir = path.join(root, 'public', 'cloudinary-metadata');
@@ -30,11 +32,14 @@ const docs = files.map((file) => ({ file, json: JSON.parse(fs.readFileSync(file,
 const assets = new Map(); // publicId -> asset (from index.json or any file)
 for (const { json } of docs) for (const a of json.assets ?? []) if (!assets.has(a.publicId)) assets.set(a.publicId, a);
 
-const todo = [...assets.values()].filter((a) => !a.uploaded && (all || !a.publicId.startsWith('intro/raw')));
+const pending = [...assets.values()].filter((a) => !a.uploaded && (all || !a.publicId.startsWith('intro/raw')));
+// The site loads each image from one account (cloudFor in src/lib/cdn.ts). Uploaded to another, it would be marked done and still not show.
+const todo = creds ? pending.filter((a) => cloudFor(a.publicId) === creds.cloud) : pending;
 const mb = (n) => (n / 1e6).toFixed(1) + ' MB';
 const size = todo.reduce((s, a) => s + fs.statSync(path.join(root, a.originalPath)).size, 0);
 console.log(`${todo.length} to upload (${mb(size)})${all ? '' : ', raw originals skipped'}${dry ? ' [dry run]' : ''}`);
-if (dry) { for (const a of todo) console.log('  ' + a.publicId); process.exit(0); }
+if (todo.length < pending.length) console.log(`${pending.length - todo.length} skipped: the site loads them from another Cloudinary account than ${creds.cloud} (src/lib/cdn.ts)`);
+if (dry) { for (const a of todo) console.log(`  ${a.publicId}  -> ${cloudFor(a.publicId)}`); process.exit(0); }
 
 // Signed upload: sha1 of the sorted params plus the secret (https://cloudinary.com/documentation/authentication_signatures).
 async function upload(a) {
