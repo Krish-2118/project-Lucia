@@ -14,6 +14,8 @@ type Hunt = {
   me: Me | null;
   /** The sealed-egg card, when it is up (HuntLayer.tsx). */
   gate: Gate | null;
+  /** What Back does while the intro's train note is up or being unlocked (TrainEgg.tsx). The menu, which handles Back, does not hold that note itself. */
+  noteBack: (() => void) | null;
   /** The "secret found" notice. */
   notice: { id: number; found: number; place: number | null } | null;
   signIn: "idle" | "busy" | "failed" | "crowded";
@@ -21,7 +23,7 @@ type Hunt = {
   failures: number;
 };
 
-const initial: Hunt = { status: "loading", me: null, gate: null, notice: null, signIn: "idle", failures: 0 };
+const initial: Hunt = { status: "loading", me: null, gate: null, noteBack: null, notice: null, signIn: "idle", failures: 0 };
 let hunt = initial;
 const listeners = new Set<() => void>();
 const set = (change: Partial<Hunt>) => { hunt = { ...hunt, ...change }; listeners.forEach((tell) => tell()); };
@@ -67,6 +69,7 @@ export const answerGate = (go: boolean) => { const settle = settleGate; settleGa
 
 const found = (me: Me, isNew: boolean) =>
   set({ me, ...(isNew && { notice: { id: Date.now(), found: me.found.length, place: me.place } }) });
+export const setNoteBack = (noteBack: Hunt["noteBack"]) => set({ noteBack });
 export const dismissNotice = () => set({ notice: null });
 
 let busy = false, attempt = 0;
@@ -109,16 +112,17 @@ export async function unlock(egg: EggId): Promise<Opened | null> {
   } finally { if (!dropped()) { busy = false; set({ gate: null }); } }
 }
 
-/** Claims the point of an egg without a riddle. True: the visitor has it now. False: it failed. Null: they dismissed the sign-in card. */
-export async function claim(egg: EggId): Promise<boolean | null> {
+/** Claims the point of an egg without a riddle. "riddle": it was given one since its card was opened, so trying again cannot work. "dropped": they dismissed the sign-in card. */
+export async function claim(egg: EggId): Promise<"claimed" | "failed" | "riddle" | "dropped"> {
   const { status, data } = await post<{ me: Me; isNew: boolean }>(`/api/eggs/${egg}/claim`);
   if (status === 401) {
     set({ status: "out", me: null });
-    return (await unlock(egg)) ? claim(egg) : null;
+    return (await unlock(egg)) ? claim(egg) : "dropped";
   }
-  if (status !== 200 || !data) return false;
+  if (status === 409) return "riddle";
+  if (status !== 200 || !data) return "failed";
   found(data.me, data.isNew);
-  return true;
+  return "claimed";
 }
 
 export type Verdict = { result: "right"; solved: Solved | null } | { result: "wrong" } | { result: "wait"; seconds: number } | { result: "error" };

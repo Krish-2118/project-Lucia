@@ -22,6 +22,23 @@
   pointer-events: none;
 }
 
+/* For the keyboard: shown only while it has focus, above the track, and only while the intro shows the city. */
+.train-hail {
+  position: absolute;
+  left: 50%;
+  top: 64%;
+  transform: translateX(-50%);
+  padding: 10px 14px;
+  border: 2px solid var(--white);
+  background: #160b2f;
+  color: #ffd24a;
+  font: 700 16px / 1 var(--font-barlow);
+  white-space: nowrap;
+}
+.train-hail:not(:focus-visible) { opacity: 0; }
+.opening:not(.covering) .train-hail { visibility: hidden; }
+.train-case:focus-visible { outline: 2px solid var(--white); outline-offset: 4px; }
+
 /* The opening doors, centred on the train's door column (the sprite's doors are ~60% of its height). */
 .train-door {
   position: absolute;
@@ -90,6 +107,9 @@
   top: var(--case-to);
   width: clamp(20px, 1.8%, 38px);
   aspect-ratio: 40 / 30;
+  padding: 0;
+  border: 0;
+  background: none;
   transform: translateX(-50%);
   pointer-events: auto;
   cursor: pointer;

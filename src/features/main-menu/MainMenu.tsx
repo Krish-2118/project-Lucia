@@ -22,7 +22,7 @@ import { useBackClosesScene } from "./useBackClosesScene";
 function CityBackdrop({ onLetter, onReport }: { onLetter: (from: DOMRect) => Promise<boolean>; onReport: (from: DOMRect) => Promise<boolean> }) {
   const [roof, setRoof] = useState<HTMLDivElement | null>(null);
   return (
-    <div className="backdrop" aria-hidden="true">
+    <div className="backdrop">
       <LivingScene variant="backdrop" slots={{
         "palm-right": (img, box) => <CoconutPalm img={img} box={box} roof={roof} onOpen={onLetter} />,
         rickshaw: (img, box) => <RickshawEgg img={img} box={box} roofRef={setRoof} onOpen={onReport} />,
@@ -30,6 +30,9 @@ function CityBackdrop({ onLetter, onReport }: { onLetter: (from: DOMRect) => Pro
     </div>
   );
 }
+
+// Whether the visitor is on one of the city's eggs with the keyboard.
+const keysOnCity = () => !!document.querySelector(".backdrop :focus-visible");
 
 function MenuList({ active, onSelect, onActivate }: { active: number; onSelect: (i: number) => void; onActivate: (item: string) => void }) {
   return (
@@ -92,7 +95,7 @@ export function MainMenu() {
   // A page asked for and not yet up. request numbers each opening or closing, so that Back can cancel one half way.
   const [pending, setPending] = useState(false), request = useRef(0), heading = useRef("");
   // An egg asked for and not yet open (the sign-in card, or a slow answer), and that card, which a page can put up too.
-  const [unlocking, setUnlocking] = useState(false), eggAsk = useRef(0), { gate } = useHunt();
+  const [unlocking, setUnlocking] = useState(false), eggAsk = useRef(0), { gate, noteBack } = useHunt();
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   // The scene is built and painted while the screen is still black, so that work never drops frames of the zoom.
   const fadeTo = async (next: string) => {
@@ -124,7 +127,10 @@ export function MainMenu() {
     if (!scene) return;
     const root = document.documentElement;
     root.style.overflow = "hidden";
-    return () => { root.style.overflow = ""; };
+    // That stops the visitor, not the browser: focusing something that is still sliding in scrolls the page to it. Put it straight back.
+    const hold = () => { const end = root.scrollHeight - innerHeight; if (scrollY < end - 1) scrollTo({ top: end, behavior: "instant" }); };
+    addEventListener("scroll", hold);
+    return () => { root.style.overflow = ""; removeEventListener("scroll", hold); };
   }, [scene]);
   // The intro is scroll-driven: picked before it has landed, its HACKNITR wordmark floats over the scene. Scroll it home first.
   // The coconut and bug-report puzzles leave the menu visible behind them, so keep Tab inside the puzzle.
@@ -135,6 +141,7 @@ export function MainMenu() {
     if (target === "REGISTER NOW") { window.open(siteConfig.registration.url, "_blank", "noopener"); return; } // registration is on Unstop
     if (fading.current) return;
     if (unlocking) dropEgg(); // the visitor has moved on
+    noteBack?.(); // from the intro's briefcase too
     setPending(true);
     const asked = request.current;
     const open = () => fadeTo(sceneOf[target] ?? target), end = document.documentElement.scrollHeight - innerHeight;
@@ -152,6 +159,7 @@ export function MainMenu() {
   const onBack = () => {
     if (unlocking || gate) { dropEgg(); return; } // a page under the card stays open
     if (caseFrom) { setCaseFrom(null); return; }
+    if (noteBack) { noteBack(); return; }
     if (fading.current && !heading.current) return;
     if (fading.current || pending) {
       request.current++;
@@ -161,11 +169,12 @@ export function MainMenu() {
     if (dramatic(scene)) fadeTo(""); else close();
   };
   // A change in this list puts the entry back if Back has just used it and something is still open.
-  useBackClosesScene([scene, pending && "pending", unlocking && "egg", gate && "card", caseFrom && "case"].filter(Boolean).join(), onBack);
+  useBackClosesScene([scene, pending && "pending", unlocking && "egg", gate && "card", caseFrom && "case", noteBack && "note"].filter(Boolean).join(), onBack);
   // An egg on the menu was clicked: once it is unlocked (signed in), its scene opens. False = it stays sealed, or another scene is opening.
   const openEgg = async (id: "coconut" | "rickshaw" | "train") => {
     const busy = () => fading.current || !!document.querySelector(".scene-layer");
     if (busy() || unlocking) return false;
+    noteBack?.(); // one unlock at a time: the intro's briefcase, left waiting, would block this one
     const mine = ++eggAsk.current;
     setUnlocking(true);
     const opened = await unlock(id);
@@ -174,9 +183,19 @@ export function MainMenu() {
     setEgg(opened); // the caller opens the scene and clears unlocking together, so the history entry stays
     return true;
   };
+  // An egg in the city opened from the keyboard: once its puzzle closes, focus goes back there, so the visitor keeps their place.
+  const focusBack = useRef("");
+  useEffect(() => {
+    if (scene || !focusBack.current) return;
+    const spots = [...document.querySelectorAll<HTMLElement>(focusBack.current)];
+    focusBack.current = "";
+    spots.find((el) => el.checkVisibility())?.focus({ preventScroll: true });
+  }, [scene]);
   // The coconut's letter was clicked: open the puzzle, flying in from where the letter floated.
   const openLetter = async (from: DOMRect) => {
+    const byKeys = keysOnCity();
     if (!(await openEgg("coconut"))) return false;
+    if (byKeys) focusBack.current = ".coco-hit";
     setLetterFrom(from); setScene("coconut"); setUnlocking(false);
     return true;
   };
@@ -186,14 +205,23 @@ export function MainMenu() {
   };
   // The rickshaw's passenger was clicked: open the bug report, flying in from where they sit.
   const openReport = async (from: DOMRect) => {
+    const byKeys = keysOnCity();
     if (!(await openEgg("rickshaw"))) return false;
+    if (byKeys) focusBack.current = ".rick-passenger, .rick-letter";
     setReportFrom(from); setScene("bug"); setUnlocking(false);
     return true;
   };
+  // Whether a note or card was up when the key went down. Asked before any other listener runs: Escape may close the card first.
+  const cardUp = useRef(false);
+  useEffect(() => {
+    const look = () => { cardUp.current = !!document.querySelector('[role="dialog"][aria-modal="true"], dialog:modal'); };
+    addEventListener("keydown", look, true);
+    return () => removeEventListener("keydown", look, true);
+  }, []);
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (!document.querySelector(".opening.done") || scene === "map" || fading.current) return; // menu keys only once the intro has landed; the map handles its own keys
-      if (document.querySelector('[role="dialog"][aria-modal="true"], dialog:modal')) return; // a note or card on top has the keys
+      if ((!scene && !document.querySelector(".opening.done")) || scene === "map" || fading.current) return; // menu keys only once the intro has landed; the map handles its own keys
+      if (cardUp.current) return; // a note or card on top has the keys
       if (e.key === "Escape") {
         if (scene) { if (dramatic(scene)) fadeTo(""); else close(); }
       }

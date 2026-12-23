@@ -24,9 +24,15 @@ function Gate() {
 
   useEffect(() => {
     const element = dialog.current, root = document.documentElement, overflow = root.style.overflow;
+    const before = document.activeElement as HTMLElement | null;
     element?.showModal();
     root.style.overflow = "hidden"; // the intro is scroll-driven: hold the egg where it is
-    return () => { element?.close(); root.style.overflow = overflow; };
+    return () => {
+      element?.close();
+      root.style.overflow = overflow;
+      // The card is already off the page here, so the browser cannot hand focus back itself.
+      if (document.activeElement === document.body && before?.isConnected) before.focus({ preventScroll: true });
+    };
   }, []);
 
   if (!gate) return null;

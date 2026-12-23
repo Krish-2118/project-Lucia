@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useEscape } from "@/components/ui/useEscape";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { createPortal } from "react-dom";
 import { ClaimPoint } from "@/features/hunt/ClaimPoint";
@@ -267,6 +268,7 @@ export function AboutBoat({ onRegister }: { onRegister: () => void }) {
     setSpot(null);
     setHonks(0);
   };
+  useEscape(!!spot, leave);
 
   return (
     <>

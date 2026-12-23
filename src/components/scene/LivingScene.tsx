@@ -18,11 +18,12 @@ const trainH = art.train[1] * k, win = train.window, winW = win.right - win.left
 // A slot wraps one named layer: it gets the layer's image (sized to fill its box) and the box itself, and renders both (see CoconutPalm).
 export type LayerSlot = (img: ReactElement<{ src: string }>, box: CSSProperties) => ReactNode;
 
+// Its pictures are decoration (empty alt); what slots and children add may be real buttons, so the scene is not aria-hidden.
 // The scene stacked from the layers in src/content/scene-layout.ts, plus the moving train and birds, all in % of the 2560x1440 art box.
 export function LivingScene({ variant, slots, children }: { variant: "scene" | "backdrop"; slots?: Record<string, LayerSlot>; children?: ReactNode }) {
   const { items, birds } = layout[variant];
   return (
-    <div className="living" aria-hidden="true">
+    <div className="living">
       <div className="living-art">
         {items.map((item, i) => {
           if (item === "track") {

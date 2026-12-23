@@ -24,6 +24,7 @@ export const huntCopy = {
   claiming: "Claiming",
   claimed: "Point claimed",
   claimError: "That didn't go through. Try again.",
+  claimRiddle: "This secret has a riddle now. Close it and open it again to solve it.",
   gpsTitle: "You found the wrong turn",
   close: "Close",
   found: "Secret found",

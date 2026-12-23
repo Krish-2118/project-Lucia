@@ -49,7 +49,7 @@ function StatusBar({ now }: { now: Date }) {
 function AppScreen({ title, onHome, children }: { title: string; onHome: () => void; children: ReactNode }) {
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    back.current?.focus();
+    back.current?.focus({ preventScroll: true }); // the screen is still sliding in: a scroll to it would rewind the intro behind the page
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") onHome(); };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
