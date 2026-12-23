@@ -74,8 +74,11 @@ export function Intro({ children }: { children: ReactNode }) {
     // The position is measured against the window's height, so a resize (closing DevTools, rotating a tablet) would move
     // it: a landed intro would rewind over the menu or an open page, whose scroll is locked. Stay on the same frame.
     const resize = () => {
-      // Not read from the page: on shrinking, the browser has already pulled the scroll position back by now.
-      const before = seen, oldRange = range, oldWidth = w;
+      const oldRange = range, oldWidth = w;
+      // The page knows about a scroll that is not drawn yet. At the very bottom it may not: on shrinking, the browser has
+      // already pulled the position back by now, so use the last drawn one.
+      const pulledBack = scrollY >= document.documentElement.scrollHeight - innerHeight - 1;
+      const before = pulledBack ? seen : Math.min(scrollY / oldRange, 1);
       measure();
       // Only for a real size change: a phone toolbar also fires resize, mid-scroll, without changing either.
       if (range !== oldRange || w !== oldWidth) {

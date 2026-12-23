@@ -58,10 +58,12 @@ const found = (me: Me, isNew: boolean) =>
 export const dismissNotice = () => set({ notice: null });
 
 let busy = false, attempt = 0;
+let drop = () => {};
 /** Drops the unlock under way: its card goes, and whatever the server answers later is ignored. */
 export function cancelUnlock() {
   attempt++;
   busy = false;
+  drop(); // the caller hears now, not when the server answers
   answerGate(false);
   set({ gate: null });
 }
@@ -74,8 +76,9 @@ export async function unlock(egg: EggId): Promise<Opened | null> {
   if (busy) return null;
   busy = true;
   const mine = ++attempt, dropped = () => mine !== attempt;
+  const cancelled = new Promise<null>((resolve) => { drop = () => resolve(null); });
   try {
-    await load();
+    await Promise.race([load(), cancelled]);
     if (dropped()) return null;
     for (;;) {
       if (hunt.status !== "in") {
@@ -83,8 +86,9 @@ export async function unlock(egg: EggId): Promise<Opened | null> {
         set({ gate: { egg, mode: "opening" } });
       }
       if (dropped()) return null;
-      const { status, data } = await post<Opened>(`/api/eggs/${egg}`);
-      if (dropped()) return null;
+      const reply = await Promise.race([post<Opened>(`/api/eggs/${egg}`), cancelled]);
+      if (!reply || dropped()) return null;
+      const { status, data } = reply;
       if (status === 200 && data) { set({ me: data.me }); return data; }
       if (status === 401) { set({ status: "out", me: null }); continue; } // the session ran out: sign in again
       if (!(await ask({ egg, mode: "error" }))) return null;
