@@ -51,3 +51,7 @@
 }
 /* menu items that are links (MainMenu.tsx MenuList): centre the label the way a button does */
 a.menu-item{display:flex;align-items:center;text-decoration:none}
+/* The narrowest phones: a smaller logo and tagline, so the two stay apart. */
+@media(max-width:380px){.brand-logo{height:36px}.edition{font-size:8px;letter-spacing:.08em}}
+/* Short phones: a tighter menu that ends above the city line and Register. */
+@media(max-width:700px) and (max-height:660px){.menu{top:27%;gap:1px}.menu-item{height:44px;font-size:20px}.location{bottom:13%}}

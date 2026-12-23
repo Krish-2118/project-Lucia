@@ -13,7 +13,7 @@ export function ClaimPoint({ egg, className = "" }: { egg: EggId; className?: st
   const press = async () => {
     if (claimed || state === "busy") return;
     setState("busy");
-    setState(await claim(egg) ? "idle" : "failed");
+    setState(await claim(egg) === false ? "failed" : "idle");
   };
   return (
     <div className={`hunt-claim ${className}`}>

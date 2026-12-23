@@ -28,7 +28,9 @@ function useTimedFlag(ms: number) {
     setRun((count) => count + 1);
   }, []);
 
-  return { shown, run, trigger };
+  const stop = useCallback(() => setShown(false), []);
+
+  return { shown, run, trigger, stop };
 }
 
 const SIREN_SECONDS = 3;
@@ -89,7 +91,7 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
   const [stars, setStars] = useState(START_STARS);
   const [bumps, setBumps] = useState(0);
   const [posterOpen, setPosterOpen] = useState(false);
-  const { shown: flashing, run, trigger } = useTimedFlag(3200);
+  const { shown: flashing, run, trigger, stop: stopFlashing } = useTimedFlag(3200);
   const close = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
   useFocusTrap(dialog, posterOpen);
@@ -110,6 +112,7 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
     if (await unlock("wanted")) setPosterOpen(true);
     else {
       siren.current?.();
+      stopFlashing();
       setStars(0);
     }
     caught.current = false;
@@ -117,9 +120,10 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
 
   const losePolice = useCallback(() => {
     siren.current?.();
+    stopFlashing();
     setPosterOpen(false);
     setStars(0);
-  }, []);
+  }, [stopFlashing]);
 
   // While the poster is up: focus its close button, and Escape closes it.
   useEffect(() => {

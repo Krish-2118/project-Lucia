@@ -25,6 +25,7 @@ const skipIntro = () => scrollTo({ top: document.documentElement.scrollHeight, b
 // otherwise every time the bar moves, the wordmark jumps.
 // 100-200vh: the cream wordmark flies onto the menu's logo while the menu (children) fades in underneath.
 export function Intro({ children }: { children: ReactNode }) {
+  const skipping = useRef(false); // "Skip intro" is on its way to the end
   const hero = useRef<HTMLElement>(null), skip = useRef<HTMLButtonElement>(null), ground = useRef<HTMLDivElement>(null);
   const mask = useRef<HTMLDivElement>(null), overlay = useRef<HTMLDivElement>(null), bg = useRef<HTMLDivElement>(null), content = useRef<HTMLDivElement>(null);
 
@@ -47,6 +48,7 @@ export function Intro({ children }: { children: ReactNode }) {
       if (!hero.current || !mask.current || !skip.current || !ground.current || !bg.current || !overlay.current || !content.current) return;
       const y = 200 * Math.min(Math.max(-hero.current.getBoundingClientRect().top / range, 0), 1); // 0-200
       seen = y / 200;
+      if (seen >= 0.999) skipping.current = false; // arrived
       const rest = Math.min(600, w * 0.8), start = 40 * w;
       const k = at(y, 0, 200, [1, 0, 0]); // zoom: 1 = scene fills the screen, 0 = wordmark at rest; log space so the zoom feels even
       // landing: 0 = centred, 1 = exactly on the menu logo. It lands by 180vh and holds still, so the hand-off below happens with nothing moving.
@@ -82,17 +84,23 @@ export function Intro({ children }: { children: ReactNode }) {
       measure();
       // Only for a real size change: a phone toolbar also fires resize, mid-scroll, without changing either.
       if (range !== oldRange || w !== oldWidth) {
+        // The instant scroll below would stop a skip halfway: finish it instead.
         // From 0.9 (draw's 180) the wordmark is on the logo: go to the very end.
-        const top = before >= 0.9 ? document.documentElement.scrollHeight : before * range;
+        const top = skipping.current || before >= 0.9 ? document.documentElement.scrollHeight : before * range;
         scrollTo({ top, behavior: "instant" });
       }
       queue();
     };
+    // The visitor scrolls for themselves: the skip is over. Other keys (F12, to open DevTools, say) leave it running.
+    const scrollKeys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"];
+    const interrupt = (event: Event) => { if (!(event instanceof KeyboardEvent) || scrollKeys.includes(event.key)) skipping.current = false; };
+    const inputs = ["wheel", "touchstart", "keydown"] as const;
+    for (const type of inputs) addEventListener(type, interrupt, { passive: true });
     measure();
     draw();
     addEventListener("scroll", queue, { passive: true });
     addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(frame); probe.remove(); removeEventListener("scroll", queue); removeEventListener("resize", resize); logo.style.opacity = ""; };
+    return () => { cancelAnimationFrame(frame); probe.remove(); removeEventListener("scroll", queue); removeEventListener("resize", resize); for (const type of inputs) removeEventListener(type, interrupt); logo.style.opacity = ""; };
   }, []);
 
   return (
@@ -111,7 +119,7 @@ export function Intro({ children }: { children: ReactNode }) {
             </div>
           </div>
         </div>
-        <button className="opening-skip" ref={skip} onClick={skipIntro}>Skip intro</button>
+        <button className="opening-skip" ref={skip} onClick={() => { skipping.current = true; skipIntro(); }}>Skip intro</button>
       </div>
     </section>
   );

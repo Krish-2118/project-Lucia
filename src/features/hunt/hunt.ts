@@ -109,12 +109,12 @@ export async function unlock(egg: EggId): Promise<Opened | null> {
   } finally { if (!dropped()) { busy = false; set({ gate: null }); } }
 }
 
-/** Claims the point of an egg without a riddle. Returns whether the visitor has it now. */
-export async function claim(egg: EggId): Promise<boolean> {
+/** Claims the point of an egg without a riddle. True: the visitor has it now. False: it failed. Null: they dismissed the sign-in card. */
+export async function claim(egg: EggId): Promise<boolean | null> {
   const { status, data } = await post<{ me: Me; isNew: boolean }>(`/api/eggs/${egg}/claim`);
   if (status === 401) {
     set({ status: "out", me: null });
-    return !!(await unlock(egg)) && claim(egg);
+    return (await unlock(egg)) ? claim(egg) : null;
   }
   if (status !== 200 || !data) return false;
   found(data.me, data.isNew);
