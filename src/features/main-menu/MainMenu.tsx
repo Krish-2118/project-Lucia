@@ -8,11 +8,13 @@ import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
 import { RickshawEgg } from "@/features/rickshaw/RickshawEgg";
 import { BugReport } from "@/features/rickshaw/BugReport";
 import { Xori } from "@/features/xori/Xori";
-import { unlock } from "@/features/hunt/hunt";
+import { cancelUnlock, unlock, useHunt } from "@/features/hunt/hunt";
 import type { Opened } from "@/features/hunt/types";
 import { siteConfig } from "@/config/site";
 import { menuItems, menuPages } from "@/content/menu";
 import "./main-menu.css";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
+import { useBackClosesScene } from "./useBackClosesScene";
 
 // The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
 // On phones the coconut lands on the auto's roof: roof is that element, handed from the auto to the palm.
@@ -86,18 +88,25 @@ export function MainMenu() {
   const [active, setActive] = useState(0), [scene, setScene] = useState("");
   const [View, setView] = useState<SceneView | null>(null); // the open scene, if it is one of loaders
   const [veil, setVeil] = useState(false), [closing, setClosing] = useState(false), [leaving, setLeaving] = useState(false), [egg, setEgg] = useState<Opened | null>(null), [letterFrom, setLetterFrom] = useState<DOMRect | null>(null), [reportFrom, setReportFrom] = useState<DOMRect | null>(null), fading = useRef(false), mounted = useRef(false);
+  // A page asked for and not yet up. request numbers each opening or closing, so that Back can cancel one half way.
+  const [pending, setPending] = useState(false), request = useRef(0), heading = useRef("");
+  // An egg asked for and not yet open (the sign-in card, or a slow answer), and that card, which a page can put up too.
+  const [unlocking, setUnlocking] = useState(false), eggAsk = useRef(0), { gate } = useHunt();
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   // The scene is built and painted while the screen is still black, so that work never drops frames of the zoom.
   const fadeTo = async (next: string) => {
     if (fading.current) return;
     fading.current = true;
+    heading.current = next;
+    const id = ++request.current;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!still) { setLeaving(true); setVeil(true); setClosing(true); }
     const [Next] = await Promise.all([loaders[next]?.().catch(() => undefined) ?? null, still ? undefined : sleep(FADE_MS), still ? undefined : prepare(next)]);
-    if (!mounted.current) return;
+    if (!mounted.current || id !== request.current) return;
     const target = Next === undefined ? scene : next; // the download failed (offline): stay where we were
-    flushSync(() => { if (Next !== undefined) { setView(() => Next); setScene(next); } setClosing(false); });
+    flushSync(() => { if (Next !== undefined) { setView(() => Next); setScene(next); } setPending(false); setClosing(false); });
     if (!still) await nextPaint();
+    if (id !== request.current) return;
     fading.current = false;
     if (!mounted.current) return;
     setVeil(false); setLeaving(dramatic(target));
@@ -117,35 +126,60 @@ export function MainMenu() {
     return () => { root.style.overflow = ""; };
   }, [scene]);
   // The intro is scroll-driven: picked before it has landed, its HACKNITR wordmark floats over the scene. Scroll it home first.
+  // The coconut and bug-report puzzles leave the menu visible behind them, so keep Tab inside the puzzle.
+  const puzzleLayer = useRef<HTMLDivElement>(null);
+  useFocusTrap(puzzleLayer, scene === "coconut" || scene === "bug");
+  const dropEgg = () => { eggAsk.current++; setUnlocking(false); cancelUnlock(); };
   const go = (target: string) => {
     if (target === "REGISTER NOW") { window.open(siteConfig.registration.url, "_blank", "noopener"); return; } // registration is on Unstop
+    if (fading.current) return;
+    if (unlocking) dropEgg(); // the visitor has moved on
+    setPending(true);
+    const asked = request.current;
     const open = () => fadeTo(sceneOf[target] ?? target), end = document.documentElement.scrollHeight - innerHeight;
     if (scrollY >= end - 1) return open();
     scrollTo({ top: end, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     const t0 = performance.now(); // give up waiting after 1.5s (e.g. the user scrolls against it); opening anyway still beats a dead click
-    const wait = () => (scrollY >= end - 1 || performance.now() - t0 > 1500 ? open() : requestAnimationFrame(wait));
+    const wait = () => (asked !== request.current ? 0 : scrollY >= end - 1 || performance.now() - t0 > 1500 ? open() : requestAnimationFrame(wait));
     requestAnimationFrame(wait);
   };
   const close = () => setScene("");
   const back = () => fadeTo("");
+  // Back: close the open page, or cancel the one on its way. A close already running is left to finish.
+  const onBack = () => {
+    if (unlocking || gate) { dropEgg(); return; } // a page under the card stays open
+    if (fading.current && !heading.current) return;
+    if (fading.current || pending) {
+      request.current++;
+      fading.current = false;
+      setPending(false); setVeil(false); setClosing(false); setLeaving(dramatic(scene));
+    }
+    if (dramatic(scene)) fadeTo(""); else close();
+  };
+  // A change in this list puts the entry back if Back has just used it and something is still open.
+  useBackClosesScene([scene, pending && "pending", unlocking && "egg", gate && "card"].filter(Boolean).join(), onBack);
   // An egg on the menu was clicked: once it is unlocked (signed in), its scene opens. False = it stays sealed, or another scene is opening.
   const openEgg = async (id: "coconut" | "rickshaw") => {
     const busy = () => fading.current || !!document.querySelector(".scene-layer");
-    const opened = busy() ? null : await unlock(id);
-    if (!opened || busy()) return false;
-    setEgg(opened);
+    if (busy() || unlocking) return false;
+    const mine = ++eggAsk.current;
+    setUnlocking(true);
+    const opened = await unlock(id);
+    if (mine !== eggAsk.current) return false; // dropped meanwhile
+    if (!opened || busy()) { setUnlocking(false); return false; }
+    setEgg(opened); // the caller opens the scene and clears unlocking together, so the history entry stays
     return true;
   };
   // The coconut's letter was clicked: open the puzzle, flying in from where the letter floated.
   const openLetter = async (from: DOMRect) => {
     if (!(await openEgg("coconut"))) return false;
-    setLetterFrom(from); setScene("coconut");
+    setLetterFrom(from); setScene("coconut"); setUnlocking(false);
     return true;
   };
   // The rickshaw's passenger was clicked: open the bug report, flying in from where they sit.
   const openReport = async (from: DOMRect) => {
     if (!(await openEgg("rickshaw"))) return false;
-    setReportFrom(from); setScene("bug");
+    setReportFrom(from); setScene("bug"); setUnlocking(false);
     return true;
   };
   useEffect(() => {
@@ -156,7 +190,8 @@ export function MainMenu() {
         if (scene) { if (dramatic(scene)) fadeTo(""); else close(); }
       }
       if (!scene && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + menuItems.length) % menuItems.length); }
-      if (!scene && e.key === "Enter") { e.preventDefault(); go(menuItems[active]); }
+      // A focused button other than a menu item (Register, say) keeps its own Enter: Enter then does what clicking it does.
+      if (!scene && e.key === "Enter" && !(e.target as Element).closest("a, button:not(.menu-item)")) { e.preventDefault(); go(menuItems[active]); }
     };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -180,7 +215,7 @@ export function MainMenu() {
       <Xori />
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
-        <div className={`scene-layer${!dramatic(scene) ? "" : closing ? " closing" : veil ? " staged" : " zoom"}`} key={scene}>
+        <div ref={puzzleLayer} className={`scene-layer${!dramatic(scene) ? "" : closing ? " closing" : veil ? " staged" : " zoom"}`} key={scene}>
           {View && loaders[scene] ? <View onClose={back} onOpen={go} onRegister={() => go("REGISTER NOW")} />
             : scene === "coconut" && egg ? <CoconutPuzzle egg={egg} from={letterFrom} onClose={close} /> : scene === "bug" && egg ? <BugReport egg={egg} from={reportFrom} onClose={close} /> : null}
           {graded.has(scene) && <div className="postfx" aria-hidden="true" />}

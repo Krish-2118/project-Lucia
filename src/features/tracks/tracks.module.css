@@ -1149,6 +1149,16 @@
     animation: mission-reveal .43s cubic-bezier(.2, .75, .25, 1) both;
   }
 
+  /* A #link jump is measured while the header still sits 1.25rem low: add that to the 1rem margin, or it lands high. */
+  .boardHeader[data-motion-state="waiting"]:not(:focus-within) :is(.boardTitle, .districtButton) {
+    scroll-margin-top: 2.25rem;
+  }
+
+  /* The same two, under the menu overlay: clear its back button as well. */
+  .overlay .boardHeader[data-motion-state="waiting"]:not(:focus-within) :is(.boardTitle, .districtButton) {
+    scroll-margin-top: 5.25rem;
+  }
+
   .boardHeader[data-motion-state="waiting"] .districts::before {
     transform: scaleX(0);
   }
@@ -1548,4 +1558,10 @@
   .briefing::backdrop {
     backdrop-filter: none;
   }
+}
+
+/* Under the menu overlay a #link jump must stop below the back button. */
+.overlay .boardTitle,
+.overlay .districtButton {
+  scroll-margin-top: 4rem;
 }

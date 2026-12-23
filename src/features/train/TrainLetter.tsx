@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
 import { trainCopy } from "@/content/train-notes";
 import { ClaimPoint } from "@/features/hunt/ClaimPoint";
@@ -14,6 +15,8 @@ export function TrainLetter({ egg, from, onClose }: { egg: Opened; from: DOMRect
   const riddle = egg.riddle?.kind === "line" ? null : egg.riddle; // none in the database: a plain note with "Claim point"
   const back = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
+  const layer = useRef<HTMLDivElement>(null);
+  useFocusTrap(layer);
 
   useEffect(() => {
     close.current = onClose;
@@ -35,7 +38,7 @@ export function TrainLetter({ egg, from, onClose }: { egg: Opened; from: DOMRect
   }, []);
 
   return (
-    <div className="train-letter-layer">
+    <div className="train-letter-layer" ref={layer} role="dialog" aria-modal="true" aria-label={trainCopy.title}>
       <LetterReveal
         className="scene info-scene train-letter"
         from={from}

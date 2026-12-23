@@ -166,6 +166,14 @@ export function MissionSelect({
     setDistrictChoice(null);
   }), []);
 
+  // Leaving Tracks takes its #link off the address, so it opens from the first track next time.
+  useEffect(() => () => {
+    const id = window.location.hash.slice(1);
+    if (id === "mission-select" || missions.some((mission) => mission.id === id)) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+  }, [missions]);
+
   useEffect(() => {
     if (!stage.current || !("IntersectionObserver" in window)) return;
 

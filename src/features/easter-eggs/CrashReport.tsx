@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { ClaimPoint } from "@/features/hunt/ClaimPoint";
 import { useHunt } from "@/features/hunt/hunt";
 import { useLetterOpening } from "@/components/ui/useLetterOpening";
@@ -319,6 +320,8 @@ export function CrashReport({ incident, from, onClose }: { incident: number; fro
   const { stage, envelope } = useLetterOpening(from, sheet);
   const ready = stage === "done";
   const close = useRef(onClose);
+  const dialog = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialog);
   const [saved, setSaved] = useState(false);
   const claimed = !!useHunt().me?.found.includes("helicopter");
   const date = new Date()
@@ -340,15 +343,22 @@ export function CrashReport({ incident, from, onClose }: { incident: number; fro
       if (event.key === "Escape") close.current();
     };
     window.addEventListener("keydown", onKey);
+    // Anyone using the page keeps it: it only closes by itself if nobody touches it.
+    const box = dialog.current;
+    const keep = () => window.clearTimeout(timer);
+    const used = ["keydown", "pointerdown", "wheel"] as const;
+    used.forEach((type) => box?.addEventListener(type, keep, { passive: true }));
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", onKey);
+      used.forEach((type) => box?.removeEventListener(type, keep));
     };
   }, [ready, claimed]);
 
   return (
     <div
       className="crash-report"
+      ref={dialog}
       role="dialog"
       aria-modal="true"
       aria-labelledby="crash-report-headline"
