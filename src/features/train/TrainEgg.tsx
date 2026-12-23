@@ -225,7 +225,7 @@ function Commuter() {
   );
 }
 
-function Briefcase() {
+export function Briefcase() {
   return (
     <svg viewBox="0 0 40 30" aria-hidden="true">
       <rect x="2.5" y="8.5" width="35" height="19" rx="3.5" fill="#1f0743" stroke="#fff3dc" strokeWidth="2.4" />

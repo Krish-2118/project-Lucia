@@ -84,6 +84,13 @@ export function Loader() {
         <Mark className="loader-mark" lit={lit} />
       </div>
       <div className="loader-spin" aria-hidden="true"><i /><span>Loading</span></div>
+      {/* Shown by CSS alone, for when the script that lifts the loader never runs. Plain <a>: it must work without it. */}
+      <div className="loader-stuck">
+        <p>Loading is taking too long. Check that JavaScript is on, then reload.</p>
+        {/* eslint-disable @next/next/no-html-link-for-pages */}
+        <p><a href="/">Reload</a><a href="/about">About</a><a href="/tracks">Tracks</a><a href="/contact">Contact</a></p>
+        {/* eslint-enable @next/next/no-html-link-for-pages */}
+      </div>
     </div>
   );
 }

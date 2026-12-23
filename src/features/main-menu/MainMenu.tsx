@@ -9,6 +9,7 @@ import { RickshawEgg } from "@/features/rickshaw/RickshawEgg";
 import { BugReport } from "@/features/rickshaw/BugReport";
 import { Xori } from "@/features/xori/Xori";
 import { cancelUnlock, unlock, useHunt } from "@/features/hunt/hunt";
+import { LostCase } from "@/features/train/LostCase";
 import type { Opened } from "@/features/hunt/types";
 import { siteConfig } from "@/config/site";
 import { menuItems, menuPages } from "@/content/menu";
@@ -144,10 +145,13 @@ export function MainMenu() {
     requestAnimationFrame(wait);
   };
   const close = () => setScene("");
+  // Where the reduced-motion briefcase (LostCase) was opened from, while its note is up.
+  const [caseFrom, setCaseFrom] = useState<DOMRect | null>(null);
   const back = () => fadeTo("");
   // Back: close the open page, or cancel the one on its way. A close already running is left to finish.
   const onBack = () => {
     if (unlocking || gate) { dropEgg(); return; } // a page under the card stays open
+    if (caseFrom) { setCaseFrom(null); return; }
     if (fading.current && !heading.current) return;
     if (fading.current || pending) {
       request.current++;
@@ -157,9 +161,9 @@ export function MainMenu() {
     if (dramatic(scene)) fadeTo(""); else close();
   };
   // A change in this list puts the entry back if Back has just used it and something is still open.
-  useBackClosesScene([scene, pending && "pending", unlocking && "egg", gate && "card"].filter(Boolean).join(), onBack);
+  useBackClosesScene([scene, pending && "pending", unlocking && "egg", gate && "card", caseFrom && "case"].filter(Boolean).join(), onBack);
   // An egg on the menu was clicked: once it is unlocked (signed in), its scene opens. False = it stays sealed, or another scene is opening.
-  const openEgg = async (id: "coconut" | "rickshaw") => {
+  const openEgg = async (id: "coconut" | "rickshaw" | "train") => {
     const busy = () => fading.current || !!document.querySelector(".scene-layer");
     if (busy() || unlocking) return false;
     const mine = ++eggAsk.current;
@@ -176,6 +180,10 @@ export function MainMenu() {
     setLetterFrom(from); setScene("coconut"); setUnlocking(false);
     return true;
   };
+  const openCase = async (from: DOMRect) => {
+    if (!(await openEgg("train"))) return;
+    setCaseFrom(from); setUnlocking(false);
+  };
   // The rickshaw's passenger was clicked: open the bug report, flying in from where they sit.
   const openReport = async (from: DOMRect) => {
     if (!(await openEgg("rickshaw"))) return false;
@@ -185,8 +193,8 @@ export function MainMenu() {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (!document.querySelector(".opening.done") || scene === "map" || fading.current) return; // menu keys only once the intro has landed; the map handles its own keys
+      if (document.querySelector('[role="dialog"][aria-modal="true"], dialog:modal')) return; // a note or card on top has the keys
       if (e.key === "Escape") {
-        if (document.querySelector('[role="dialog"][aria-modal="true"], dialog:modal')) return;
         if (scene) { if (dramatic(scene)) fadeTo(""); else close(); }
       }
       if (!scene && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setActive((i) => (i + (e.key === "ArrowDown" ? 1 : -1) + menuItems.length) % menuItems.length); }
@@ -213,6 +221,7 @@ export function MainMenu() {
       <MenuList active={active} onSelect={(i) => { setActive(i); warm(sceneOf[menuItems[i]]); }} onActivate={go} />
       <a className="register-pill" href={siteConfig.registration.url} target="_blank" rel="noopener">REGISTER <span>↗</span><i className="pill-shine" aria-hidden="true" /></a>
       <Xori />
+      <LostCase egg={caseFrom ? egg : null} from={caseFrom} onOpen={openCase} onClose={() => setCaseFrom(null)} />
       <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div ref={puzzleLayer} className={`scene-layer${!dramatic(scene) ? "" : closing ? " closing" : veil ? " staged" : " zoom"}`} key={scene}>

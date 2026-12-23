@@ -7,7 +7,7 @@ import { EGG_COUNT, huntCopy } from "@/content/eggs";
 import { BoardLink } from "./BoardLink";
 import { GoogleButton } from "./GoogleButton";
 import { Stars } from "./Stars";
-import { answerGate, dismissNotice, useHunt } from "./hunt";
+import { answerGate, cancelUnlock, dismissNotice, useHunt } from "./hunt";
 import "./hunt.css";
 
 /** What the hunt puts over the page, when there is something to show: the sealed-egg card and the "secret found" notice. */
@@ -32,14 +32,16 @@ function Gate() {
   if (!gate) return null;
   const opening = gate.mode === "opening", error = gate.mode === "error", off = !error && status === "off";
   const title = opening ? huntCopy.opening : error ? huntCopy.errorTitle : off ? huntCopy.offTitle : huntCopy.sealedTitle;
+  const dismiss = () => (opening ? cancelUnlock() : answerGate(false)); // while opening there is no question to answer
   return createPortal(
     // Keys stay in here: the menu behind opens its selected item on Enter, and other cards close on Escape.
     <dialog ref={dialog} className="hunt-gate" aria-labelledby="hunt-gate-title" onKeyDown={stop}
-      onCancel={(event) => { event.preventDefault(); answerGate(false); }}
-      onClick={(event) => { if (event.target === event.currentTarget) answerGate(false); }}>
+      onCancel={(event) => { event.preventDefault(); dismiss(); }}
+      onClick={(event) => { if (event.target === event.currentTarget) dismiss(); }}>
       <div className="hunt-card">
         <span className={`hunt-seal${opening ? " is-opening" : ""}`} aria-hidden="true"><Envelope seal="?" /></span>
         <h2 id="hunt-gate-title">{title}</h2>
+        {opening && <div className="hunt-actions"><button type="button" className="hunt-quiet" onClick={dismiss}>{huntCopy.later}</button></div>}
         {!opening && <>
           <p>{error ? huntCopy.errorBody : off ? huntCopy.offBody : huntCopy.sealedBody}</p>
           <div className="hunt-actions">

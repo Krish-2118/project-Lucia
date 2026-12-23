@@ -456,3 +456,14 @@
     padding-right: 92px;
   }
 }
+
+/* The menu's stand-in for reduced motion (LostCase.tsx). */
+.lost-case { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lost-case { display: block; position: absolute; z-index: 2; left: 31%; bottom: 10%; width: 60px; padding: 4px; border: 0; background: none; cursor: pointer; }
+  .lost-case svg { display: block; width: 100%; height: auto; }
+  .lost-case:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 700px) {
+  .lost-case { left: auto; right: 7%; bottom: 17%; width: 48px; padding: 8px 4px; }
+}

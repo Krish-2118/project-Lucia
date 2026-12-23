@@ -26,21 +26,33 @@ let hunt = initial;
 const listeners = new Set<() => void>();
 const set = (change: Partial<Hunt>) => { hunt = { ...hunt, ...change }; listeners.forEach((tell) => tell()); };
 
+const TIMEOUT_MS = 15_000, RETRIES = 2;
+
 async function call<T>(path: string, body?: unknown): Promise<{ status: number; data: T | null }> {
   try {
-    const response = await fetch(path, body === undefined ? { cache: "no-store" }
-      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const signal = AbortSignal.timeout(TIMEOUT_MS); // a hung request must end in an error the visitor can act on
+    const response = await fetch(path, body === undefined ? { cache: "no-store", signal }
+      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
     return { status: response.status, data: await response.json() as T };
   } catch { return { status: 0, data: null }; }
 }
 export const post = <T,>(path: string, body: unknown = {}) => call<T>(path, body);
 
-let loading: Promise<void> | null = null;
-/** Asks the server who is signed in, once per page load (again if that failed). */
-const load = () => loading ??= call<{ me?: Me | null; off?: boolean }>("/api/me").then(({ status, data }) => {
-  if (status !== 200 || !data) { loading = null; set({ status: "out" }); return; }
+let loading: Promise<void> | null = null, retries = 0;
+/** Asks the server who is signed in, once per page load. If that fails it tries again shortly, so a blip does not leave a signed-in visitor signed out. */
+const load = (): Promise<void> => loading ??= (async () => {
+  const before = hunt.status;
+  const { status, data } = await call<{ me?: Me | null; off?: boolean }>("/api/me");
+  if (hunt.status !== before) return; // signed in while this was on its way: the reply is out of date
+  if (status !== 200 || !data) {
+    loading = null;
+    set({ status: "out" });
+    if (retries < RETRIES) setTimeout(load, ++retries * 2000);
+    return;
+  }
   set(data.off ? { status: "off" } : { status: data.me ? "in" : "out", me: data.me ?? null });
-});
+  if (data.me && hunt.gate?.mode === "sign-in") answerGate(true); // a retry found them signed in: the card has nothing to ask
+})();
 
 const subscribe = (tell: () => void) => { listeners.add(tell); void load(); return () => { listeners.delete(tell); }; };
 export const useHunt = () => useSyncExternalStore(subscribe, () => hunt, () => initial);
