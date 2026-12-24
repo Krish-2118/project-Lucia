@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { LivingScene } from "@/components/scene/LivingScene";
 import { TrainEgg } from "@/features/train/TrainEgg";
 import "./intro.css";
@@ -29,11 +29,20 @@ export function Intro({ children }: { children: ReactNode }) {
   const hero = useRef<HTMLElement>(null), skip = useRef<HTMLButtonElement>(null), ground = useRef<HTMLDivElement>(null);
   const mask = useRef<HTMLDivElement>(null), overlay = useRef<HTMLDivElement>(null), bg = useRef<HTMLDivElement>(null), content = useRef<HTMLDivElement>(null);
 
+  // Reduced motion switched on or off while the page is open: the intro below sets itself up again.
+  const [turn, setTurn] = useState(0), wasStill = useRef(false);
+  useEffect(() => {
+    const setting = matchMedia("(prefers-reduced-motion: reduce)"), change = () => setTurn((n) => n + 1);
+    setting.addEventListener("change", change);
+    return () => setting.removeEventListener("change", change);
+  }, []);
+
   useEffect(() => {
     const logo = document.querySelector<HTMLElement>(".brand-logo");
     if (!logo || !hero.current) return;
-    if (reduceMotion()) { hero.current.classList.add("done"); return; }
+    if (reduceMotion()) { wasStill.current = true; hero.current.classList.add("done"); return; }
     const section = hero.current, stage = section.firstElementChild as HTMLElement;
+    const menu = logo.closest("main");
     const probe = document.createElement("div"); // 100lvh in px: the screen with the address bar hidden
     probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:0;height:100lvh";
     section.append(probe);
@@ -65,6 +74,7 @@ export function Intro({ children }: { children: ReactNode }) {
       logo.style.opacity = t >= 1 ? "1" : "0"; // fully on underneath once landed: no double image, no half-transparent dip
       skip.current.style.opacity = String(1 - Math.min(t / 0.3, 1));
       skip.current.style.visibility = t >= 0.3 ? "hidden" : ""; // faded out = not clickable or focusable
+      if (menu) menu.inert = t === 0; // still fully covered: Tab must not go through a menu nobody can see
       ground.current.style.opacity = String(1 - Math.min(t / 0.7, 1));
       bg.current.style.transform = `scale(${at(y, 0, 100, [1.2, 1])})`;
       overlay.current.style.opacity = String(at(y, 0, 100, [0, 0, 1]));
@@ -97,11 +107,13 @@ export function Intro({ children }: { children: ReactNode }) {
     const inputs = ["wheel", "touchstart", "keydown"] as const;
     for (const type of inputs) addEventListener(type, interrupt, { passive: true });
     measure();
+    // Motion is back on: the visitor was on the menu or a page, so do not put the intro over it.
+    if (wasStill.current) { wasStill.current = false; scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); }
     draw();
     addEventListener("scroll", queue, { passive: true });
     addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(frame); probe.remove(); removeEventListener("scroll", queue); removeEventListener("resize", resize); for (const type of inputs) removeEventListener(type, interrupt); logo.style.opacity = ""; };
-  }, []);
+    return () => { cancelAnimationFrame(frame); probe.remove(); removeEventListener("scroll", queue); removeEventListener("resize", resize); for (const type of inputs) removeEventListener(type, interrupt); logo.style.opacity = ""; if (menu) menu.inert = false; section.classList.remove("covering"); };
+  }, [turn]);
 
   return (
     <section className="opening" ref={hero} aria-label="HackNITR 8.0 opening">
