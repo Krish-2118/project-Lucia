@@ -3,10 +3,10 @@
     {
       "id": "img_044",
       "filename": "arch.png",
-      "originalPath": "public/intro/raw/cut/arch.png",
+      "originalPath": "assets/intro/raw/cut/arch.png",
       "format": "png",
       "publicId": "intro/raw/cut/arch",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout archway PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333232/intro/raw/cut/arch.png",
       "uploaded": true
@@ -14,10 +14,10 @@
     {
       "id": "img_045",
       "filename": "birds.png",
-      "originalPath": "public/intro/raw/cut/birds.png",
+      "originalPath": "assets/intro/raw/cut/birds.png",
       "format": "png",
       "publicId": "intro/raw/cut/birds",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout flying birds PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333224/intro/raw/cut/birds.png",
       "uploaded": true
@@ -25,10 +25,10 @@
     {
       "id": "img_046",
       "filename": "bridge.png",
-      "originalPath": "public/intro/raw/cut/bridge.png",
+      "originalPath": "assets/intro/raw/cut/bridge.png",
       "format": "png",
       "publicId": "intro/raw/cut/bridge",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout bridge PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333228/intro/raw/cut/bridge.png",
       "uploaded": true
@@ -36,10 +36,10 @@
     {
       "id": "img_047",
       "filename": "bush-cluster.png",
-      "originalPath": "public/intro/raw/cut/bush-cluster.png",
+      "originalPath": "assets/intro/raw/cut/bush-cluster.png",
       "format": "png",
       "publicId": "intro/raw/cut/bush-cluster",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout foliage bush cluster PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333229/intro/raw/cut/bush-cluster.png",
       "uploaded": true
@@ -47,10 +47,10 @@
     {
       "id": "img_048",
       "filename": "clouds.png",
-      "originalPath": "public/intro/raw/cut/clouds.png",
+      "originalPath": "assets/intro/raw/cut/clouds.png",
       "format": "png",
       "publicId": "intro/raw/cut/clouds",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout clouds PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333232/intro/raw/cut/clouds.png",
       "uploaded": true
@@ -58,10 +58,10 @@
     {
       "id": "img_049",
       "filename": "metro-track-mid.png",
-      "originalPath": "public/intro/raw/cut/metro-track-mid.png",
+      "originalPath": "assets/intro/raw/cut/metro-track-mid.png",
       "format": "png",
       "publicId": "intro/raw/cut/metro-track-mid",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout middle metro rail track PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333230/intro/raw/cut/metro-track-mid.png",
       "uploaded": true
@@ -69,10 +69,10 @@
     {
       "id": "img_050",
       "filename": "metro-track.png",
-      "originalPath": "public/intro/raw/cut/metro-track.png",
+      "originalPath": "assets/intro/raw/cut/metro-track.png",
       "format": "png",
       "publicId": "intro/raw/cut/metro-track",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout metro rail track PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333231/intro/raw/cut/metro-track.png",
       "uploaded": true
@@ -80,10 +80,10 @@
     {
       "id": "img_051",
       "filename": "metro-train.png",
-      "originalPath": "public/intro/raw/cut/metro-train.png",
+      "originalPath": "assets/intro/raw/cut/metro-train.png",
       "format": "png",
       "publicId": "intro/raw/cut/metro-train",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout metro train PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333236/intro/raw/cut/metro-train.png",
       "uploaded": true
@@ -91,10 +91,10 @@
     {
       "id": "img_052",
       "filename": "metro.png",
-      "originalPath": "public/intro/raw/cut/metro.png",
+      "originalPath": "assets/intro/raw/cut/metro.png",
       "format": "png",
       "publicId": "intro/raw/cut/metro",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout metro assembly PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333234/intro/raw/cut/metro.png",
       "uploaded": true
@@ -102,10 +102,10 @@
     {
       "id": "img_053",
       "filename": "palace.png",
-      "originalPath": "public/intro/raw/cut/palace.png",
+      "originalPath": "assets/intro/raw/cut/palace.png",
       "format": "png",
       "publicId": "intro/raw/cut/palace",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout palace landmark PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333236/intro/raw/cut/palace.png",
       "uploaded": true
@@ -113,10 +113,10 @@
     {
       "id": "img_054",
       "filename": "palm-left.png",
-      "originalPath": "public/intro/raw/cut/palm-left.png",
+      "originalPath": "assets/intro/raw/cut/palm-left.png",
       "format": "png",
       "publicId": "intro/raw/cut/palm-left",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout left palm tree PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333237/intro/raw/cut/palm-left.png",
       "uploaded": true
@@ -124,10 +124,10 @@
     {
       "id": "img_055",
       "filename": "palm-right.png",
-      "originalPath": "public/intro/raw/cut/palm-right.png",
+      "originalPath": "assets/intro/raw/cut/palm-right.png",
       "format": "png",
       "publicId": "intro/raw/cut/palm-right",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout right palm tree PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333237/intro/raw/cut/palm-right.png",
       "uploaded": true
@@ -135,10 +135,10 @@
     {
       "id": "img_056",
       "filename": "promenade.png",
-      "originalPath": "public/intro/raw/cut/promenade.png",
+      "originalPath": "assets/intro/raw/cut/promenade.png",
       "format": "png",
       "publicId": "intro/raw/cut/promenade",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout waterfront promenade PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333241/intro/raw/cut/promenade.png",
       "uploaded": true
@@ -146,10 +146,10 @@
     {
       "id": "img_057",
       "filename": "rickshaw.png",
-      "originalPath": "public/intro/raw/cut/rickshaw.png",
+      "originalPath": "assets/intro/raw/cut/rickshaw.png",
       "format": "png",
       "publicId": "intro/raw/cut/rickshaw",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout auto-rickshaw PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/intro/raw/cut/rickshaw.png",
       "uploaded": true
@@ -157,10 +157,10 @@
     {
       "id": "img_058",
       "filename": "skyline.png",
-      "originalPath": "public/intro/raw/cut/skyline.png",
+      "originalPath": "assets/intro/raw/cut/skyline.png",
       "format": "png",
       "publicId": "intro/raw/cut/skyline",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout city skyline PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333238/intro/raw/cut/skyline.png",
       "uploaded": true
@@ -168,10 +168,10 @@
     {
       "id": "img_059",
       "filename": "temple.png",
-      "originalPath": "public/intro/raw/cut/temple.png",
+      "originalPath": "assets/intro/raw/cut/temple.png",
       "format": "png",
       "publicId": "intro/raw/cut/temple",
-      "folder": "public/intro/raw/cut",
+      "folder": "assets/intro/raw/cut",
       "alt": "Cutout temple landmark PNG asset for the Intro scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333243/intro/raw/cut/temple.png",
       "uploaded": true

@@ -7,7 +7,7 @@
 //   flip    mirror left-right        opacity  0 to 1
 // Order = depth: later entries are drawn in front of earlier ones. "track", "train" and "birds" mark where the moving parts go in that order.
 //
-// Images are in public/intro/layers/. To add or replace one, put the raw Gemini image in public/intro/raw/ and run npm run art -- --recut.
+// Images are in public/intro/layers/. To add or replace one, put the raw Gemini image in assets/intro/raw/ and run npm run art -- --recut.
 
 export const W = 2560, H = 1440;
 const HORIZON = 905; // where the far bank meets the river

@@ -77,7 +77,8 @@ export function Timeline({ onClose }: { onClose: () => void }) {
       // because the page stops before that line reaches the end of the road.
       const view = el.clientHeight, top = el.scrollTop, left = el.scrollHeight - view - top;
       const catchUp = phone.matches ? Math.max(view * 0.45 - left, 0) : 0;
-      const y = Math.min(Math.max(top + view * 0.55 - col.offsetTop + catchUp, 0), H);
+      // Never above the first level: on a short screen the page would otherwise open on an empty road.
+      const y = Math.min(Math.max(top + view * 0.55 - col.offsetTop + catchUp, pts[0].y), H);
       const [py, x] = roadAt(y);
       // The pink road is uncovered down to the marker by sliding its window and the road inside it in opposite directions: only
       // transforms move, so scrolling never redraws the (very tall) road.

@@ -55,7 +55,7 @@ Empty folders contain `.gitkeep` files so the structure survives a clone. Remove
 - Keep secrets in `.env.local`, which Git ignores. Only use `NEXT_PUBLIC_` for values intended to be public.
 - Add behavior-focused tests with new features and wire their runner into `npm run check` when introduced.
 
-- The event schedule in `src/content/events.ts` is a placeholder. The intro scene and menu backdrop are stacked from the Gemini layers in `public/intro/raw/`: positions are in `src/content/scene-layout.ts` (edit and save, the page updates). After adding or replacing a raw layer, run `npm run art -- --recut` to cut it out into `public/intro/layers/`. Regenerate the campus map with `node scripts/build-map.mjs`; image prompts for missing art are in `IMAGE-PROMPTS.md`.
+- The event schedule in `src/content/events.ts` is a placeholder. The intro scene and menu backdrop are stacked from the Gemini layers in `assets/intro/raw/`: positions are in `src/content/scene-layout.ts` (edit and save, the page updates). After adding or replacing a raw layer, run `npm run art -- --recut` to cut it out into `public/intro/layers/`. Regenerate the campus map with `node scripts/build-map.mjs`; image prompts for missing art are in `IMAGE-PROMPTS.md`.
 
 - The main menu hides an easter egg: tap the palm tree three times and a coconut falls, cracks open by the auto, and its letter opens a short puzzle. The letter animation is a shared component, `src/components/ui/letter` (usage in its README), for showing any message the same way. Its puzzles are in the database (see below).
 

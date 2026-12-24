@@ -1,5 +1,6 @@
 "use client";
 
+import { flushSync } from "react-dom";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { CameraLightbox } from "@/features/gallery/components/CameraLightbox";
 import { GalleryCard } from "@/features/gallery/components/GalleryCard";
@@ -580,7 +581,11 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         <SunriseMessage
           from={sunriseFrom}
           scrollContainerRef={scrollContainerRef}
-          onClose={() => setSunriseOpen(false)}
+          onClose={() => {
+            flushSync(() => setSunriseOpen(false));
+            // The envelope was taken away while its letter was up: focus goes back to the new one.
+            sunriseRef.current?.querySelector("button")?.focus({ preventScroll: true });
+          }}
         />
       )}
     </section>
