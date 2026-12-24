@@ -69,14 +69,13 @@ export function Timeline({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     const el = root.current!, col = column.current!, tail = lit.current!, inner = tail.firstElementChild as HTMLElement;
-    const phone = matchMedia("(max-width: 768px)");
     let frame = 0;
     const draw = () => {
       frame = 0;
-      // The marker rides at 55% of the screen height. On phones it also speeds up over the last stretch of scrolling,
-      // because the page stops before that line reaches the end of the road.
+      // The marker rides at 55% of the screen height. Over the last stretch of scrolling it speeds up,
+      // because the page stops before that line reaches the end of the road (on phones and on tall screens).
       const view = el.clientHeight, top = el.scrollTop, left = el.scrollHeight - view - top;
-      const catchUp = phone.matches ? Math.max(view * 0.45 - left, 0) : 0;
+      const catchUp = Math.max(view * 0.45 - left, 0);
       // Never above the first level: on a short screen the page would otherwise open on an empty road.
       const y = Math.min(Math.max(top + view * 0.55 - col.offsetTop + catchUp, pts[0].y), H);
       const [py, x] = roadAt(y);

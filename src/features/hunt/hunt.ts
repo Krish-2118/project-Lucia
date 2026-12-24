@@ -14,7 +14,7 @@ type Hunt = {
   me: Me | null;
   /** The sealed-egg card, when it is up (HuntLayer.tsx). */
   gate: Gate | null;
-  /** What Back does while the intro's train note is up or being unlocked (TrainEgg.tsx). The menu, which handles Back, does not hold that note itself. */
+  /** What Back does while a note the menu does not hold is up: the intro's train note (also while it is being unlocked) or the gallery's sunrise letter. The menu handles Back. */
   noteBack: (() => void) | null;
   /** The "secret found" notice. */
   notice: { id: number; found: number; place: number | null } | null;

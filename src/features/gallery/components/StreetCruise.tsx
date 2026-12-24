@@ -6,7 +6,7 @@ import { CameraLightbox } from "@/features/gallery/components/CameraLightbox";
 import { GalleryCard } from "@/features/gallery/components/GalleryCard";
 import { GalleryHud } from "@/features/gallery/components/GalleryHud";
 import { SunriseMessage } from "@/features/gallery/components/SunriseMessage";
-import { unlock } from "@/features/hunt/hunt";
+import { setNoteBack, unlock } from "@/features/hunt/hunt";
 import { LetterButton } from "@/components/ui/letter/LetterButton";
 import { galleryItems } from "@/content/galleryItems";
 import "@/features/gallery/gallery.css";
@@ -172,6 +172,17 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
   const [sunUp, setSunUp] = useState(false);
   const [sunriseFrom, setSunriseFrom] = useState<DOMRect | null>(null);
   const [sunriseOpen, setSunriseOpen] = useState(false);
+  const closeSunrise = useCallback(() => {
+    flushSync(() => setSunriseOpen(false));
+    // The envelope was taken away while its letter was up: focus goes back to the new one.
+    sunriseRef.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, []);
+  // Back closes the letter, not the whole gallery.
+  useEffect(() => {
+    if (!sunriseOpen) return;
+    setNoteBack(closeSunrise);
+    return () => setNoteBack(null);
+  }, [sunriseOpen, closeSunrise]);
 
   const setCardRef = useCallback(
     (index: number, el: HTMLDivElement | null) => {
@@ -581,11 +592,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         <SunriseMessage
           from={sunriseFrom}
           scrollContainerRef={scrollContainerRef}
-          onClose={() => {
-            flushSync(() => setSunriseOpen(false));
-            // The envelope was taken away while its letter was up: focus goes back to the new one.
-            sunriseRef.current?.querySelector("button")?.focus({ preventScroll: true });
-          }}
+          onClose={closeSunrise}
         />
       )}
     </section>
