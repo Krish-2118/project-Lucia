@@ -94,11 +94,6 @@ function applyCardThemeVariables(el: HTMLDivElement, themeT: number): void {
   const textG = Math.round(lerp(20, 255, t));
   const textB = Math.round(lerp(100, 255, t));
 
-  const subR = Math.round(lerp(27, 226, t));
-  const subG = Math.round(lerp(20, 232, t));
-  const subB = Math.round(lerp(100, 255, t));
-  const subA = lerp(0.74, 0.82, t);
-
   const badgeBgR = Math.round(lerp(27, 255, t));
   const badgeBgG = Math.round(lerp(20, 94, t));
   const badgeBgB = Math.round(lerp(100, 156, t));
@@ -107,11 +102,6 @@ function applyCardThemeVariables(el: HTMLDivElement, themeT: number): void {
   const badgeTextR = 255;
   const badgeTextG = Math.round(lerp(255, 229, t));
   const badgeTextB = Math.round(lerp(255, 241, t));
-
-  const indexR = Math.round(lerp(27, 255, t));
-  const indexG = Math.round(lerp(20, 226, t));
-  const indexB = Math.round(lerp(100, 138, t));
-  const indexA = lerp(0.72, 0.94, t);
 
   el.style.setProperty(
     "--card-bg",
@@ -123,20 +113,12 @@ function applyCardThemeVariables(el: HTMLDivElement, themeT: number): void {
   );
   el.style.setProperty("--card-text", `rgb(${textR}, ${textG}, ${textB})`);
   el.style.setProperty(
-    "--card-subtext",
-    `rgba(${subR}, ${subG}, ${subB}, ${subA.toFixed(3)})`,
-  );
-  el.style.setProperty(
     "--card-badge-bg",
     `rgba(${badgeBgR}, ${badgeBgG}, ${badgeBgB}, ${badgeBgA.toFixed(3)})`,
   );
   el.style.setProperty(
     "--card-badge-text",
     `rgb(${badgeTextR}, ${badgeTextG}, ${badgeTextB})`,
-  );
-  el.style.setProperty(
-    "--card-index-color",
-    `rgba(${indexR}, ${indexG}, ${indexB}, ${indexA.toFixed(3)})`,
   );
 }
 
@@ -146,8 +128,8 @@ export interface StreetCruiseProps {
 }
 
 /**
- * HackNITR 8.0 Scroll-Driven 3D Street Cruise Gallery with a 60fps HTML5 `<canvas>`
- * Indian Riverfront background, CSS 3D card corridor, telemetry HUD, and Snapmatic lightbox.
+ * The gallery: as you scroll, the photos come toward you down a 3D corridor over a riverfront painted on a canvas,
+ * and the sky turns from sunset to night. A photo opens in CameraLightbox.
  */
 export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
   const trackRef = useRef<HTMLElement | null>(null);
@@ -341,7 +323,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         setActiveIndex(closestIndex);
       }
 
-      // 6. Position all 10 cards along the 3D Z-axis corridor
+      // 6. Place every card along the corridor (its depth comes from how far the scroll is from its photo)
       const clampedVel = Math.max(-0.012, Math.min(0.012, signedVel));
 
       for (let i = 0; i < CARD_COUNT; i += 1) {
@@ -506,7 +488,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
     <section
       id="street-cruise"
       ref={trackRef}
-      aria-label="Street Cruise 3D riverfront gallery"
+      aria-label="Photos"
       className={isReducedMotion ? "gal-track-reduced" : "gal-track"}
     >
       <div ref={viewportRef} className="gal-viewport">

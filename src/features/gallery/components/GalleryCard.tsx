@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { CardArtwork } from "@/features/gallery/components/CardArtwork";
 import type { GalleryItem } from "@/content/galleryItems";
 import "@/features/gallery/gallery.css";
 
@@ -19,8 +18,8 @@ function formatFrameNumber(index: number): string {
 }
 
 /**
- * Theme-synced frosted glass photo frame positioned inside the 3D Street Cruise corridor
- * (or flat horizontal strip when prefers-reduced-motion is active).
+ * One photo card. StreetCruise moves it down the 3D corridor as you scroll; with reduced motion it sits in a flat strip.
+ * Its colours follow the sky from sunset to night (applyCardThemeVariables).
  */
 export function GalleryCard({
   item,
@@ -53,7 +52,7 @@ export function GalleryCard({
         className="gal-card-button"
         data-active={isActive ? "true" : "false"}
         onClick={(event) => onOpen(index, event.currentTarget)}
-        aria-label={`Open frame ${frameNumber}: ${item.title}`}
+        aria-label={`Open photo: ${item.title}`}
       >
         <span
           className="gal-card-corner gal-card-corner-tl"
@@ -73,33 +72,21 @@ export function GalleryCard({
         />
 
         <div className="gal-card-header">
-          <span className="gal-card-camera-label">{item.cameraLabel}</span>
-          <span className="gal-card-frame-index">{frameNumber}</span>
+          <span className="gal-card-camera-label">CAM {frameNumber}</span>
         </div>
 
         <div className="gal-card-aperture" aria-hidden="true">
-          {item.image ? (
-            <Image
-              src={item.image}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 75vw, 380px"
-              className="gal-card-artwork-img"
-            />
-          ) : (
-            <CardArtwork kind={item.artwork} className="gal-card-artwork-svg" />
-          )}
+          <Image
+            src={item.image}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 75vw, 380px"
+            className="gal-card-artwork-img"
+          />
         </div>
 
         <div className="gal-card-footer">
           <p className="gal-card-title">{item.title}</p>
-          <p className="gal-card-meta">
-            <span>{item.location}</span>
-            <span className="gal-card-meta-sep" aria-hidden="true">
-              ·
-            </span>
-            <span>{item.timestamp}</span>
-          </p>
         </div>
       </button>
     </div>

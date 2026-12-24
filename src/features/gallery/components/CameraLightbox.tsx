@@ -4,7 +4,6 @@ import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import Image from "next/image";
 import { useEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { CardArtwork } from "@/features/gallery/components/CardArtwork";
 import type { GalleryItem } from "@/content/galleryItems";
 import "@/features/gallery/gallery.css";
 
@@ -22,8 +21,7 @@ function pad2(value: number): string {
 }
 
 /**
- * Full-screen Snapmatic camera viewfinder modal with shutter flash entrance,
- * corner reticle brackets, EXIF metadata, keyboard navigation, and scroll preservation.
+ * An opened photo, full screen in a camera viewfinder. Arrow keys browse, Esc closes, and the gallery keeps its scroll position.
  */
 export function CameraLightbox({
   items,
@@ -126,7 +124,7 @@ export function CameraLightbox({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={`Snapmatic Viewfinder: ${item.title}`}
+      aria-label={`Photo: ${item.title}`}
       className="gal-lightbox-backdrop"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -155,9 +153,8 @@ export function CameraLightbox({
         />
 
         <div className="gal-lightbox-top-hud">
-          <div className="gal-lightbox-rec-group">
-            <span className="gal-lightbox-rec-dot" aria-hidden="true" />
-            <span>SNAPMATIC // REC</span>
+          <div className="gal-lightbox-label-group">
+            <span>SNAPMATIC</span>
             <span className="gal-lightbox-index-pill">
               {pad2(activeIndex + 1)} / {pad2(items.length)}
             </span>
@@ -168,7 +165,7 @@ export function CameraLightbox({
             type="button"
             onClick={onClose}
             className="gal-lightbox-close-btn"
-            aria-label="Close photo lightbox"
+            aria-label="Close photo"
           >
             CLOSE [ESC]
           </button>
@@ -176,17 +173,13 @@ export function CameraLightbox({
 
         <div key={item.id} className="gal-lightbox-stage">
           <div className="gal-lightbox-image-box">
-            {item.image ? (
-              <Image
-                src={item.image}
-                alt={`${item.title} — ${item.location}`}
-                fill
-                sizes="(max-width: 900px) 92vw, 960px"
-                className="gal-lightbox-image"
-              />
-            ) : (
-              <CardArtwork kind={item.artwork} className="gal-lightbox-svg" />
-            )}
+            <Image
+              src={item.image}
+              alt={item.alt}
+              fill
+              sizes="(max-width: 900px) 92vw, 960px"
+              className="gal-lightbox-image"
+            />
 
             <div className="gal-lightbox-reticle" aria-hidden="true">
               <span className="gal-lightbox-cross-h" />
@@ -195,14 +188,8 @@ export function CameraLightbox({
           </div>
 
           <div className="gal-lightbox-meta-bar">
-            <div>
-              <p className="gal-lightbox-exif-tag">
-                {item.cameraLabel} · {item.timestamp}
-              </p>
-              <h2 className="gal-lightbox-title">{item.title}</h2>
-              <p className="gal-lightbox-caption">{item.caption}</p>
-            </div>
-            <p className="gal-lightbox-location">{item.location}</p>
+            <h2 className="gal-lightbox-title">{item.title}</h2>
+            <p className="gal-lightbox-caption">{item.caption}</p>
           </div>
         </div>
 
@@ -217,7 +204,7 @@ export function CameraLightbox({
           </button>
 
           <span className="gal-lightbox-key-hint">
-            [← / →] BROWSE · [ESC] EXIT
+            [← →] BROWSE
           </span>
 
           <button

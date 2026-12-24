@@ -747,6 +747,116 @@
       "alt": "Sunset-themed illustration for the Web3 and Decentralization track",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333244/tracks/web3-and-decentralization-sunset.webp",
       "uploaded": true
+    },
+    {
+      "id": "img_069",
+      "filename": "01-arrival.webp",
+      "originalPath": "public/gallery/photos/01-arrival.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/01-arrival",
+      "folder": "public/gallery/photos",
+      "alt": "Auditorium stage with the Welcome to HackNITR screen, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958632/gallery/photos/01-arrival.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_070",
+      "filename": "02-opening-ceremony.webp",
+      "originalPath": "public/gallery/photos/02-opening-ceremony.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/02-opening-ceremony",
+      "folder": "public/gallery/photos",
+      "alt": "Guests lighting the lamp at the opening ceremony, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958632/gallery/photos/02-opening-ceremony.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_071",
+      "filename": "03-hacking-begins.webp",
+      "originalPath": "public/gallery/photos/03-hacking-begins.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/03-hacking-begins",
+      "folder": "public/gallery/photos",
+      "alt": "Hosts on stage beside the May the Hacking Begin screen, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958635/gallery/photos/03-hacking-begins.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_072",
+      "filename": "04-idea-in-motion.webp",
+      "originalPath": "public/gallery/photos/04-idea-in-motion.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/04-idea-in-motion",
+      "folder": "public/gallery/photos",
+      "alt": "Participants working on laptops in the hacking hall, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958639/gallery/photos/04-idea-in-motion.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_073",
+      "filename": "05-mentors.webp",
+      "originalPath": "public/gallery/photos/05-mentors.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/05-mentors",
+      "folder": "public/gallery/photos",
+      "alt": "A mentor helping a team at their laptop, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958641/gallery/photos/05-mentors.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_074",
+      "filename": "06-build-mode.webp",
+      "originalPath": "public/gallery/photos/06-build-mode.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/06-build-mode",
+      "folder": "public/gallery/photos",
+      "alt": "Participants concentrating on their laptops, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958643/gallery/photos/06-build-mode.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_075",
+      "filename": "07-takeaways.webp",
+      "originalPath": "public/gallery/photos/07-takeaways.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/07-takeaways",
+      "folder": "public/gallery/photos",
+      "alt": "A participant receiving a coding book, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958643/gallery/photos/07-takeaways.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_076",
+      "filename": "08-demos-and-pitching.webp",
+      "originalPath": "public/gallery/photos/08-demos-and-pitching.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/08-demos-and-pitching",
+      "folder": "public/gallery/photos",
+      "alt": "A team presenting their project to a judge, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958644/gallery/photos/08-demos-and-pitching.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_077",
+      "filename": "09-winners.webp",
+      "originalPath": "public/gallery/photos/09-winners.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/09-winners",
+      "folder": "public/gallery/photos",
+      "alt": "A winning team on stage with their awards, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958644/gallery/photos/09-winners.webp",
+      "uploaded": true
+    },
+    {
+      "id": "img_078",
+      "filename": "10-crew.webp",
+      "originalPath": "public/gallery/photos/10-crew.webp",
+      "format": "webp",
+      "publicId": "gallery/photos/10-crew",
+      "folder": "public/gallery/photos",
+      "alt": "Group photo of participants and organisers, gallery photo",
+      "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958646/gallery/photos/10-crew.webp",
+      "uploaded": true
     }
   ]
 }

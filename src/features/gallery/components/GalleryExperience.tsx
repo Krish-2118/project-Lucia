@@ -10,9 +10,8 @@ export interface GalleryExperienceProps {
 }
 
 /**
- * Interactive Street Cruise Gallery experience hosted inside MainMenu's overlay.
- * Locks underlying document vertical scroll so scrolling inside the gallery never
- * rewinds the home opening intro timeline.
+ * The gallery scene, opened from the main menu. It scrolls on its own and locks the page's scroll meanwhile,
+ * so scrolling the gallery never rewinds the intro.
  */
 export function GalleryExperience({ onClose }: GalleryExperienceProps) {
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
@@ -42,7 +41,7 @@ export function GalleryExperience({ onClose }: GalleryExperienceProps) {
       ref={scrollContainerRef}
       className="gal-overlay-scroll"
       role="region"
-      aria-label="HackNITR 8.0 Street Cruise Gallery"
+      aria-label="Gallery"
     >
       <div className="gal-overlay-back-bar">
         <button type="button" className="back" aria-label="Main menu" onClick={onClose}>
@@ -54,7 +53,7 @@ export function GalleryExperience({ onClose }: GalleryExperienceProps) {
 
       <div className="gal-overlay-outro">
         <p className="gal-overlay-outro-label">
-          END OF STREET CRUISE // HACKNITR 8.0
+          END OF ROLL
         </p>
         <div className="gal-overlay-outro-actions">
           <button type="button" className="back" onClick={onClose}>
@@ -65,7 +64,7 @@ export function GalleryExperience({ onClose }: GalleryExperienceProps) {
             className="gal-overlay-secondary-action"
             onClick={handleBackToTop}
           >
-            CRUISE AGAIN ↑
+            START OVER ↑
           </button>
         </div>
       </div>
