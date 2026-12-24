@@ -1149,6 +1149,16 @@
     animation: mission-reveal .43s cubic-bezier(.2, .75, .25, 1) both;
   }
 
+  /* A #link jump is measured while the header still sits 1.25rem low: add that to the 1rem margin, or it lands high. */
+  .boardHeader[data-motion-state="waiting"]:not(:focus-within) :is(.boardTitle, .districtButton) {
+    scroll-margin-top: 2.25rem;
+  }
+
+  /* The same two, under the menu overlay: clear its back button as well. */
+  .overlay .boardHeader[data-motion-state="waiting"]:not(:focus-within) :is(.boardTitle, .districtButton) {
+    scroll-margin-top: 5.25rem;
+  }
+
   .boardHeader[data-motion-state="waiting"] .districts::before {
     transform: scaleX(0);
   }
@@ -1518,4 +1528,40 @@
   .magazinePhotos {
     display: none;
   }
+}
+
+/* Phones and tablets: the scenery is a panorama three screens high-by-wide, so its swaying copies (masked, full size) and the blended clouds
+   take more memory than a phone has to spare, and tiles flash while scrolling. The painting and the birds stay. Panels over the moving
+   scenery are a little more solid instead of blurred: a blur there is redone for the whole screen on every scrolled frame. */
+@media (max-width: 900px), (pointer: coarse) {
+  .palmCanopies,
+  .wallTrees,
+  .cloud {
+    display: none;
+  }
+
+  .intro {
+    background: linear-gradient(125deg, #fff5d3e6, #fff0b6cc);
+    backdrop-filter: none;
+  }
+
+  .field::before {
+    background: linear-gradient(170deg, #fff2c8a8, #d7eee299 48%, #c7e7df85);
+    backdrop-filter: none;
+  }
+
+  .howTo {
+    background: #dbf5e4db;
+    backdrop-filter: none;
+  }
+
+  .briefing::backdrop {
+    backdrop-filter: none;
+  }
+}
+
+/* Under the menu overlay a #link jump must stop below the back button. */
+.overlay .boardTitle,
+.overlay .districtButton {
+  scroll-margin-top: 4rem;
 }

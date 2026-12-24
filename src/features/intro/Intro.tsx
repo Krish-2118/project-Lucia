@@ -21,6 +21,8 @@ const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matche
 const skipIntro = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: reduceMotion() ? "auto" : "smooth" });
 
 // 0-100vh: the scene zooms out into the HACKNITR letters, which turn cream.
+// Progress is measured against sizes that do not change while a phone's address bar slides in and out (svh and lvh, not innerHeight):
+// otherwise every time the bar moves, the wordmark jumps.
 // 100-200vh: the cream wordmark flies onto the menu's logo while the menu (children) fades in underneath.
 export function Intro({ children }: { children: ReactNode }) {
   const hero = useRef<HTMLElement>(null), skip = useRef<HTMLButtonElement>(null), ground = useRef<HTMLDivElement>(null);
@@ -30,18 +32,26 @@ export function Intro({ children }: { children: ReactNode }) {
     const logo = document.querySelector<HTMLElement>(".brand-logo");
     if (!logo || !hero.current) return;
     if (reduceMotion()) { hero.current.classList.add("done"); return; }
-    let frame = 0;
+    const section = hero.current, stage = section.firstElementChild as HTMLElement;
+    const probe = document.createElement("div"); // 100lvh in px: the screen with the address bar hidden
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:0;height:100lvh";
+    section.append(probe);
+    let frame = 0, w = 0, h = 0, range = 1, seen = 0; // seen: progress (0-1) as last drawn
+    const measure = () => {
+      w = document.documentElement.clientWidth; // excludes the scrollbar, matching CSS centring
+      h = stage.offsetHeight;
+      range = Math.max(1, section.offsetHeight - (probe.offsetHeight || innerHeight));
+    };
     const draw = () => {
       frame = 0;
       if (!hero.current || !mask.current || !skip.current || !ground.current || !bg.current || !overlay.current || !content.current) return;
-      const w = document.documentElement.clientWidth, h = innerHeight; // clientWidth excludes the scrollbar, matching CSS centring
-      // progress over the real scroll range (0-200), so mobile URL-bar height can't leave the landing unfinished
-      const y = 200 * Math.min(Math.max(-hero.current.getBoundingClientRect().top / (hero.current.offsetHeight - h), 0), 1);
+      const y = 200 * Math.min(Math.max(-hero.current.getBoundingClientRect().top / range, 0), 1); // 0-200
+      seen = y / 200;
       const rest = Math.min(600, w * 0.8), start = 40 * w;
       const k = at(y, 0, 200, [1, 0, 0]); // zoom: 1 = scene fills the screen, 0 = wordmark at rest; log space so the zoom feels even
-      // landing: 0 = centred, 1 = exactly on the menu logo. It lands by 185vh and holds still, so the hand-off below happens with nothing moving.
-      const t = at(y, 100, 185, [0, 1]);
-      const fadeOut = Math.min(Math.max((y - 185) / 15, 0), 1); // 185-200vh: the wordmark fades away over the identical logo
+      // landing: 0 = centred, 1 = exactly on the menu logo. It lands by 180vh and holds still, so the hand-off below happens with nothing moving.
+      const t = at(y, 100, 180, [0, 1]);
+      const fadeOut = Math.min(Math.max((y - 180) / 13, 0), 1); // 180-193vh: the wordmark fades away over the identical logo; the rest is slack, so a finger resting on the menu can't un-land it
       const b = logo.getBoundingClientRect();
       const size = rest * (start / rest) ** k * (b.width / rest) ** t;
       const ax = 0.5 + (CROSS[0] - 0.5) * k, ay = 0.5 + (CROSS[1] - 0.5) * k;
@@ -58,12 +68,28 @@ export function Intro({ children }: { children: ReactNode }) {
       overlay.current.style.opacity = String(at(y, 0, 100, [0, 0, 1]));
       content.current.style.opacity = String(at(y, 0, 100, [1, 0, 0]));
       hero.current.classList.toggle("done", fadeOut > 0.99);
+      hero.current.classList.toggle("covering", y < 70); // the menu under the intro cannot be seen yet: intro.css stops drawing it
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    // The position is measured against the window's height, so a resize (closing DevTools, rotating a tablet) would move
+    // it: a landed intro would rewind over the menu or an open page, whose scroll is locked. Stay on the same frame.
+    const resize = () => {
+      // Not read from the page: on shrinking, the browser has already pulled the scroll position back by now.
+      const before = seen, oldRange = range, oldWidth = w;
+      measure();
+      // Only for a real size change: a phone toolbar also fires resize, mid-scroll, without changing either.
+      if (range !== oldRange || w !== oldWidth) {
+        // From 0.9 (draw's 180) the wordmark is on the logo: go to the very end.
+        const top = before >= 0.9 ? document.documentElement.scrollHeight : before * range;
+        scrollTo({ top, behavior: "instant" });
+      }
+      queue();
+    };
+    measure();
     draw();
     addEventListener("scroll", queue, { passive: true });
-    addEventListener("resize", queue);
-    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", queue); removeEventListener("resize", queue); logo.style.opacity = ""; };
+    addEventListener("resize", resize);
+    return () => { cancelAnimationFrame(frame); probe.remove(); removeEventListener("scroll", queue); removeEventListener("resize", resize); logo.style.opacity = ""; };
   }, []);
 
   return (
@@ -79,7 +105,6 @@ export function Intro({ children }: { children: ReactNode }) {
             <div className="opening-overlay" ref={overlay} />
             <div className="opening-content" ref={content}>
               <p className="opening-kicker">OpenCode x DSC presents</p>
-              <p className="opening-hint" aria-hidden="true">Scroll</p>
             </div>
           </div>
         </div>

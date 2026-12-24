@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { siteConfig } from "@/config/site";
 import type { BoardRow } from "@/features/hunt/types";
 import { Leaderboard } from "@/features/leaderboard/Leaderboard";
 import { huntReady, rpc } from "@/lib/server/supabase";
 
-export const metadata: Metadata = { title: `Leaderboard — ${siteConfig.name}`, description: "Everyone who found all 8 secrets hidden in the HACKNITR city." };
+export const metadata: Metadata = { title: "Leaderboard", description: "Everyone who found all 8 secrets hidden in the HACKNITR city.", alternates: { canonical: "/leaderboard" } };
 
 // The same page for everyone, rebuilt at most every 30 seconds, and right away when someone finishes (api/eggs). Who is looking is worked
 // out in the browser (YourCard), so nothing personal is ever in the cached page.

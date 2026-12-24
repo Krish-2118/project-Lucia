@@ -18,15 +18,23 @@ const chakra = Chakra_Petch({
 });
 
 export const metadata: Metadata = {
-  title: siteConfig.name,
+  metadataBase: new URL(siteConfig.url),
+  title: { default: siteConfig.title, template: `%s | ${siteConfig.edition}` },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
+  // Titles, descriptions and the image (opengraph-image.jpg) are filled in per page by Next.js. Canonical links are set on each page.
+  openGraph: { type: "website", siteName: siteConfig.name, locale: "en_IN" },
+  twitter: { card: "summary_large_image", site: "@hacknitr" },
+  robots: { "max-image-preview": "large" },
+  // Google Search Console, "HTML tag" method: the content value (.env.example). Not needed if the domain is verified through DNS.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
 };
 
 export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${anton.variable} ${barlow.variable} ${chakra.variable}`}>
+    <html lang="en-IN" className={`${anton.variable} ${barlow.variable} ${chakra.variable}`}>
       <body>{children}</body>
     </html>
   );

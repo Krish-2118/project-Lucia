@@ -1,5 +1,5 @@
 /* Timeline: a winding road you scroll down. Black, restrained: white and greys, pink for the drawn road and headline events,
-   yellow for small captions. Shares .scene/.back/.eyebrow/h2 with the menu. Scroll-driven parts only change transform, opacity or a dash offset. */
+   yellow for small captions. Shares .scene/.back/.eyebrow/h2 with the menu. Scroll-driven parts only change transform or opacity. */
 .scene.timeline{--ease:cubic-bezier(.22,.8,.24,1);position:relative;padding:0 0 22vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
   background:
     linear-gradient(rgb(255 255 255/.03) 1px,transparent 1px) 0 0/64px 64px,
@@ -20,7 +20,9 @@
 .tl-svg path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .tl-path-base{stroke:rgb(255 255 255/.07);stroke-width:26px}
 .tl-path-dash{stroke:rgb(255 255 255/.22);stroke-width:2px;stroke-dasharray:10 14}
-.tl-path-lit{stroke:var(--pink);stroke-width:4px;stroke-dasharray:99999;stroke-dashoffset:99999} /* real length set by Timeline.tsx */
+.tl-path-lit{stroke:var(--pink);stroke-width:4px}
+.tl-lit{position:absolute;inset:0;overflow:hidden;transform:translateY(-100%);will-change:transform;pointer-events:none} /* uncovered by Timeline.tsx */
+.tl-lit .tl-svg{transform:translateY(100%);will-change:transform}
 
 /* marker: a glowing puck that rides the road with the scroll */
 .tl-marker{position:absolute;left:0;top:0;z-index:3;width:0;height:0;will-change:transform;pointer-events:none}
@@ -44,7 +46,7 @@
 .tl-level.is-on.is-key .tl-badge{background:var(--pink);border-color:var(--pink);box-shadow:0 0 0 7px rgb(255 95 168/.12),0 0 30px rgb(255 95 168/.35)}
 .tl-level.is-on .tl-badge b{color:#000}
 
-.tl-text{position:absolute;top:-24px;width:min(300px,34vw);opacity:0;transition:opacity .6s var(--ease) .1s,transform .6s var(--ease) .1s}
+.tl-text{position:absolute;top:-24px;width:min(300px,34vw,calc(27.6vw - 52px));opacity:0;transition:opacity .6s var(--ease) .1s,transform .6s var(--ease) .1s}
 .is-left .tl-text{right:52px;text-align:right;transform:translateX(24px)}
 .is-right .tl-text{left:52px;transform:translateX(-24px)}
 .tl-level.is-on .tl-text{opacity:1;transform:none}
@@ -55,10 +57,6 @@
 .tl-finish{position:absolute;left:50%;margin:0;transform:translate(-50%,14px);font:700 13px var(--font-barlow);letter-spacing:.5em;color:rgb(255 255 255/.25);transition:color .6s,transform .6s var(--ease)}
 .tl-finish.is-on{color:var(--yellow);transform:translate(-50%,24px)}
 
-.tl-hint.is-off{opacity:0}
-.tl-hint{transition:opacity .4s;position:absolute;left:50%;top:calc(100svh - 12vh);z-index:5;margin:0;transform:translateX(-50%);font:700 11px var(--font-barlow);letter-spacing:.4em;color:rgb(255 255 255/.45);pointer-events:none}
-.tl-hint::after{content:'';display:block;width:1px;height:28px;margin:8px auto 0;background:currentColor;transform-origin:top;animation:tl-drip 1.6s ease-in-out infinite}
-@keyframes tl-drip{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 
 @media(max-width:700px){
   .tl-head{gap:16px;padding:3vh 5vw 2vh}
@@ -66,7 +64,7 @@
   .is-left .tl-text{right:36px}.is-right .tl-text{left:36px}
 }
 @media(prefers-reduced-motion:reduce){
-  .timeline,.tl-marker i::after,.tl-hint::after{animation:none!important}
+  .timeline,.tl-marker i::after{animation:none!important}
   .tl-badge,.tl-text,.tl-day{transition:none}
 }
 

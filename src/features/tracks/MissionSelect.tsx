@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type AnimationEvent, type CSSProperties, type ReactNode, type Ref } from "react";
+import { cdn } from "@/lib/cdn";
 import styles from "./tracks.module.css";
 
 const slideDuration = 7000;
@@ -43,7 +44,7 @@ function districtNumber(index: number) {
 function MissionArtwork({ mission }: { mission: Mission }) {
   return (
     <Image
-      src={`/tracks/${mission.id}-sunset.webp`}
+      src={cdn(`/tracks/${mission.id}-sunset.webp`, "f_avif,q_auto,c_limit,w_1600")} // one file per track for the cover and the photos: a third of the original's weight
       alt=""
       width={2172}
       height={724}
@@ -164,6 +165,14 @@ export function MissionSelect({
     setPageAnnouncement("");
     setDistrictChoice(null);
   }), []);
+
+  // Leaving Tracks takes its #link off the address, so it opens from the first track next time.
+  useEffect(() => () => {
+    const id = window.location.hash.slice(1);
+    if (id === "mission-select" || missions.some((mission) => mission.id === id)) {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+  }, [missions]);
 
   useEffect(() => {
     if (!stage.current || !("IntersectionObserver" in window)) return;

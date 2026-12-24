@@ -39,12 +39,12 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
     }
 
     const prevOverflowY = htmlEl.style.overflowY;
-    const lockedScrollY = window.scrollY;
     htmlEl.style.setProperty("overflow-y", "hidden");
 
     return () => {
       htmlEl.style.setProperty("overflow-y", prevOverflowY);
-      window.scrollTo({ top: lockedScrollY, behavior: "instant" });
+      // Back to the intro's end, wherever that is now: a resize moves it.
+      window.scrollTo({ top: htmlEl.scrollHeight, behavior: "instant" });
     };
   }, [onClose]);
 
@@ -80,6 +80,15 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
     },
     [],
   );
+  // Leaving or reloading mid-crash loses the popup that would clear the five stars, so clear them here.
+  useEffect(() => {
+    if (!busted) return;
+    window.addEventListener("pagehide", resetStars); // a reload or closed tab skips React's cleanup
+    return () => {
+      window.removeEventListener("pagehide", resetStars);
+      resetStars();
+    };
+  }, [busted]);
   const hitHelicopter = () => {
     if (heliHitsRef.current >= 2) return;
     heliHitsRef.current += 1;

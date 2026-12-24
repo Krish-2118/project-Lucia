@@ -71,7 +71,7 @@ function drawMoon(ctx: CanvasRenderingContext2D, width: number, waterlineY: numb
   glow.addColorStop(0.4, `rgba(170, 160, 255, ${(0.12 * glowA).toFixed(3)})`);
   glow.addColorStop(1, "rgba(170, 160, 255, 0)");
   ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, width, waterlineY);
+  ctx.fillRect(x - r * 4.2, y - r * 4.2, r * 8.4, r * 8.4); // the glow ends there
 
   const disc = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
   disc.addColorStop(0, "rgb(255, 252, 240)");
@@ -165,7 +165,7 @@ function drawDawn(ctx: CanvasRenderingContext2D, width: number, horizonY: number
     sunGlow.addColorStop(0.45, `rgba(255, 136, 152, ${(0.18 * glow).toFixed(3)})`);
     sunGlow.addColorStop(1, "rgba(255, 136, 152, 0)");
     ctx.fillStyle = sunGlow;
-    ctx.fillRect(0, 0, width, waterlineY);
+    ctx.fillRect(x - r * 3.4, y - r * 3.4, r * 6.8, r * 6.8);
 
     const beamRadius = width * 0.65;
     ctx.save();
@@ -299,6 +299,8 @@ const DIYAS: readonly { xFrac: number; yFrac: number; speed: number; phase: numb
   { xFrac: 0.75, yFrac: 0.76, speed: 2.2, phase: 1.9 },
 ];
 
+// The reflections are drawn at 15% opacity: half resolution is plenty.
+const REFLECTION_SCALE = 0.5;
 let reflectionBuffer: HTMLCanvasElement | null = null;
 
 function getReflectionBuffer(width: number, height: number): HTMLCanvasElement | null {
@@ -584,7 +586,7 @@ export function drawRiverfrontScene({
     outerGlow.addColorStop(0.45, `rgba(255, 136, 152, ${(0.16 * sunVis).toFixed(3)})`);
     outerGlow.addColorStop(1, "rgba(255, 136, 152, 0)");
     ctx.fillStyle = outerGlow;
-    ctx.fillRect(0, 0, width, waterlineY);
+    ctx.fillRect(sunX - sunRadius * 3.4, sunY - sunRadius * 3.4, sunRadius * 6.8, sunRadius * 6.8);
 
     // Subtle slow-rotating volumetric sunbeams with radial fade (never harsh polygons)
     const beamRadius = Math.max(width, height) * 0.65;
@@ -737,10 +739,12 @@ export function drawRiverfrontScene({
   ctx.clip();
 
   if (assets) {
-    const reflCanvas = getReflectionBuffer(width, riverH);
+    const reflCanvas = getReflectionBuffer(width * REFLECTION_SCALE, riverH * REFLECTION_SCALE);
     const reflCtx = reflCanvas?.getContext("2d");
     if (reflCanvas && reflCtx) {
+      reflCtx.setTransform(1, 0, 0, 1, 0, 0);
       reflCtx.clearRect(0, 0, reflCanvas.width, reflCanvas.height);
+      reflCtx.scale(REFLECTION_SCALE, REFLECTION_SCALE);
       reflCtx.save();
       reflCtx.translate(0, horizonY);
       reflCtx.scale(1, -1);
@@ -765,12 +769,12 @@ export function drawRiverfrontScene({
       fadeGrad.addColorStop(0, "rgba(0, 0, 0, 0)");
       fadeGrad.addColorStop(1, "rgba(0, 0, 0, 1)");
       reflCtx.fillStyle = fadeGrad;
-      reflCtx.fillRect(0, 0, reflCanvas.width, riverH);
+      reflCtx.fillRect(0, 0, width, riverH);
       reflCtx.restore();
 
       ctx.save();
       ctx.globalAlpha = 0.15;
-      ctx.drawImage(reflCanvas, 0, horizonY);
+      ctx.drawImage(reflCanvas, 0, horizonY, width, riverH);
       ctx.restore();
     }
   }

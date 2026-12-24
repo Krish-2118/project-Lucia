@@ -8,6 +8,9 @@
   --op-body:var(--font-barlow);
 }
 html,body{overflow-x:clip}
+/* No page scrollbar on the home page: opening a scene locks the page, and a scrollbar that comes and goes shifts everything sideways. */
+html:has(.opening){scrollbar-width:none}
+html:has(.opening)::-webkit-scrollbar{display:none}
 /* 300svh = 200svh of scroll: zoom, then landing; the menu lives in the sticky stage, so the last frame is the menu itself */
 .opening{position:relative;height:300svh;color:var(--op-ink);font-family:var(--op-body)}
 .opening-stage{position:sticky;top:0;height:100svh;overflow:hidden}
@@ -15,15 +18,15 @@ html,body{overflow-x:clip}
 .opening-ground,.opening-mask{position:absolute;inset:0;pointer-events:none}
 .opening-ground{background:var(--op-ground)}
 /* Without JS: the CSS start frame (stem of the I filling the screen; 72.71% centres it at 4000%) */
-.opening-mask{-webkit-mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;will-change:mask-size,mask-position,opacity}
+.opening-mask{-webkit-mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;mask:url(/intro/mask-hacknitr.svg) no-repeat 72.71% 50%/4000% auto;will-change:opacity}
 .opening-bg{position:absolute;inset:0;background:var(--op-ground);transform:scale(1.2);will-change:transform}
 /* Decorative only: they must not swallow clicks on the scene below (e.g. the metro easter egg). */
 .opening-overlay{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+/* Two whole cities live on this page, the intro's and the menu's. Only the one on screen is drawn and animated. */
+.opening.done :is(.opening-mask,.opening-ground),.opening.covering .game>.backdrop{visibility:hidden}
+.opening.done .opening-mask *,.opening.done .opening-mask *::before,.opening.done .opening-mask *::after,.opening.covering .game>.backdrop *,.opening.covering .game>.backdrop *::before,.opening.covering .game>.backdrop *::after{animation-play-state:paused!important}
 .opening-content{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:14svh 0 5svh;pointer-events:none}
 .opening-kicker{margin:0;font-size:20px;font-weight:700;text-shadow:0 1px 12px var(--op-shade)}
-.opening-hint{margin:0;font-size:16px;font-weight:600;opacity:.85}
-.opening-hint::after{content:'';display:block;width:2px;height:36px;margin:8px auto 0;background:currentColor;animation:op-drip 1.6s ease-in-out infinite;transform-origin:top}
-@keyframes op-drip{0%{transform:scaleY(0)}50%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 .opening-skip{position:absolute;z-index:5;top:24px;right:24px;padding:12px 16px;border:1px solid currentColor;background:var(--op-shade);color:var(--op-ink);font:600 16px var(--op-body);cursor:pointer;transition:opacity .2s,transform .2s}
 .opening-skip:hover{transform:translateY(-1px)}
 .opening-skip:active{transform:translateY(1px)}

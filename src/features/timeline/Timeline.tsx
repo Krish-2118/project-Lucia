@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { events, type EventType } from "@/content/events";
 import "./timeline.css";
 
@@ -19,6 +19,29 @@ events.forEach((e, i) => {
   pts.push({ x: i % 2 ? 700 : 300, y, dayStart });
 });
 const H = pts[N - 1].y + END;
+// Where the road is at each height: [y, x as a share of the width]. Worked out from the curves themselves; asking the browser for points
+// along the path (getPointAtLength) froze phones for half a second. y only ever increases along the road, so it can be searched.
+const samples: [y: number, x: number][] = [];
+{
+  const curve = (x0: number, y0: number, c0: number, c1: number, x1: number, y1: number) => {
+    for (let i = samples.length ? 1 : 0; i <= 24; i++) {
+      const t = i / 24, u = 1 - t; // every curve starts and ends going straight down, so its control points share their end's x
+      samples.push([u ** 3 * y0 + 3 * u * u * t * c0 + 3 * u * t * t * c1 + t ** 3 * y1, ((u ** 3 + 3 * u * u * t) * x0 + (3 * u * t * t + t ** 3) * x1) / VW]);
+    }
+  };
+  curve(500, 0, TOP * 0.6, pts[0].y - STEP * 0.6, pts[0].x, pts[0].y);
+  for (let i = 1; i < N; i++) {
+    const a = pts[i - 1], b = pts[i], k = (b.y - a.y) * 0.55;
+    curve(a.x, a.y, a.y + k, b.y - k, b.x, b.y);
+  }
+  curve(pts[N - 1].x, pts[N - 1].y, pts[N - 1].y + END * 0.5, H - END * 0.5, 500, H - 40);
+}
+const roadAt = (y: number): [y: number, x: number] => {
+  let lo = 1, hi = samples.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (samples[m][0] < y) lo = m + 1; else hi = m; }
+  const [y0, x0] = samples[lo - 1], [y1, x1] = samples[lo], t = Math.min(Math.max((y - y0) / (y1 - y0 || 1), 0), 1);
+  return [y0 + (y1 - y0) * t, x0 + (x1 - x0) * t];
+};
 // S-curves with vertical tangents at each level, so the road swings smoothly between sides. Built at the column's real pixel width
 // (no stretched viewBox), so the drawn line, its length and the marker all agree.
 const roadPath = (w: number) => {
@@ -32,11 +55,12 @@ const roadPath = (w: number) => {
 };
 
 export function Timeline({ onClose }: { onClose: () => void }) {
-  const root = useRef<HTMLElement>(null), road = useRef<SVGPathElement>(null), lit = useRef<SVGPathElement>(null), marker = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null), lit = useRef<HTMLDivElement>(null), marker = useRef<HTMLDivElement>(null);
   const column = useRef<HTMLDivElement>(null);
   const [reached, setReached] = useState(0), [w, setW] = useState(VW);
   const d = roadPath(w);
 
+  useLayoutEffect(() => setW(column.current!.clientWidth || VW), []); // the real width before the first paint
   useEffect(() => { // track the column width so the road is drawn at real size
     const ro = new ResizeObserver(([entry]) => setW(Math.round(entry.contentRect.width)));
     ro.observe(column.current!);
@@ -44,27 +68,22 @@ export function Timeline({ onClose }: { onClose: () => void }) {
   }, []);
 
   useEffect(() => {
-    const el = root.current!, path = road.current!, total = path.getTotalLength();
-    lit.current!.style.strokeDasharray = String(total);
-    // sample the road once; y only ever increases along it, so "where is the road at this height" is a binary search
-    const S = 400, samples = Array.from({ length: S + 1 }, (_, i) => { const p = path.getPointAtLength((total * i) / S); return [(total * i) / S, p.x, p.y]; });
-    const at = (y: number) => {
-      let lo = 0, hi = S;
-      while (lo < hi) { const m = (lo + hi) >> 1; if (samples[m][2] < y) lo = m + 1; else hi = m; }
-      return samples[lo];
-    };
+    const el = root.current!, col = column.current!, tail = lit.current!, inner = tail.firstElementChild as HTMLElement;
+    const phone = matchMedia("(max-width: 768px)");
     let frame = 0;
     const draw = () => {
       frame = 0;
-      const r = column.current!.getBoundingClientRect(), view = el.getBoundingClientRect();
       // The marker rides at 55% of the screen height. On phones it also speeds up over the last stretch of scrolling,
       // because the page stops before that line reaches the end of the road.
-      const left = el.scrollHeight - el.clientHeight - el.scrollTop;
-      const catchUp = matchMedia("(max-width: 768px)").matches ? Math.max(view.height * 0.45 - left, 0) : 0;
-      const y = Math.min(Math.max(view.top + view.height * 0.55 - r.top + catchUp, 0), H);
-      const [len, x, py] = at(y);
-      lit.current!.style.strokeDashoffset = String(total - len);
-      marker.current!.style.transform = `translate(${x}px,${py}px)`;
+      const view = el.clientHeight, top = el.scrollTop, left = el.scrollHeight - view - top;
+      const catchUp = phone.matches ? Math.max(view * 0.45 - left, 0) : 0;
+      const y = Math.min(Math.max(top + view * 0.55 - col.offsetTop + catchUp, 0), H);
+      const [py, x] = roadAt(y);
+      // The pink road is uncovered down to the marker by sliding its window and the road inside it in opposite directions: only
+      // transforms move, so scrolling never redraws the (very tall) road.
+      tail.style.transform = `translateY(${py - H}px)`;
+      inner.style.transform = `translateY(${H - py}px)`;
+      marker.current!.style.transform = `translate(${x * w}px,${py}px)`;
       setReached(pts.filter((p) => p.y <= y + 1).length);
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(draw); };
@@ -72,7 +91,7 @@ export function Timeline({ onClose }: { onClose: () => void }) {
     el.addEventListener("scroll", queue, { passive: true });
     addEventListener("resize", queue);
     return () => { cancelAnimationFrame(frame); el.removeEventListener("scroll", queue); removeEventListener("resize", queue); };
-  }, [d]); // re-sample when the road is redrawn at a new width
+  }, [w]); // the marker's x follows the width
 
   return (
     <section className="scene timeline" ref={root}>
@@ -89,9 +108,10 @@ export function Timeline({ onClose }: { onClose: () => void }) {
         <svg className="tl-svg" viewBox={`0 0 ${w} ${H}`} aria-hidden="true">
           <path className="tl-path-base" d={d} />
           <path className="tl-path-dash" d={d} />
-          <path className="tl-path-lit" d={d} ref={lit} />
-          <path d={d} ref={road} fill="none" stroke="none" />
         </svg>
+        <div className="tl-lit" ref={lit} aria-hidden="true">
+          <svg className="tl-svg" viewBox={`0 0 ${w} ${H}`}><path className="tl-path-lit" d={d} /></svg>
+        </div>
         <div className="tl-marker" ref={marker} aria-hidden="true"><i /></div>
 
         {events.map((e, i) => {
@@ -114,7 +134,6 @@ export function Timeline({ onClose }: { onClose: () => void }) {
         })}
         <p className={`tl-finish${reached === N ? " is-on" : ""}`} style={{ top: H - 40 }}>FINISH</p>
       </div>
-      <p className={`tl-hint${reached > 1 ? " is-off" : ""}`} aria-hidden="true">SCROLL</p>
     </section>
   );
 }

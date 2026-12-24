@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { createPortal } from "react-dom";
 import { ClaimPoint } from "@/features/hunt/ClaimPoint";
 import { unlock } from "@/features/hunt/hunt";
@@ -37,6 +38,7 @@ const SIREN_SWEEP = 0.32; // one rise-and-fall of the yelp
 const playSiren = () => {
   if (!("AudioContext" in window)) return;
   const audio = new AudioContext();
+  const stop = () => { if (audio.state !== "closed") void audio.close(); };
   const filter = audio.createBiquadFilter();
   const volume = audio.createGain();
   filter.type = "lowpass";
@@ -67,7 +69,8 @@ const playSiren = () => {
     tone.start(now);
     tone.stop(end);
   }
-  window.setTimeout(() => void audio.close(), SIREN_SECONDS * 1000 + 300);
+  window.setTimeout(stop, SIREN_SECONDS * 1000 + 300);
+  return stop;
 };
 
 /* EDIT ME: the wanted poster that opens at the top wanted level. */
@@ -88,7 +91,12 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
   const [posterOpen, setPosterOpen] = useState(false);
   const { shown: flashing, run, trigger } = useTimedFlag(3200);
   const close = useRef<HTMLButtonElement>(null);
+  const dialog = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialog, posterOpen);
   const caught = useRef(false); // at the top level, until the poster is up or was left sealed
+
+  const siren = useRef<() => void>(undefined);
+  useEffect(() => () => siren.current?.(), []); // leaving About silences it
 
   const tap = async () => {
     if (caught.current) return;
@@ -97,14 +105,18 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
     setBumps((count) => count + 1);
     if (next < MAX_STARS) return;
     caught.current = true;
-    playSiren();
+    siren.current = playSiren();
     trigger();
     if (await unlock("wanted")) setPosterOpen(true);
-    else setStars(0);
+    else {
+      siren.current?.();
+      setStars(0);
+    }
     caught.current = false;
   };
 
   const losePolice = useCallback(() => {
+    siren.current?.();
     setPosterOpen(false);
     setStars(0);
   }, []);
@@ -134,7 +146,7 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
       {posterOpen &&
         createPortal(
           <div className={`${styles.eggLayer} ${styles.posterLayer}`}>
-            <div className={styles.poster} role="dialog" aria-modal="true" aria-labelledby="wanted-poster-title">
+            <div ref={dialog} className={styles.poster} role="dialog" aria-modal="true" aria-labelledby="wanted-poster-title">
               <button ref={close} type="button" className={styles.posterClose} onClick={losePolice} aria-label="Close the poster">
                 ×
               </button>

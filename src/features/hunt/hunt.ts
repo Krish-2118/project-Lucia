@@ -57,7 +57,14 @@ const found = (me: Me, isNew: boolean) =>
   set({ me, ...(isNew && { notice: { id: Date.now(), found: me.found.length, place: me.place } }) });
 export const dismissNotice = () => set({ notice: null });
 
-let busy = false;
+let busy = false, attempt = 0;
+/** Drops the unlock under way: its card goes, and whatever the server answers later is ignored. */
+export function cancelUnlock() {
+  attempt++;
+  busy = false;
+  answerGate(false);
+  set({ gate: null });
+}
 /**
  * Opens an egg: asks the visitor to sign in if needed, then gets what is inside from the server. Opening is not a point yet: that is
  * claim() (the ClaimPoint button) or, for an egg with a riddle, guess().
@@ -66,20 +73,24 @@ let busy = false;
 export async function unlock(egg: EggId): Promise<Opened | null> {
   if (busy) return null;
   busy = true;
+  const mine = ++attempt, dropped = () => mine !== attempt;
   try {
     await load();
+    if (dropped()) return null;
     for (;;) {
       if (hunt.status !== "in") {
         if (!(await ask({ egg, mode: "sign-in" }))) return null;
         set({ gate: { egg, mode: "opening" } });
       }
+      if (dropped()) return null;
       const { status, data } = await post<Opened>(`/api/eggs/${egg}`);
+      if (dropped()) return null;
       if (status === 200 && data) { set({ me: data.me }); return data; }
       if (status === 401) { set({ status: "out", me: null }); continue; } // the session ran out: sign in again
       if (!(await ask({ egg, mode: "error" }))) return null;
       set({ gate: { egg, mode: "opening" } });
     }
-  } finally { busy = false; set({ gate: null }); }
+  } finally { if (!dropped()) { busy = false; set({ gate: null }); } }
 }
 
 /** Claims the point of an egg without a riddle. Returns whether the visitor has it now. */

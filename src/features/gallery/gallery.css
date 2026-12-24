@@ -90,13 +90,11 @@
   background-color: #120d38;
 
   /* Theme-synced card defaults (0% Pearl Sunset) */
-  --card-bg: rgba(255, 248, 252, 0.88);
+  --card-bg: rgba(255, 248, 252, 0.93);
   --card-border: rgba(255, 255, 255, 0.92);
   --card-text: rgb(27, 20, 100);
-  --card-subtext: rgba(27, 20, 100, 0.74);
   --card-badge-bg: rgba(27, 20, 100, 0.9);
   --card-badge-text: rgb(255, 255, 255);
-  --card-index-color: rgba(27, 20, 100, 0.72);
 }
 
 .gal-riverfront-canvas {
@@ -130,7 +128,6 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transform: rotateX(var(--cam-rx, 0deg)) rotateY(var(--cam-ry, 0deg));
   pointer-events: none;
 }
 
@@ -144,14 +141,11 @@
   pointer-events: none;
   transform-style: preserve-3d;
   transform: translate3d(
-      calc(-50% + var(--lane-sign, -1) * var(--lane-offset) + var(--card-spread, 0px)),
+      calc(-50% + var(--lane-sign, -1) * var(--lane-offset)),
       calc(-50% + var(--lane-y, 0px)),
-      var(--card-z, -2000px)
+      -2000px
     )
-    scale(var(--card-scale, 0.85))
-    rotateY(calc(var(--lane-sign, -1) * var(--card-yaw) + var(--card-bank-yaw, 0deg)))
-    rotateZ(var(--card-bank-roll, 0deg));
-  will-change: transform, opacity;
+    scale(0.85); /* the start position; StreetCruise.tsx writes the transform from then on */
 }
 
 .gal-reduced-strip {
@@ -183,9 +177,8 @@
   padding: 0.72rem;
   border: 1px solid var(--card-border);
   border-radius: 1rem;
+  /* No backdrop blur: behind it is a canvas that changes every frame, so each card would be blurred again 60 times a second. */
   background: var(--card-bg);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   color: var(--card-text);
   text-align: left;
   cursor: pointer;
@@ -266,14 +259,10 @@
 
 .gal-card-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
   margin-bottom: 0.5rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.62rem;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .gal-card-camera-label {
@@ -282,11 +271,6 @@
   border-radius: 9999px;
   background: var(--card-badge-bg);
   color: var(--card-badge-text);
-  font-weight: 700;
-}
-
-.gal-card-frame-index {
-  color: var(--card-index-color);
   font-weight: 700;
 }
 
@@ -300,7 +284,6 @@
   background: #140c36;
 }
 
-.gal-card-artwork-svg,
 .gal-card-artwork-img {
   display: block;
   width: 100%;
@@ -309,9 +292,7 @@
   transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.gal-card-button:hover .gal-card-artwork-svg,
 .gal-card-button:hover .gal-card-artwork-img,
-.gal-card-button:focus-visible .gal-card-artwork-svg,
 .gal-card-button:focus-visible .gal-card-artwork-img {
   transform: scale(1.04);
 }
@@ -330,22 +311,6 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.gal-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem;
-  margin: 0.22rem 0 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.64rem;
-  letter-spacing: 0.03em;
-  color: var(--card-subtext);
-}
-
-.gal-card-meta-sep {
-  color: #ff5e9c;
 }
 
 /* ===========================
@@ -375,9 +340,7 @@
   padding: 0.3rem 0.55rem;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 9999px;
-  background: rgba(15, 16, 48, 0.78);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(15, 16, 48, 0.86);
   pointer-events: auto;
 }
 
@@ -422,7 +385,7 @@
 }
 
 /* ===========================
-   SNAPMATIC CAMERA LIGHTBOX
+   CAMERA LIGHTBOX
    =========================== */
 
 .gal-lightbox-backdrop {
@@ -433,9 +396,7 @@
   align-items: center;
   justify-content: center;
   padding: clamp(0.75rem, 3vw, 2rem);
-  background: rgba(8, 6, 26, 0.88);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(8, 6, 26, 0.93);
 }
 
 .gal-lightbox-shutter-flash {
@@ -511,19 +472,10 @@
   color: rgba(255, 255, 255, 0.88);
 }
 
-.gal-lightbox-rec-group {
+.gal-lightbox-label-group {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.gal-lightbox-rec-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: #ff4778;
-  box-shadow: 0 0 10px #ff4778;
-  animation: galleryRecBlink 1.3s ease-in-out infinite;
 }
 
 .gal-lightbox-index-pill {
@@ -580,8 +532,7 @@
   background: #120d38;
 }
 
-.gal-lightbox-image,
-.gal-lightbox-svg {
+.gal-lightbox-image {
   display: block;
   width: 100%;
   height: 100%;
@@ -613,22 +564,6 @@
   height: 26px;
 }
 
-.gal-lightbox-meta-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.gal-lightbox-exif-tag {
-  margin: 0 0 0.25rem;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  color: #43d4f5;
-}
-
 .gal-lightbox-title {
   margin: 0;
   font-size: clamp(1.15rem, 2.2vw, 1.55rem);
@@ -641,14 +576,6 @@
   margin: 0.2rem 0 0;
   font-size: 0.85rem;
   color: rgba(255, 255, 255, 0.76);
-}
-
-.gal-lightbox-location {
-  margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: #ffe28a;
 }
 
 .gal-lightbox-controls {
@@ -688,16 +615,6 @@
   }
 }
 
-@keyframes galleryRecBlink {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
-  }
-}
-
 @media (max-width: 768px) {
   .gal-tunnel-perspective {
     --lane-offset: 28px;
@@ -714,8 +631,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gal-lightbox-shutter-flash,
-  .gal-lightbox-rec-dot {
+  .gal-lightbox-shutter-flash {
     animation: none;
   }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { siteConfig } from "@/config/site";
 import { events, places, type EventType, type HackEvent } from "@/content/events";
 import { H, W, layers } from "@/content/nitrkl-map";
 import "./event-map.css";
@@ -41,18 +42,21 @@ type Cam = { z: number; x: number; y: number };
 type View = Cam & { near: boolean }; // near: zoomed in enough to show building labels
 const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const tabs: [string, number][] = [["Day 1", 1], ["Day 2", 2], ["All events", 0]];
+const HOLD_STEP_MS = 800; // a held arrow key: the 550ms glide plus a short rest on each event
 
 export function EventMap({ onClose }: { onClose: () => void }) {
   const viewport = useRef<HTMLDivElement>(null), reticle = useRef<HTMLDivElement>(null), camRef = useRef<Cam>({ z: 1, x: 0, y: 0 }), anim = useRef(0);
   const drag = useRef<{ x: number; y: number; cam: Cam } | null>(null);
+  const lastStep = useRef(0); // when an arrow key last moved to another event
   const [cam, setCamState] = useState<View | null>(null);
   const [day, setDay] = useState(1), [sel, setSel] = useState(events[0].id);
   const shown = day ? events.filter((e) => e.day === day) : events;
   const setCam = (c: Cam) => { camRef.current = c; setCamState({ ...c, near: c.z > limits().min * 2.3 }); };
 
   const limits = () => {
-    const r = viewport.current!.getBoundingClientRect(), min = Math.max(r.width / W, r.height / H);
-    return { w: r.width, h: r.height, min, max: min * 4 };
+    // layout size, not getBoundingClientRect: that one is off while the scene zooms in
+    const { clientWidth: w, clientHeight: h } = viewport.current!, min = Math.max(w / W, h / H);
+    return { w, h, min, max: min * 4 };
   };
   const clamp = (c: Cam): Cam => {
     const L = limits(), z = Math.min(Math.max(c.z, L.min), L.max);
@@ -103,7 +107,13 @@ export function EventMap({ onClose }: { onClose: () => void }) {
   useEffect(() => { // re-bound every render so handlers see current state
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); step(e.key === "ArrowRight" ? 1 : -1); }
+      else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        // Key repeat fires far faster than the camera glides, and every step restarts the glide: let it finish first.
+        if (e.repeat && performance.now() - lastStep.current < HOLD_STEP_MS) return;
+        lastStep.current = performance.now();
+        step(e.key === "ArrowRight" ? 1 : -1);
+      }
       else if (e.key === "+" || e.key === "=") zoomCentre(1.4);
       else if (e.key === "-" || e.key === "_") zoomCentre(1 / 1.4);
     };
@@ -143,7 +153,7 @@ export function EventMap({ onClose }: { onClose: () => void }) {
       <header className="emap-head">
         <button className="back emap-back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
         <p className="emap-title">HACKNITR <b>8.0</b></p>
-        <p className="emap-status"><b>OpenCode x DSC presents</b><span>{day ? `Day ${day}` : "Both days"} · Dates TBA</span><span>NIT Rourkela</span></p>
+        <p className="emap-status"><b>OpenCode x DSC presents</b><span>{day ? `Day ${day}` : "Both days"} · {siteConfig.dates.label}</span><span>NIT Rourkela</span></p>
         <nav className="emap-tabs" aria-label="Schedule day">
           <span className="emap-tab is-map" aria-hidden="true">Map</span>
           {tabs.map(([t, d]) => <button key={t} className="emap-tab" aria-pressed={day === d} onClick={() => chooseDay(d)}>{t}</button>)}

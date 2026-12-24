@@ -13,7 +13,7 @@ function pad2(value: number): string {
 }
 
 /**
- * Minimal bottom waypoint navigation bar overlaid on the sticky Street Cruise viewport.
+ * The dots at the bottom of the gallery, one per photo: a click scrolls to that photo.
  */
 export function GalleryHud({
   total,
@@ -22,7 +22,7 @@ export function GalleryHud({
 }: GalleryHudProps) {
   return (
     <div className="gal-hud-overlay">
-      <nav className="gal-hud-bottom-bar" aria-label="Gallery waypoints">
+      <nav className="gal-hud-bottom-bar" aria-label="Jump to a photo">
         <div className="gal-hud-waypoints">
           {Array.from({ length: total }, (_, index) => {
             const isActive = index === activeIndex;
