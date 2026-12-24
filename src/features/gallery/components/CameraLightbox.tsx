@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import Image from "next/image";
 import { useEffect, useRef, type RefObject } from "react";
 import { createPortal } from "react-dom";
@@ -35,6 +36,8 @@ export function CameraLightbox({
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const isOpen = activeIndex !== null;
+
+  useBackClosesPopup(isOpen, onClose);
 
   useEffect(() => {
     if (!isOpen) return;

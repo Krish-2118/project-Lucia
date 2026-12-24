@@ -16,6 +16,7 @@ import { menuItems, menuPages } from "@/content/menu";
 import "./main-menu.css";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { useBackClosesScene } from "./useBackClosesScene";
+import { closeTopPopup, usePopupCount } from "@/components/ui/useBackClosesPopup";
 
 // The palm on the right hides the coconut easter egg (src/features/coconut); the auto hides the rickshaw one (src/features/rickshaw).
 // On phones the coconut lands on the auto's roof: roof is that element, handed from the auto to the palm.
@@ -95,7 +96,7 @@ export function MainMenu() {
   // A page asked for and not yet up. request numbers each opening or closing, so that Back can cancel one half way.
   const [pending, setPending] = useState(false), request = useRef(0), heading = useRef("");
   // An egg asked for and not yet open (the sign-in card, or a slow answer), and that card, which a page can put up too.
-  const [unlocking, setUnlocking] = useState(false), eggAsk = useRef(0), { gate, noteBack } = useHunt();
+  const [unlocking, setUnlocking] = useState(false), eggAsk = useRef(0), { gate, noteBack } = useHunt(), popups = usePopupCount();
   // Pause-map transition: menu desaturates and blurs, dips to black, then the next scene fades up (and the reverse on close).
   // The scene is built and painted while the screen is still black, so that work never drops frames of the zoom.
   const fadeTo = async (next: string) => {
@@ -160,6 +161,7 @@ export function MainMenu() {
     if (unlocking || gate) { dropEgg(); return; } // a page under the card stays open
     if (caseFrom) { setCaseFrom(null); return; }
     if (noteBack) { noteBack(); return; }
+    if (closeTopPopup()) return;
     if (fading.current && !heading.current) return;
     if (fading.current || pending) {
       request.current++;
@@ -169,7 +171,7 @@ export function MainMenu() {
     if (dramatic(scene)) fadeTo(""); else close();
   };
   // A change in this list puts the entry back if Back has just used it and something is still open.
-  useBackClosesScene([scene, pending && "pending", unlocking && "egg", gate && "card", caseFrom && "case", noteBack && "note"].filter(Boolean).join(), onBack);
+  useBackClosesScene([scene, pending && "pending", unlocking && "egg", gate && "card", caseFrom && "case", noteBack && "note", popups && `popup${popups}`].filter(Boolean).join(), onBack);
   // An egg on the menu was clicked: once it is unlocked (signed in), its scene opens. False = it stays sealed, or another scene is opening.
   const openEgg = async (id: "coconut" | "rickshaw" | "train") => {
     const busy = () => fading.current || !!document.querySelector(".scene-layer");

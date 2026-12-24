@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEscape } from "@/components/ui/useEscape";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
@@ -125,6 +126,7 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
     setPosterOpen(false);
     setStars(0);
   }, [stopFlashing]);
+  useBackClosesPopup(posterOpen, losePolice);
 
   // While the poster is up: focus its close button, and Escape closes it.
   useEffect(() => {
@@ -269,6 +271,7 @@ export function AboutBoat({ onRegister }: { onRegister: () => void }) {
     setHonks(0);
   };
   useEscape(!!spot, leave);
+  useBackClosesPopup(!!spot, leave);
 
   return (
     <>

@@ -1,12 +1,13 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import { flushSync } from "react-dom";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { CameraLightbox } from "@/features/gallery/components/CameraLightbox";
 import { GalleryCard } from "@/features/gallery/components/GalleryCard";
 import { GalleryHud } from "@/features/gallery/components/GalleryHud";
 import { SunriseMessage } from "@/features/gallery/components/SunriseMessage";
-import { setNoteBack, unlock } from "@/features/hunt/hunt";
+import { unlock } from "@/features/hunt/hunt";
 import { LetterButton } from "@/components/ui/letter/LetterButton";
 import { galleryItems } from "@/content/galleryItems";
 import "@/features/gallery/gallery.css";
@@ -178,11 +179,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
     sunriseRef.current?.querySelector("button")?.focus({ preventScroll: true });
   }, []);
   // Back closes the letter, not the whole gallery.
-  useEffect(() => {
-    if (!sunriseOpen) return;
-    setNoteBack(closeSunrise);
-    return () => setNoteBack(null);
-  }, [sunriseOpen, closeSunrise]);
+  useBackClosesPopup(sunriseOpen, closeSunrise);
 
   const setCardRef = useCallback(
     (index: number, el: HTMLDivElement | null) => {

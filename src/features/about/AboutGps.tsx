@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { huntCopy } from "@/content/eggs";
@@ -183,6 +184,7 @@ export function AboutGps({ destination, place }: { destination: string; place: s
 
   const prompting = prompt === "claimed" || (prompt === "claim" && !claimed);
   useEscape(prompting, () => setPrompt(null));
+  useBackClosesPopup(prompting, () => setPrompt(null));
 
   return (
     <div ref={bar} className={styles.gpsBar} style={{ "--gps": 1 } as CSSProperties}>
