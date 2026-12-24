@@ -7,11 +7,18 @@
   position: absolute;
   inset: 0;
   z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
   pointer-events: auto;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 .rick-art { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.rick-hit:focus-visible { outline: none; }
+.rick-hit:focus-visible + .rick-art > img { filter: drop-shadow(2px 0 0 var(--white)) drop-shadow(-2px 0 0 var(--white)) drop-shadow(0 2px 0 var(--white)) drop-shadow(0 -2px 0 var(--white)); }
 /* The menu sits under the intro until it lands: no invisible hot spots. */
 .opening:not(.done) :is(.rick-hit, .rick-passenger, .rick-letter) { pointer-events: none; }
 /* On the roof: on phones a coconut from the palm lands here and rides along (src/features/coconut). */
@@ -23,7 +30,7 @@
 
 /* Back out to the right (it faces left), vanish, then drive forward again into its spot. */
 .rick-off .rick-ride { animation: rick-away .9s cubic-bezier(.45, 0, .85, .4) both; }
-.rick-away .rick-ride { visibility: hidden; }
+.rick-away .rick-ride { transform: translateX(85vw); opacity: 0; } /* not visibility: that would drop keyboard focus */
 .rick-back .rick-ride { animation: rick-return .95s cubic-bezier(.2, .75, .3, 1) both; }
 .rick-arrived .rick-ride { transform: none; }
 @keyframes rick-away { to { transform: translateX(85vw); } }

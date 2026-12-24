@@ -5,7 +5,10 @@
 .coco-sway{animation:coco-sway 2.6s ease-in-out infinite paused}
 .coco-tree.hover .coco-sway{animation-play-state:running}
 @keyframes coco-sway{0%,100%{transform:rotate(0)}30%{transform:rotate(.55deg)}70%{transform:rotate(-.4deg)}}
-.coco-hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.coco-hit{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* The button is cut to the tree's shape, which would cut an outline off too: the tree itself is outlined. */
+.coco-hit:focus-visible{outline:none}
+.coco-sway:has(>.coco-hit:focus-visible)>img{filter:drop-shadow(2px 0 0 var(--white)) drop-shadow(-2px 0 0 var(--white)) drop-shadow(0 2px 0 var(--white)) drop-shadow(0 -2px 0 var(--white))}
 .opening:not(.done) :is(.coco-hit,.coco-letter){pointer-events:none} /* the menu sits under the intro until it lands: no invisible hot spot */
 
 /* The falling coconut is an oval window onto the palm image, lined up over the painted one. The scar under it is the shadowed gap it leaves. */

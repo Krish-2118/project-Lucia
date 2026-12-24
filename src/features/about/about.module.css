@@ -1520,6 +1520,11 @@
   left: var(--about-gutter); /* the same left edge as the logo and the text */
 }
 
+/* The narrowest phones: smaller stars, clear of the logo beside them. */
+@media (max-width: 22.5rem) {
+  .wanted { font-size: 1.15rem; letter-spacing: .06em; }
+}
+
 /* Room for that button above the hero's logo. */
 .overlayScroll .heroLogo {
   top: 5.5rem;

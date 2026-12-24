@@ -196,6 +196,7 @@
   aspect-ratio: 16 / 9;
   min-height: 540px;
   overflow: hidden;
+  overflow: clip; /* nothing may scroll it: focusing the helicopter off the left edge would shift the whole skyline */
   background: linear-gradient(180deg, #8b5db5 0%, #ee8bb8 55%, #f9b38f 100%);
 }
 

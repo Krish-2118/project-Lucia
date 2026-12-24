@@ -1,5 +1,7 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
+import { flushSync } from "react-dom";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { CameraLightbox } from "@/features/gallery/components/CameraLightbox";
 import { GalleryCard } from "@/features/gallery/components/GalleryCard";
@@ -153,6 +155,13 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
   const [sunUp, setSunUp] = useState(false);
   const [sunriseFrom, setSunriseFrom] = useState<DOMRect | null>(null);
   const [sunriseOpen, setSunriseOpen] = useState(false);
+  const closeSunrise = useCallback(() => {
+    flushSync(() => setSunriseOpen(false));
+    // The envelope was taken away while its letter was up: focus goes back to the new one.
+    sunriseRef.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, []);
+  // Back closes the letter, not the whole gallery.
+  useBackClosesPopup(sunriseOpen, closeSunrise);
 
   const setCardRef = useCallback(
     (index: number, el: HTMLDivElement | null) => {
@@ -442,6 +451,9 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
     const stripEl = reducedStripRef.current;
     if (!stripEl) return;
 
+    // There is no moonlit night to scroll through here: the sunrise letter comes once the last frame is reached.
+    if (stripEl.scrollLeft + stripEl.clientWidth >= stripEl.scrollWidth - 8) setSunUp(true);
+
     const stripCenter = stripEl.scrollLeft + stripEl.clientWidth / 2;
     let closest = 0;
     let minDistance = Number.POSITIVE_INFINITY;
@@ -462,6 +474,15 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
       setActiveIndex(closest);
     }
   }, []);
+
+  // On a very wide screen the reduced-motion strip has nothing to scroll: every frame is already in view.
+  useEffect(() => {
+    const strip = reducedStripRef.current;
+    if (!isReducedMotion || !strip) return;
+    const watch = new ResizeObserver(handleReducedStripScroll);
+    watch.observe(strip);
+    return () => watch.disconnect();
+  }, [isReducedMotion, handleReducedStripScroll]);
 
   return (
     <section
@@ -522,21 +543,19 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         />
 
         {/* Sunrise easter egg: placed on the rising sun every frame (handleFrame); the letter pops out of it once it is up. */}
-        {!isReducedMotion && (
-          <div ref={sunriseRef} className="gal-sunrise">
-            {sunUp && !sunriseOpen && (
-              <LetterButton
-                className="gal-sunrise-letter"
-                label="Open the letter from the sunrise"
-                onOpen={async (rect) => {
-                  if (!(await unlock("sunrise"))) return;
-                  setSunriseFrom(rect);
-                  setSunriseOpen(true);
-                }}
-              />
-            )}
-          </div>
-        )}
+        <div ref={sunriseRef} className="gal-sunrise" style={isReducedMotion ? { top: "14%", width: 96 } : undefined}>
+          {sunUp && !sunriseOpen && (
+            <LetterButton
+              className="gal-sunrise-letter"
+              label="Open the letter from the sunrise"
+              onOpen={async (rect) => {
+                if (!(await unlock("sunrise"))) return;
+                setSunriseFrom(rect);
+                setSunriseOpen(true);
+              }}
+            />
+          )}
+        </div>
       </div>
 
       <CameraLightbox
@@ -552,7 +571,7 @@ export function StreetCruise({ scrollContainerRef }: StreetCruiseProps = {}) {
         <SunriseMessage
           from={sunriseFrom}
           scrollContainerRef={scrollContainerRef}
-          onClose={() => setSunriseOpen(false)}
+          onClose={closeSunrise}
         />
       )}
     </section>

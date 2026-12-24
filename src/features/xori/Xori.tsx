@@ -10,7 +10,7 @@ import "./xori.css";
 
 // Xori, the robot on the main menu: flies in once the intro has landed, then a speech bubble invites the visitor to sign in and hunt
 // for easter eggs. "Later" (or Escape inside the bubble) shrinks Xori to a small button that brings the bubble back. Signed-in visitors
-// only get the small Xori, whose bubble shows how many they have found.
+// and phones only get the small Xori; a signed-in bubble shows how many they have found.
 // The text is in src/content/xori.ts.
 export const XORI_ART = "/xori/xori.webp"; // local, not on Cloudinary yet; the loader preloads it
 
@@ -40,7 +40,8 @@ export function Xori() {
       if (landed || !hero.classList.contains("done") || root.classList.contains("is-loading")) return;
       landed = true;
       observer.disconnect();
-      const small = dismissed() || isSignedIn();
+      // On phones the bubble would lie over the menu, so there Xori starts small and waits to be tapped.
+      const small = dismissed() || isSignedIn() || matchMedia("(max-width:700px)").matches;
       timers.push(setTimeout(() => setView(small ? "small" : "arriving"), ARRIVE_MS));
       // only if still arriving: Xori can be clicked before the bubble opens by itself
       if (!small) timers.push(setTimeout(() => setView((v) => (v === "arriving" ? "open" : v)), ARRIVE_MS + SPEAK_MS));

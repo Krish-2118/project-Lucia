@@ -16,7 +16,7 @@ export function CoconutPuzzle({ egg, from, onClose }: { egg: Opened; from: DOMRe
   const riddle = egg.riddle?.kind === "text" ? egg.riddle : null;
   const [answer, setAnswer] = useState(""), [solved, setSolved] = useState(riddle && egg.done ? egg.solved : undefined);
   const [misses, setMisses] = useState(0), [note, setNote] = useState(""), [checking, setChecking] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLInputElement>(null), title = useRef<HTMLHeadingElement>(null);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -30,10 +30,10 @@ export function CoconutPuzzle({ egg, from, onClose }: { egg: Opened; from: DOMRe
   };
 
   return (
-    <LetterReveal className="scene info-scene" from={from} aria-labelledby="coco-title" onOpened={() => input.current?.focus({ preventScroll: true })}>
+    <LetterReveal className="scene info-scene" from={from} aria-labelledby="coco-title" onOpened={() => (input.current ?? title.current)?.focus({ preventScroll: true })}>
       <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
       <p className="eyebrow">{solved !== undefined ? "PUZZLE SOLVED" : coconutCopy.eyebrow}</p>
-      <h2 id="coco-title">{riddle ? coconutCopy.title : coconutCopy.plain.title}</h2>
+      <h2 id="coco-title" ref={title} tabIndex={-1}>{riddle ? coconutCopy.title : coconutCopy.plain.title}</h2>
       {!riddle ? (
         <article className="info-card" data-letter-card>
           <h3>{coconutCopy.plain.heading}</h3>

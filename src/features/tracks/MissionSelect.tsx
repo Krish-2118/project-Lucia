@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type AnimationEvent, type CSSProperties, type ReactNode, type Ref } from "react";
 import { cdn } from "@/lib/cdn";
@@ -212,6 +213,8 @@ export function MissionSelect({
   useEffect(() => {
     if (selectedId) registration.current?.focus();
   }, [selectedId]);
+
+  useBackClosesPopup(!!activeMission, () => briefing.current?.close());
 
   function openBriefing(mission: Mission, trigger: HTMLButtonElement) {
     opener.current = trigger;

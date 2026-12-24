@@ -1,6 +1,6 @@
-// Cuts the raw Gemini layers in public/intro/raw/ out of their chroma-key backgrounds and writes them, plus the train, track and bird sprites,
+// Cuts the raw Gemini layers in assets/intro/raw/ out of their chroma-key backgrounds and writes them, plus the train, track and bird sprites,
 // to public/intro/layers/. Layout lives in src/content/scene-layout.ts (edit that; the page updates as you save).
-// Run only after adding or replacing a raw layer: npm run art   (add -- --recut to redo cached cuts in public/intro/raw/cut/)
+// Run only after adding or replacing a raw layer: npm run art   (add -- --recut to redo cached cuts in assets/intro/raw/cut/)
 // shortcut: sharp comes in through next (not a direct dependency); add it to devDependencies if next ever drops it.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const dir = path.join(here, '..', 'public', 'intro', 'raw'), cutDir = path.join(dir, 'cut'), out = path.join(here, '..', 'public', 'intro', 'layers');
+const dir = path.join(here, '..', 'assets', 'intro', 'raw'), cutDir = path.join(dir, 'cut'), out = path.join(here, '..', 'public', 'intro', 'layers');
 fs.mkdirSync(cutDir, { recursive: true });
 fs.mkdirSync(out, { recursive: true });
 

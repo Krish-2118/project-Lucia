@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { siteConfig } from "@/config/site";
 import { mailboxes, organisers, socials, venue } from "@/content/contact";
@@ -49,7 +50,7 @@ function StatusBar({ now }: { now: Date }) {
 function AppScreen({ title, onHome, children }: { title: string; onHome: () => void; children: ReactNode }) {
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    back.current?.focus();
+    back.current?.focus({ preventScroll: true }); // the screen is still sliding in: a scroll to it would rewind the intro behind the page
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") onHome(); };
     addEventListener("keydown", key);
     return () => removeEventListener("keydown", key);
@@ -83,6 +84,7 @@ export function ContactPhone({ onClose }: { onClose: () => void }) {
   };
   const home = useCallback(() => { playTap(); setApp(null); }, []); // stable: AppScreen focuses its back button only when it opens
   const open = (next: App) => { playTap(); setApp(next); };
+  useBackClosesPopup(!!app, home);
   const links = socials.filter((s) => s.href);
 
   return (

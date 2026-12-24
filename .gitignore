@@ -12,7 +12,7 @@ next-env.d.ts
 npm-debug.log*
 .sites-runtime/
 .claude/*.local.md
-public/intro/raw/cut/
+assets/intro/raw/cut/
 assets.zip
 CLAUDE.md
 HackNITR.md

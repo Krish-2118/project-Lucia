@@ -1,5 +1,6 @@
 /* .living-art is the 16:9 canvas scaled like background-size:cover; layers are placed in % of it (src/content/scene-layout.ts). */
-.living{position:absolute;inset:0;overflow:hidden;container-type:size;pointer-events:none}
+/* clip, not only hidden: focusing a button that is partly off screen must not scroll the scene. */
+.living{position:absolute;inset:0;overflow:hidden;overflow:clip;container-type:size;pointer-events:none}
 .living-art{position:absolute;z-index:0;background:#ffb37a;left:50%;top:50%;width:max(100cqw,calc(100cqh * 16 / 9));aspect-ratio:16/9;transform:translate(-50%,-50%)}
 .living img{display:block;user-select:none}
 .living-layer{position:absolute;max-width:none;object-fit:cover}

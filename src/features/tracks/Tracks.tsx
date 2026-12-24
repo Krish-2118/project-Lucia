@@ -66,6 +66,8 @@ export function Tracks({ onClose, onRegister }: { onClose: () => void; onRegiste
             {/* Already on that address, the browser sends no hashchange, so the slideshow would ignore a second click. */}
             <a className={styles.action} href="#open-innovation" onClick={() => {
               if (window.location.hash === "#open-innovation") window.dispatchEvent(new HashChangeEvent("hashchange"));
+              // The link picks the district, but the view starts at the heading above it. After the link's own jump.
+              requestAnimationFrame(() => document.getElementById("mission-select")?.scrollIntoView());
             }}>
               Open Innovation <span aria-hidden="true">→</span>
             </a>

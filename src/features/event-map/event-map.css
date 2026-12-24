@@ -94,7 +94,7 @@ button.emap-tab[aria-pressed=true]{border-top-color:var(--pink);background:rgb(2
   .emap-tabs{overflow-x:auto;scrollbar-width:none}
   .emap-tab{flex:0 0 auto;padding:0 14px;font-size:14px;height:32px}
   .emap-tab.is-map{flex:0 0 auto}
-  .emap-zoom{bottom:auto;top:96px;left:12px;right:auto;grid-auto-flow:column}
+  .emap-zoom{bottom:auto;top:138px;left:12px;right:auto;grid-auto-flow:column}
   .emap-keys{display:none}
   .emap-credit{left:12px;bottom:10px;font-size:10px}
 }

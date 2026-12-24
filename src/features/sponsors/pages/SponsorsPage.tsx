@@ -1,5 +1,6 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -71,6 +72,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
   // Where the Herald's letter floats over the wreck, in skyline-stage pixels, until it is clicked.
   const [letter, setLetter] = useState<{ x: number; y: number } | null>(null);
   const [crashCount, setCrashCount] = useState(0);
+  useBackClosesPopup(!!report, () => setReport(null));
   const regrowTimer = useRef<ReturnType<typeof setTimeout> | 0>(0);
   const reportTimer = useRef<ReturnType<typeof setTimeout> | 0>(0);
   useEffect(

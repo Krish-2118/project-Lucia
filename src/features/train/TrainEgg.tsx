@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { unlock } from "@/features/hunt/hunt";
+import { cancelUnlock, setNoteBack, unlock } from "@/features/hunt/hunt";
 import type { Opened } from "@/features/hunt/types";
 import { TrainLetter } from "./TrainLetter";
 import { playCaseThud, playTrainHorn } from "./train-sound";
@@ -26,7 +26,11 @@ const DOORS = [0.1201, 0.2616, 0.4049, 0.5451, 0.6933, 0.8341];
 export function TrainEgg() {
   const root = useRef<HTMLDivElement>(null);
   const train = useRef<HTMLDivElement | null>(null);
-  const briefcase = useRef<HTMLDivElement>(null);
+  const briefcase = useRef<HTMLButtonElement>(null);
+  const stopButton = useRef<HTMLButtonElement>(null);
+  const waiting = useRef<ReturnType<typeof setInterval>>(undefined);
+  const opening = useRef(false);
+  const byKeys = useRef(false); // the note was opened from the keyboard
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const phase = useRef<Phase>("idle");
   const stale = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -35,6 +39,7 @@ export function TrainEgg() {
   const [geometry, setGeometry] = useState<Geometry | null>(null);
   const [note, setNote] = useState<Opened | null>(null);
   const [from, setFrom] = useState<DOMRect | null>(null);
+  const [coming, setComing] = useState(false);
 
   const clearTimers = () => {
     clearTimeout(stale.current);
@@ -61,22 +66,30 @@ export function TrainEgg() {
     setNote(null);
     setFrom(null);
     setPhase("idle");
+    setNoteBack(null);
   };
 
   const expire = () => {
     clearTimeout(stale.current);
     stale.current = setTimeout(() => {
-      if (phase.current === "ready") reset();
+      if (phase.current !== "ready") return;
+      if (briefcase.current?.matches(":focus-visible")) return expire(); // a keyboard user is on it
+      reset();
     }, STALE_MS);
   };
 
   const open = async () => {
-    if (phase.current !== "ready" || !briefcase.current) return;
-    const box = briefcase.current.getBoundingClientRect();
+    if (phase.current !== "ready" || !briefcase.current || opening.current) return;
+    const box = briefcase.current.getBoundingClientRect(), keys = briefcase.current.matches(":focus-visible");
     clearTimeout(stale.current); // the case waits while the visitor signs in
+    // Back drops the unlock, or closes the note once it is up.
+    setNoteBack(() => (phase.current === "opened" ? reset() : cancelUnlock()));
+    opening.current = true; // a second click meanwhile must not touch the first one's Back
     const opened = await unlock("train");
+    opening.current = false;
     if (phase.current !== "ready") return;
-    if (!opened) return expire();
+    if (!opened) { setNoteBack(null); return expire(); }
+    byKeys.current = keys;
     setNote(opened);
     setFrom(box);
     setPhase("opened");
@@ -98,8 +111,10 @@ export function TrainEgg() {
     if (artBox.width < 1 || trainBox.width < 1) return;
 
     // Pick the door nearest the click, but only one the track window is actually showing.
-    const left = Math.max(trainBox.left, trackBox?.left ?? trainBox.left);
-    const right = Math.min(trainBox.right, trackBox?.right ?? trainBox.right);
+    // From the keyboard there is no click to say it is in view: narrow screens show only part of the track, so stay inside the window.
+    const view = clickX === undefined ? [0, innerWidth] : [-Infinity, Infinity];
+    const left = Math.max(trainBox.left, trackBox?.left ?? trainBox.left, view[0]);
+    const right = Math.min(trainBox.right, trackBox?.right ?? trainBox.right, view[1]);
     const margin = trainBox.width * 0.05;
     const doors = DOORS.map((f) => ({ f, at: trainBox.left + trainBox.width * f }))
       .filter((d) => d.at > left + margin && d.at < right - margin);
@@ -137,6 +152,31 @@ export function TrainEgg() {
     startRef.current = start;
   });
 
+  // The keyboard's way to stop the metro. It may be out of sight just now, so this waits until it can stop.
+  const hail = () => {
+    clearInterval(waiting.current);
+    if (phase.current !== "idle") return;
+    start();
+    const stopped = () => (phase.current as Phase) !== "idle";
+    if (stopped()) return;
+    setComing(true);
+    waiting.current = setInterval(() => {
+      const watching = !!document.querySelector(".opening.covering");
+      if (watching) startRef.current();
+      if (watching && !stopped()) return;
+      clearInterval(waiting.current);
+      setComing(false);
+    }, 200);
+  };
+  useEffect(() => () => clearInterval(waiting.current), []);
+
+  // Once a note opened from the keyboard closes, the briefcase is gone: back to the button that called the metro.
+  useEffect(() => {
+    if (note || !byKeys.current) return;
+    byKeys.current = false;
+    stopButton.current?.focus({ preventScroll: true });
+  }, [note]);
+
   useEffect(() => {
     const art = root.current?.parentElement;
     const trainEl = art?.querySelector<HTMLDivElement>(".living-train");
@@ -156,13 +196,18 @@ export function TrainEgg() {
   useEffect(
     () => () => {
       clearTimers();
+      setNoteBack(null);
     },
     [],
   );
 
   return (
     <>
-      <div className="train-egg" ref={root} aria-hidden="true">
+      <div className="train-egg" ref={root}>
+        <button ref={stopButton} type="button" className="train-hail" onClick={hail}>{coming ? "The metro is coming" : "Stop the metro"}</button>
+        <span className="sr-only" role="status">
+          {coming ? "The metro is coming." : shown === "dropping" ? "The metro stops." : shown === "ready" ? "A commuter dropped a briefcase." : ""}
+        </span>
         {geometry && shown !== "idle" && (
           <>
             <span
@@ -182,8 +227,9 @@ export function TrainEgg() {
             >
               <Commuter />
             </span>
-            <div
+            <button
               ref={briefcase}
+              type="button"
               className={`train-case${shown === "ready" ? " is-ready" : ""}${shown === "opened" ? " is-open" : ""}`}
               style={
                 {
@@ -194,13 +240,14 @@ export function TrainEgg() {
               }
               onClick={open}
               title="Lost & found: open the briefcase"
+              aria-label="Lost & found: open the briefcase"
             >
               <span className="train-case-glow" />
               <span className="train-case-art">
                 <Briefcase />
               </span>
               <span className="train-case-tag">LOST &amp; FOUND</span>
-            </div>
+            </button>
           </>
         )}
       </div>
@@ -225,7 +272,7 @@ function Commuter() {
   );
 }
 
-function Briefcase() {
+export function Briefcase() {
   return (
     <svg viewBox="0 0 40 30" aria-hidden="true">
       <rect x="2.5" y="8.5" width="35" height="19" rx="3.5" fill="#1f0743" stroke="#fff3dc" strokeWidth="2.4" />

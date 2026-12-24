@@ -194,10 +194,12 @@ export function CoconutPalm({ img, box, roof, onOpen }: {
               <div className="coco-swing" ref={swing}><img src={img.props.src} alt="" style={crop} /></div>
             </div>
           )}
-          <div className="coco-hit" style={{ clipPath: hitShape }}
+          {/* A mouse press does not take focus: Enter would then shake the palm instead of opening the selected menu item. */}
+          <button type="button" className="coco-hit" aria-label="Palm tree: shake it" style={{ clipPath: hitShape }} onMouseDown={(e) => e.preventDefault()}
             onPointerEnter={() => setHover(menuReady())} onPointerLeave={() => setHover(false)} onClick={tap} />
         </div>
       </div>
+      <span className="sr-only" role="status">{phase === "open" ? "A coconut fell and cracked open. There is a letter in it." : ""}</span>
       {phase === "fall" && !roofed && <>
         <i className="coco-dust" style={{ left: pctX(land), top: pctY(FLOOR), width: pctX(NUT.w * GROW * 2.4), animationDelay: `${t1}ms` }} />
         <i className="coco-bonk" style={{ left: pctX(STOP - R), top: pctY(REST), width: pctX(NUT.w * GROW * 1.2), animationDelay: `${t4}ms` }} />
@@ -244,7 +246,7 @@ function Shell({ id }: { id: string }) {
 
 function Half({ side }: { side: "left" | "right" }) {
   return (
-    <svg viewBox="0 0 100 70" className={`coco-svg coco-half ${side}`}>
+    <svg viewBox="0 0 100 70" aria-hidden="true" className={`coco-svg coco-half ${side}`}>
       <defs><Shell id={`coco-half-${side}`} /></defs>
       <path d="M4 26C4 54 26 67 50 67C74 67 96 54 96 26Z" fill={`url(#coco-half-${side})`} stroke={INK} strokeWidth="5" strokeLinejoin="round" />
       <g stroke={INK} strokeWidth="2.5" fill="none" strokeLinecap="round" opacity=".75"><path d="M70 56q9-6 12-15" /><path d="M24 54q-6-5-8-12" /></g>

@@ -20,6 +20,11 @@
 .is-leaving .loader-badge{transform:scale(1.06);transition:transform .8s ease}
 
 /* bottom-right corner spinner, the classic console-game loading cue */
+/* appears only if the loader is still up after 30s (MAX_MS lifts it 15s after scripts start), or at once with scripts off */
+.loader-stuck{position:absolute;left:50%;top:68%;translate:-50% 0;width:min(440px,88vw);text-align:center;font:600 18px/1.4 var(--font-barlow),sans-serif;visibility:hidden;animation:loader-stuck 0s 30s forwards}
+.loader-stuck a{display:inline-block;margin:0 10px;padding:8px 0;color:var(--white);text-decoration:underline}
+@keyframes loader-stuck{to{visibility:visible}}
+@media(scripting:none){.loader-stuck{animation-delay:0s}.loader-spin{display:none}}
 .loader-spin{position:absolute;right:clamp(20px,4vw,56px);bottom:clamp(20px,4vh,48px);display:flex;align-items:center;gap:12px;font:600 14px/1 var(--font-barlow),sans-serif;letter-spacing:.22em;text-transform:uppercase;color:rgb(255 255 255/.7)}
 .loader-spin i{width:22px;height:22px;border-radius:50%;border:3px solid rgb(255 255 255/.15);border-top-color:var(--white);animation:loader-turn .9s linear infinite;will-change:transform}
 @keyframes loader-turn{to{transform:rotate(1turn)}}
@@ -27,4 +32,4 @@
 /* the page under the loader is fully covered: pause its animations (train blur, grain, birds) so they cost nothing until it lifts */
 html.is-loading .opening *,html.is-loading .opening *::before,html.is-loading .opening *::after{animation-play-state:paused!important}
 
-@media(prefers-reduced-motion:reduce){.loader *{animation:none!important}.loader-spin i{border-top-color:rgb(255 255 255/.15)}}
+@media(prefers-reduced-motion:reduce){.loader *{animation:none!important}.loader-spin i{border-top-color:rgb(255 255 255/.15)}.loader .loader-stuck{animation:loader-stuck 0s 30s forwards!important}}@media(prefers-reduced-motion:reduce) and (scripting:none){.loader .loader-stuck{animation-delay:0s!important}}

@@ -14,6 +14,8 @@ type Hunt = {
   me: Me | null;
   /** The sealed-egg card, when it is up (HuntLayer.tsx). */
   gate: Gate | null;
+  /** What Back does while the intro's train note is up or being unlocked (TrainEgg.tsx). The menu, which handles Back, does not hold that note itself. */
+  noteBack: (() => void) | null;
   /** The "secret found" notice. */
   notice: { id: number; found: number; place: number | null } | null;
   signIn: "idle" | "busy" | "failed" | "crowded";
@@ -21,26 +23,38 @@ type Hunt = {
   failures: number;
 };
 
-const initial: Hunt = { status: "loading", me: null, gate: null, notice: null, signIn: "idle", failures: 0 };
+const initial: Hunt = { status: "loading", me: null, gate: null, noteBack: null, notice: null, signIn: "idle", failures: 0 };
 let hunt = initial;
 const listeners = new Set<() => void>();
 const set = (change: Partial<Hunt>) => { hunt = { ...hunt, ...change }; listeners.forEach((tell) => tell()); };
 
+const TIMEOUT_MS = 15_000, RETRIES = 2;
+
 async function call<T>(path: string, body?: unknown): Promise<{ status: number; data: T | null }> {
   try {
-    const response = await fetch(path, body === undefined ? { cache: "no-store" }
-      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const signal = AbortSignal.timeout(TIMEOUT_MS); // a hung request must end in an error the visitor can act on
+    const response = await fetch(path, body === undefined ? { cache: "no-store", signal }
+      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
     return { status: response.status, data: await response.json() as T };
   } catch { return { status: 0, data: null }; }
 }
 export const post = <T,>(path: string, body: unknown = {}) => call<T>(path, body);
 
-let loading: Promise<void> | null = null;
-/** Asks the server who is signed in, once per page load (again if that failed). */
-const load = () => loading ??= call<{ me?: Me | null; off?: boolean }>("/api/me").then(({ status, data }) => {
-  if (status !== 200 || !data) { loading = null; set({ status: "out" }); return; }
+let loading: Promise<void> | null = null, retries = 0;
+/** Asks the server who is signed in, once per page load. If that fails it tries again shortly, so a blip does not leave a signed-in visitor signed out. */
+const load = (): Promise<void> => loading ??= (async () => {
+  const before = hunt.status;
+  const { status, data } = await call<{ me?: Me | null; off?: boolean }>("/api/me");
+  if (hunt.status !== before) return; // signed in while this was on its way: the reply is out of date
+  if (status !== 200 || !data) {
+    loading = null;
+    set({ status: "out" });
+    if (retries < RETRIES) setTimeout(load, ++retries * 2000);
+    return;
+  }
   set(data.off ? { status: "off" } : { status: data.me ? "in" : "out", me: data.me ?? null });
-});
+  if (data.me && hunt.gate?.mode === "sign-in") answerGate(true); // a retry found them signed in: the card has nothing to ask
+})();
 
 const subscribe = (tell: () => void) => { listeners.add(tell); void load(); return () => { listeners.delete(tell); }; };
 export const useHunt = () => useSyncExternalStore(subscribe, () => hunt, () => initial);
@@ -55,13 +69,16 @@ export const answerGate = (go: boolean) => { const settle = settleGate; settleGa
 
 const found = (me: Me, isNew: boolean) =>
   set({ me, ...(isNew && { notice: { id: Date.now(), found: me.found.length, place: me.place } }) });
+export const setNoteBack = (noteBack: Hunt["noteBack"]) => set({ noteBack });
 export const dismissNotice = () => set({ notice: null });
 
 let busy = false, attempt = 0;
+let drop = () => {};
 /** Drops the unlock under way: its card goes, and whatever the server answers later is ignored. */
 export function cancelUnlock() {
   attempt++;
   busy = false;
+  drop(); // the caller hears now, not when the server answers
   answerGate(false);
   set({ gate: null });
 }
@@ -74,8 +91,9 @@ export async function unlock(egg: EggId): Promise<Opened | null> {
   if (busy) return null;
   busy = true;
   const mine = ++attempt, dropped = () => mine !== attempt;
+  const cancelled = new Promise<null>((resolve) => { drop = () => resolve(null); });
   try {
-    await load();
+    await Promise.race([load(), cancelled]);
     if (dropped()) return null;
     for (;;) {
       if (hunt.status !== "in") {
@@ -83,8 +101,9 @@ export async function unlock(egg: EggId): Promise<Opened | null> {
         set({ gate: { egg, mode: "opening" } });
       }
       if (dropped()) return null;
-      const { status, data } = await post<Opened>(`/api/eggs/${egg}`);
-      if (dropped()) return null;
+      const reply = await Promise.race([post<Opened>(`/api/eggs/${egg}`), cancelled]);
+      if (!reply || dropped()) return null;
+      const { status, data } = reply;
       if (status === 200 && data) { set({ me: data.me }); return data; }
       if (status === 401) { set({ status: "out", me: null }); continue; } // the session ran out: sign in again
       if (!(await ask({ egg, mode: "error" }))) return null;
@@ -93,16 +112,17 @@ export async function unlock(egg: EggId): Promise<Opened | null> {
   } finally { if (!dropped()) { busy = false; set({ gate: null }); } }
 }
 
-/** Claims the point of an egg without a riddle. Returns whether the visitor has it now. */
-export async function claim(egg: EggId): Promise<boolean> {
+/** Claims the point of an egg without a riddle. "riddle": it was given one since its card was opened, so trying again cannot work. "dropped": they dismissed the sign-in card. */
+export async function claim(egg: EggId): Promise<"claimed" | "failed" | "riddle" | "dropped"> {
   const { status, data } = await post<{ me: Me; isNew: boolean }>(`/api/eggs/${egg}/claim`);
   if (status === 401) {
     set({ status: "out", me: null });
-    return !!(await unlock(egg)) && claim(egg);
+    return (await unlock(egg)) ? claim(egg) : "dropped";
   }
-  if (status !== 200 || !data) return false;
+  if (status === 409) return "riddle";
+  if (status !== 200 || !data) return "failed";
   found(data.me, data.isNew);
-  return true;
+  return "claimed";
 }
 
 export type Verdict = { result: "right"; solved: Solved | null } | { result: "wrong" } | { result: "wait"; seconds: number } | { result: "error" };

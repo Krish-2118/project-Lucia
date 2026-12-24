@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
 import { bugReportCopy } from "@/content/bug-report";
 import { huntCopy } from "@/content/eggs";
@@ -17,7 +17,12 @@ export function BugReport({ egg, from, onClose }: { egg: Opened; from: DOMRect |
   const [solved, setSolved] = useState<Solved | null>(riddle && egg.done ? egg.solved ?? bugReportCopy.solved : null);
   const [found, setFound] = useState<number | null>(null); // the line, once tapped right in this visit
   const [misses, setMisses] = useState(0), [note, setNote] = useState(""), [checking, setChecking] = useState<number | null>(null);
-  const title = useRef<HTMLHeadingElement>(null);
+  const [last, setLast] = useState<number | null>(null); // the line last tapped wrong
+  const title = useRef<HTMLHeadingElement>(null), tapped = useRef<HTMLButtonElement>(null);
+  // An answer redraws the card (a wrong one to shake it), which drops focus. Put it back, but only if the visitor has not moved it since.
+  useEffect(() => {
+    if ((misses || found !== null) && document.activeElement === document.body) (tapped.current ?? title.current)?.focus({ preventScroll: true });
+  }, [misses, found]);
 
   const pick = async (index: number) => {
     if (solved || checking !== null) return;
@@ -27,6 +32,7 @@ export function BugReport({ egg, from, onClose }: { egg: Opened; from: DOMRect |
     if (verdict.result === "right") { setFound(index); return setSolved(verdict.solved ?? bugReportCopy.solved); }
     setNote(verdict.result === "wait" ? huntCopy.wait(verdict.seconds) : verdict.result === "error" ? huntCopy.answerError
       : misses > 0 && riddle?.hint ? riddle.hint : bugReportCopy.wrong);
+    setLast(index);
     setMisses((n) => n + 1);
   };
 
@@ -57,7 +63,7 @@ export function BugReport({ egg, from, onClose }: { egg: Opened; from: DOMRect |
           <p className="rick-intro">{riddle.body}</p>
           <div className="rick-code" aria-busy={checking !== null}>
             {riddle.lines.map((line, index) => (
-              <button key={index} type="button" className={`rick-line${checking === index ? " is-checking" : ""}`} onClick={() => pick(index)}>
+              <button key={index} type="button" className={`rick-line${checking === index ? " is-checking" : ""}`} ref={last === index ? tapped : undefined} onClick={() => pick(index)}>
                 <span className="rick-line-no" aria-hidden="true">{index + 1}</span>
                 <code>{line}</code>
               </button>

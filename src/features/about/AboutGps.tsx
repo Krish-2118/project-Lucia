@@ -1,8 +1,10 @@
 "use client";
 
+import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { huntCopy } from "@/content/eggs";
+import { useEscape } from "@/components/ui/useEscape";
 import { ClaimPoint } from "@/features/hunt/ClaimPoint";
 import { unlock, useHunt } from "@/features/hunt/hunt";
 import styles from "./about.module.css";
@@ -180,6 +182,10 @@ export function AboutGps({ destination, place }: { destination: string; place: s
     } else toward(0.5, 1, 0.8, 1);
   };
 
+  const prompting = prompt === "claimed" || (prompt === "claim" && !claimed);
+  useEscape(prompting, () => setPrompt(null));
+  useBackClosesPopup(prompting, () => setPrompt(null));
+
   return (
     <div ref={bar} className={styles.gpsBar} style={{ "--gps": 1 } as CSSProperties}>
       <div className={styles.gpsInner}>
@@ -206,7 +212,7 @@ export function AboutGps({ destination, place }: { destination: string; place: s
           <span className="sr-only">, at {place}</span>
         </p>
       </div>
-      {(prompt === "claimed" || (prompt === "claim" && !claimed)) && createPortal(
+      {prompting && createPortal(
         <div className="hunt-bar" role="region" aria-label={huntCopy.gpsTitle}>
           <p role="status">{huntCopy.gpsTitle}</p>
           <ClaimPoint egg="gps" />

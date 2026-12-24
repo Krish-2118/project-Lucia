@@ -617,12 +617,12 @@
 
 @media (max-width: 768px) {
   .gal-tunnel-perspective {
-    --lane-offset: 28px;
+    --lane-offset: 2.2vw;
     --card-yaw: -3deg;
   }
 
   .gal-card-wrap {
-    width: clamp(230px, 78vw, 315px);
+    width: clamp(200px, 70vw, 315px); /* drawn about 1.27x bigger: the card in focus still fits */
   }
 
   .gal-lightbox-key-hint {

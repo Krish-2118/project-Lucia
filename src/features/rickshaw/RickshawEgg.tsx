@@ -56,10 +56,10 @@ export function RickshawEgg({ img, box, roofRef, onOpen }: {
     later(2650, () => setPhase("arrived"));
   };
 
-  const tap = () => {
+  const tap = (event: ReactMouseEvent) => {
     if (!menuReady() || phase !== "parked") return;
-    const now = performance.now();
-    taps.current = taps.current.filter((t) => now - t < TAP_WINDOW).concat(now);
+    const now = performance.now(); // detail 0: pressed from the keyboard or a screen reader, where three quick taps are too much to ask
+    taps.current = taps.current.filter((t) => event.detail === 0 || now - t < TAP_WINDOW).concat(now);
     playRickshawHorn();
     if (!reduceMotion()) {
       art.current?.animate(
@@ -87,8 +87,10 @@ export function RickshawEgg({ img, box, roofRef, onOpen }: {
 
   return (
     <div className={`rick rick-${phase}${hover && phase === "parked" ? " hover" : ""}`} style={box}>
+      <span className="sr-only" role="status">{phase === "off" ? "The auto drives off." : phase === "arrived" ? "The auto is back, with a bug report." : ""}</span>
       <div className="rick-ride">
-        <div className="rick-hit" onPointerEnter={() => setHover(menuReady())} onPointerLeave={() => setHover(false)} onClick={tap} />
+        {/* As on the palm: a mouse press does not take focus from the menu. */}
+        <button type="button" className="rick-hit" aria-label="Auto-rickshaw: honk the horn" onMouseDown={(e) => e.preventDefault()} onPointerEnter={() => setHover(menuReady())} onPointerLeave={() => setHover(false)} onClick={tap} />
         <div className="rick-art" ref={art}>
           {img}
           {aboard &&
