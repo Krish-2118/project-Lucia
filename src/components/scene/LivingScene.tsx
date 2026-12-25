@@ -51,7 +51,7 @@ export function LivingScene({ variant, slots, children }: { variant: "scene" | "
             ));
           }
           const size = art[item.name as keyof typeof art];
-          if (!size) throw new Error(`scene-layout: no image public/intro/layers/${item.name}`);
+          if (!size) throw new Error(`scene-layout: no image assets/intro/layers/${item.name}`);
           const [nw, nh] = size;
           const slot = slots?.[item.name];
           if (slot) {

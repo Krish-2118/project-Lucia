@@ -3,10 +3,10 @@
     {
       "id": "img_006",
       "filename": "bridge.png",
-      "originalPath": "public/gallery/layers/bridge.png",
+      "originalPath": "assets/gallery/layers/bridge.png",
       "format": "png",
       "publicId": "gallery/layers/bridge",
-      "folder": "public/gallery/layers",
+      "folder": "assets/gallery/layers",
       "alt": "Bridge parallax layer artwork for the Gallery scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/gallery/layers/bridge.png",
       "uploaded": true
@@ -14,10 +14,10 @@
     {
       "id": "img_007",
       "filename": "clouds.png",
-      "originalPath": "public/gallery/layers/clouds.png",
+      "originalPath": "assets/gallery/layers/clouds.png",
       "format": "png",
       "publicId": "gallery/layers/clouds",
-      "folder": "public/gallery/layers",
+      "folder": "assets/gallery/layers",
       "alt": "Clouds parallax layer artwork for the Gallery scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/gallery/layers/clouds.png",
       "uploaded": true

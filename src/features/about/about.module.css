@@ -119,7 +119,7 @@
 }
 
 /* ------------------------------------------------------------------
-   Hero (built from the intro layers in public/intro/layers)
+   Hero (built from the intro layers in assets/intro/layers)
    ------------------------------------------------------------------ */
 .hero {
   position: relative;
@@ -138,11 +138,11 @@
   background: #5ed0e6;
 }
 
-/* The city street at sunset (public/about/hero-city.webp), one painted picture for the whole hero */
+/* The city street at sunset (assets/about/hero-city.webp), one painted picture for the whole hero */
 .heroCity {
   position: absolute;
   inset: -6% 0 0;
-  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_auto,q_auto/about/hero-city") 35% 100% / cover no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/about/hero-city") 35% 100% / cover no-repeat;
 }
 
 /* The top bar's own yellow-to-teal gradient, carried down into the picture and faded out, so bar and hero blend. */
@@ -782,14 +782,14 @@
   background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/intro/layers/river") center top / cover no-repeat;
 }
 
-/* The gallery's coloured bridge (a trimmed, lighter copy in public/about/), in front of the monuments */
+/* The gallery's coloured bridge (a trimmed, lighter copy in assets/about/), in front of the monuments */
 .closingBridge {
   position: absolute;
   right: -6%;
   bottom: 11%;
   width: 60%;
   aspect-ratio: 2000 / 422;
-  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_auto,q_auto/about/bridge") center bottom / contain no-repeat;
+  background: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/about/bridge") center bottom / contain no-repeat;
 }
 
 /* A second span of the same bridge to the left, sharing the brick tower in the middle, so the bridge crosses

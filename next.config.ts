@@ -22,7 +22,13 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
-  images: { loader: "custom", loaderFile: "./src/lib/cloudinary-loader.ts" },
+  images: {
+    loader: "custom",
+    loaderFile: "./src/lib/cloudinary-loader.ts",
+    // Cloudinary bills every new image + width once, so only a few widths. No original needs more than 1920.
+    deviceSizes: [640, 828, 1200, 1920],
+    imageSizes: [256, 384],
+  },
   headers: async () => [{
     source: "/(.*)",
     headers: [
@@ -33,6 +39,10 @@ const nextConfig: NextConfig = {
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     ],
+  }, {
+    // The few images in public/: without this the browser asks for them again on every visit. Changed one? Add or raise ?v= where it is used.
+    source: "/:file(.*\\.svg|xori/.*)",
+    headers: [{ key: "Cache-Control", value: "public, max-age=604800" }],
   }],
 };
 

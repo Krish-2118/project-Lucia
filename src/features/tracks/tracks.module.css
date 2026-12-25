@@ -4,7 +4,7 @@
   --tracks-pink: var(--pink);
   --tracks-cream: color-mix(in srgb, var(--yellow) 28%, var(--white));
   --tracks-aqua: var(--sky);
-  --tracks-art: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_auto,q_auto/tracks/campus-street");
+  --tracks-art: url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/tracks/campus-street");
   --tracks-display: var(--font-anton), Impact, sans-serif;
   --tracks-condensed: var(--font-barlow), "Arial Narrow", sans-serif;
   --tracks-frame: 88rem;
@@ -1071,7 +1071,7 @@
   content: "";
   background:
     linear-gradient(95deg, #fff0b5ed, #fff0b584 48%, #91e5e514 79%),
-    url("https://res.cloudinary.com/njiv5l3m/image/upload/f_auto,q_auto/tracks/off-script-panorama") 65% center / cover no-repeat;
+    url("https://res.cloudinary.com/njiv5l3m/image/upload/f_avif,q_auto/tracks/off-script-panorama") 65% center / cover no-repeat;
 }
 
 .callout h2 {

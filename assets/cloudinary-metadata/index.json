@@ -3,10 +3,10 @@
     {
       "id": "img_001",
       "filename": "bridge.webp",
-      "originalPath": "public/about/bridge.webp",
+      "originalPath": "assets/about/bridge.webp",
       "format": "webp",
       "publicId": "about/bridge",
-      "folder": "public/about",
+      "folder": "assets/about",
       "alt": "Illustrated bridge backdrop for the About section",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333190/about/bridge.webp",
       "uploaded": true
@@ -14,10 +14,10 @@
     {
       "id": "img_002",
       "filename": "campus-street.webp",
-      "originalPath": "public/about/campus-street.webp",
+      "originalPath": "assets/about/campus-street.webp",
       "format": "webp",
       "publicId": "about/campus-street",
-      "folder": "public/about",
+      "folder": "assets/about",
       "alt": "Illustrated campus street scene for the About section",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333190/about/campus-street.webp",
       "uploaded": true
@@ -36,10 +36,10 @@
     {
       "id": "img_004",
       "filename": "hero-city.webp",
-      "originalPath": "public/about/hero-city.webp",
+      "originalPath": "assets/about/hero-city.webp",
       "format": "webp",
       "publicId": "about/hero-city",
-      "folder": "public/about",
+      "folder": "assets/about",
       "alt": "Illustrated city skyline hero artwork for the About section",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333189/about/hero-city.webp",
       "uploaded": true
@@ -47,10 +47,10 @@
     {
       "id": "img_005",
       "filename": "web3-and-decentralization-sunset.webp",
-      "originalPath": "public/about/web3-and-decentralization-sunset.webp",
+      "originalPath": "assets/about/web3-and-decentralization-sunset.webp",
       "format": "webp",
       "publicId": "about/web3-and-decentralization-sunset",
-      "folder": "public/about",
+      "folder": "assets/about",
       "alt": "Sunset-themed illustration representing Web3 and decentralization in the About section",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333190/about/web3-and-decentralization-sunset.webp",
       "uploaded": true
@@ -58,10 +58,10 @@
     {
       "id": "img_006",
       "filename": "bridge.png",
-      "originalPath": "public/gallery/layers/bridge.png",
+      "originalPath": "assets/gallery/layers/bridge.png",
       "format": "png",
       "publicId": "gallery/layers/bridge",
-      "folder": "public/gallery/layers",
+      "folder": "assets/gallery/layers",
       "alt": "Bridge parallax layer artwork for the Gallery scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/gallery/layers/bridge.png",
       "uploaded": true
@@ -69,10 +69,10 @@
     {
       "id": "img_007",
       "filename": "clouds.png",
-      "originalPath": "public/gallery/layers/clouds.png",
+      "originalPath": "assets/gallery/layers/clouds.png",
       "format": "png",
       "publicId": "gallery/layers/clouds",
-      "folder": "public/gallery/layers",
+      "folder": "assets/gallery/layers",
       "alt": "Clouds parallax layer artwork for the Gallery scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/gallery/layers/clouds.png",
       "uploaded": true
@@ -102,10 +102,10 @@
     {
       "id": "img_010",
       "filename": "arch.webp",
-      "originalPath": "public/intro/layers/arch.webp",
+      "originalPath": "assets/intro/layers/arch.webp",
       "format": "webp",
       "publicId": "intro/layers/arch",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Archway foreground layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333193/intro/layers/arch.webp",
       "uploaded": true
@@ -113,10 +113,10 @@
     {
       "id": "img_011",
       "filename": "bird-1.webp",
-      "originalPath": "public/intro/layers/bird-1.webp",
+      "originalPath": "assets/intro/layers/bird-1.webp",
       "format": "webp",
       "publicId": "intro/layers/bird-1",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Flying bird silhouette layer 1 for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333192/intro/layers/bird-1.webp",
       "uploaded": true
@@ -124,10 +124,10 @@
     {
       "id": "img_012",
       "filename": "bird-3.webp",
-      "originalPath": "public/intro/layers/bird-3.webp",
+      "originalPath": "assets/intro/layers/bird-3.webp",
       "format": "webp",
       "publicId": "intro/layers/bird-3",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Flying bird silhouette layer 3 for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333193/intro/layers/bird-3.webp",
       "uploaded": true
@@ -135,10 +135,10 @@
     {
       "id": "img_013",
       "filename": "bird-4.webp",
-      "originalPath": "public/intro/layers/bird-4.webp",
+      "originalPath": "assets/intro/layers/bird-4.webp",
       "format": "webp",
       "publicId": "intro/layers/bird-4",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Flying bird silhouette layer 4 for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333193/intro/layers/bird-4.webp",
       "uploaded": true
@@ -146,10 +146,10 @@
     {
       "id": "img_014",
       "filename": "bird-5.webp",
-      "originalPath": "public/intro/layers/bird-5.webp",
+      "originalPath": "assets/intro/layers/bird-5.webp",
       "format": "webp",
       "publicId": "intro/layers/bird-5",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Flying bird silhouette layer 5 for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333194/intro/layers/bird-5.webp",
       "uploaded": true
@@ -157,10 +157,10 @@
     {
       "id": "img_015",
       "filename": "bridge.webp",
-      "originalPath": "public/intro/layers/bridge.webp",
+      "originalPath": "assets/intro/layers/bridge.webp",
       "format": "webp",
       "publicId": "intro/layers/bridge",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Bridge layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/intro/layers/bridge.webp",
       "uploaded": true
@@ -168,10 +168,10 @@
     {
       "id": "img_016",
       "filename": "bush-cluster.webp",
-      "originalPath": "public/intro/layers/bush-cluster.webp",
+      "originalPath": "assets/intro/layers/bush-cluster.webp",
       "format": "webp",
       "publicId": "intro/layers/bush-cluster",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Foliage bush cluster layer for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/intro/layers/bush-cluster.webp",
       "uploaded": true
@@ -179,10 +179,10 @@
     {
       "id": "img_017",
       "filename": "clouds.webp",
-      "originalPath": "public/intro/layers/clouds.webp",
+      "originalPath": "assets/intro/layers/clouds.webp",
       "format": "webp",
       "publicId": "intro/layers/clouds",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Clouds layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333195/intro/layers/clouds.webp",
       "uploaded": true
@@ -190,10 +190,10 @@
     {
       "id": "img_018",
       "filename": "palace.webp",
-      "originalPath": "public/intro/layers/palace.webp",
+      "originalPath": "assets/intro/layers/palace.webp",
       "format": "webp",
       "publicId": "intro/layers/palace",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Palace landmark layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333196/intro/layers/palace.webp",
       "uploaded": true
@@ -201,10 +201,10 @@
     {
       "id": "img_019",
       "filename": "palm-left.webp",
-      "originalPath": "public/intro/layers/palm-left.webp",
+      "originalPath": "assets/intro/layers/palm-left.webp",
       "format": "webp",
       "publicId": "intro/layers/palm-left",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Left palm tree framing layer for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333196/intro/layers/palm-left.webp",
       "uploaded": true
@@ -212,10 +212,10 @@
     {
       "id": "img_020",
       "filename": "palm-right.webp",
-      "originalPath": "public/intro/layers/palm-right.webp",
+      "originalPath": "assets/intro/layers/palm-right.webp",
       "format": "webp",
       "publicId": "intro/layers/palm-right",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Right palm tree framing layer for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333196/intro/layers/palm-right.webp",
       "uploaded": true
@@ -223,10 +223,10 @@
     {
       "id": "img_021",
       "filename": "promenade.webp",
-      "originalPath": "public/intro/layers/promenade.webp",
+      "originalPath": "assets/intro/layers/promenade.webp",
       "format": "webp",
       "publicId": "intro/layers/promenade",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Waterfront promenade layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333196/intro/layers/promenade.webp",
       "uploaded": true
@@ -234,10 +234,10 @@
     {
       "id": "img_022",
       "filename": "rickshaw.webp",
-      "originalPath": "public/intro/layers/rickshaw.webp",
+      "originalPath": "assets/intro/layers/rickshaw.webp",
       "format": "webp",
       "publicId": "intro/layers/rickshaw",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Auto-rickshaw vehicle layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/rickshaw.webp",
       "uploaded": true
@@ -245,10 +245,10 @@
     {
       "id": "img_023",
       "filename": "river.webp",
-      "originalPath": "public/intro/layers/river.webp",
+      "originalPath": "assets/intro/layers/river.webp",
       "format": "webp",
       "publicId": "intro/layers/river",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "River water layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/river.webp",
       "uploaded": true
@@ -256,10 +256,10 @@
     {
       "id": "img_024",
       "filename": "sky.webp",
-      "originalPath": "public/intro/layers/sky.webp",
+      "originalPath": "assets/intro/layers/sky.webp",
       "format": "webp",
       "publicId": "intro/layers/sky",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Sky background layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/sky.webp",
       "uploaded": true
@@ -267,10 +267,10 @@
     {
       "id": "img_025",
       "filename": "skyline.webp",
-      "originalPath": "public/intro/layers/skyline.webp",
+      "originalPath": "assets/intro/layers/skyline.webp",
       "format": "webp",
       "publicId": "intro/layers/skyline",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "City skyline silhouette layer for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/skyline.webp",
       "uploaded": true
@@ -278,10 +278,10 @@
     {
       "id": "img_026",
       "filename": "temple.webp",
-      "originalPath": "public/intro/layers/temple.webp",
+      "originalPath": "assets/intro/layers/temple.webp",
       "format": "webp",
       "publicId": "intro/layers/temple",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Temple landmark layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/temple.webp",
       "uploaded": true
@@ -289,10 +289,10 @@
     {
       "id": "img_027",
       "filename": "track.webp",
-      "originalPath": "public/intro/layers/track.webp",
+      "originalPath": "assets/intro/layers/track.webp",
       "format": "webp",
       "publicId": "intro/layers/track",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Metro rail track layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333197/intro/layers/track.webp",
       "uploaded": true
@@ -300,10 +300,10 @@
     {
       "id": "img_028",
       "filename": "train.webp",
-      "originalPath": "public/intro/layers/train.webp",
+      "originalPath": "assets/intro/layers/train.webp",
       "format": "webp",
       "publicId": "intro/layers/train",
-      "folder": "public/intro/layers",
+      "folder": "assets/intro/layers",
       "alt": "Metro train layer artwork for the Intro parallax scene",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333198/intro/layers/train.webp",
       "uploaded": true
@@ -652,10 +652,10 @@
     {
       "id": "img_060",
       "filename": "vice-city-plate.jpg",
-      "originalPath": "public/sponsors/vice-city-plate.jpg",
+      "originalPath": "assets/sponsors/vice-city-plate.jpg",
       "format": "jpg",
       "publicId": "sponsors/vice-city-plate",
-      "folder": "public/sponsors",
+      "folder": "assets/sponsors",
       "alt": "Vice City themed license plate backdrop for the Sponsors section",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333239/sponsors/vice-city-plate.jpg",
       "uploaded": true
@@ -663,10 +663,10 @@
     {
       "id": "img_061",
       "filename": "ai-and-machine-learning-sunset.webp",
-      "originalPath": "public/tracks/ai-and-machine-learning-sunset.webp",
+      "originalPath": "assets/tracks/ai-and-machine-learning-sunset.webp",
       "format": "webp",
       "publicId": "tracks/ai-and-machine-learning-sunset",
-      "folder": "public/tracks",
+      "folder": "assets/tracks",
       "alt": "Sunset-themed illustration for the AI and Machine Learning track",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333241/tracks/ai-and-machine-learning-sunset.webp",
       "uploaded": true
@@ -674,10 +674,10 @@
     {
       "id": "img_062",
       "filename": "campus-street.webp",
-      "originalPath": "public/tracks/campus-street.webp",
+      "originalPath": "assets/tracks/campus-street.webp",
       "format": "webp",
       "publicId": "tracks/campus-street",
-      "folder": "public/tracks",
+      "folder": "assets/tracks",
       "alt": "Illustrated campus street backdrop for the Tracks section",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/tracks/campus-street.webp",
       "uploaded": true
@@ -685,10 +685,10 @@
     {
       "id": "img_063",
       "filename": "education-and-access-sunset.webp",
-      "originalPath": "public/tracks/education-and-access-sunset.webp",
+      "originalPath": "assets/tracks/education-and-access-sunset.webp",
       "format": "webp",
       "publicId": "tracks/education-and-access-sunset",
-      "folder": "public/tracks",
+      "folder": "assets/tracks",
       "alt": "Sunset-themed illustration for the Education and Access track",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/tracks/education-and-access-sunset.webp",
       "uploaded": true
@@ -696,10 +696,10 @@
     {
       "id": "img_064",
       "filename": "healthtech-sunset.webp",
-      "originalPath": "public/tracks/healthtech-sunset.webp",
+      "originalPath": "assets/tracks/healthtech-sunset.webp",
       "format": "webp",
       "publicId": "tracks/healthtech-sunset",
-      "folder": "public/tracks",
+      "folder": "assets/tracks",
       "alt": "Sunset-themed illustration for the HealthTech track",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/tracks/healthtech-sunset.webp",
       "uploaded": true
@@ -707,10 +707,10 @@
     {
       "id": "img_065",
       "filename": "off-script-panorama.webp",
-      "originalPath": "public/tracks/off-script-panorama.webp",
+      "originalPath": "assets/tracks/off-script-panorama.webp",
       "format": "webp",
       "publicId": "tracks/off-script-panorama",
-      "folder": "public/tracks",
+      "folder": "assets/tracks",
       "alt": "Panoramic illustration for the Off-Script track",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333242/tracks/off-script-panorama.webp",
       "uploaded": true
@@ -718,10 +718,10 @@
     {
       "id": "img_066",
       "filename": "open-innovation-sunset.webp",
-      "originalPath": "public/tracks/open-innovation-sunset.webp",
+      "originalPath": "assets/tracks/open-innovation-sunset.webp",
       "format": "webp",
       "publicId": "tracks/open-innovation-sunset",
-      "folder": "public/tracks",
+      "folder": "assets/tracks",
       "alt": "Sunset-themed illustration for the Open Innovation track",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333243/tracks/open-innovation-sunset.webp",
       "uploaded": true
@@ -729,10 +729,10 @@
     {
       "id": "img_067",
       "filename": "sustainability-sunset.webp",
-      "originalPath": "public/tracks/sustainability-sunset.webp",
+      "originalPath": "assets/tracks/sustainability-sunset.webp",
       "format": "webp",
       "publicId": "tracks/sustainability-sunset",
-      "folder": "public/tracks",
+      "folder": "assets/tracks",
       "alt": "Sunset-themed illustration for the Sustainability track",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333244/tracks/sustainability-sunset.webp",
       "uploaded": true
@@ -740,10 +740,10 @@
     {
       "id": "img_068",
       "filename": "web3-and-decentralization-sunset.webp",
-      "originalPath": "public/tracks/web3-and-decentralization-sunset.webp",
+      "originalPath": "assets/tracks/web3-and-decentralization-sunset.webp",
       "format": "webp",
       "publicId": "tracks/web3-and-decentralization-sunset",
-      "folder": "public/tracks",
+      "folder": "assets/tracks",
       "alt": "Sunset-themed illustration for the Web3 and Decentralization track",
       "cloudinaryUrl": "https://res.cloudinary.com/njiv5l3m/image/upload/v1797333244/tracks/web3-and-decentralization-sunset.webp",
       "uploaded": true
@@ -751,10 +751,10 @@
     {
       "id": "img_069",
       "filename": "01-arrival.webp",
-      "originalPath": "public/gallery/photos/01-arrival.webp",
+      "originalPath": "assets/gallery/photos/01-arrival.webp",
       "format": "webp",
       "publicId": "gallery/photos/01-arrival",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "Auditorium stage with the Welcome to HackNITR screen, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958632/gallery/photos/01-arrival.webp",
       "uploaded": true
@@ -762,10 +762,10 @@
     {
       "id": "img_070",
       "filename": "02-opening-ceremony.webp",
-      "originalPath": "public/gallery/photos/02-opening-ceremony.webp",
+      "originalPath": "assets/gallery/photos/02-opening-ceremony.webp",
       "format": "webp",
       "publicId": "gallery/photos/02-opening-ceremony",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "Guests lighting the lamp at the opening ceremony, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958632/gallery/photos/02-opening-ceremony.webp",
       "uploaded": true
@@ -773,10 +773,10 @@
     {
       "id": "img_071",
       "filename": "03-hacking-begins.webp",
-      "originalPath": "public/gallery/photos/03-hacking-begins.webp",
+      "originalPath": "assets/gallery/photos/03-hacking-begins.webp",
       "format": "webp",
       "publicId": "gallery/photos/03-hacking-begins",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "Hosts on stage beside the May the Hacking Begin screen, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958635/gallery/photos/03-hacking-begins.webp",
       "uploaded": true
@@ -784,10 +784,10 @@
     {
       "id": "img_072",
       "filename": "04-idea-in-motion.webp",
-      "originalPath": "public/gallery/photos/04-idea-in-motion.webp",
+      "originalPath": "assets/gallery/photos/04-idea-in-motion.webp",
       "format": "webp",
       "publicId": "gallery/photos/04-idea-in-motion",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "Participants working on laptops in the hacking hall, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958639/gallery/photos/04-idea-in-motion.webp",
       "uploaded": true
@@ -795,10 +795,10 @@
     {
       "id": "img_073",
       "filename": "05-mentors.webp",
-      "originalPath": "public/gallery/photos/05-mentors.webp",
+      "originalPath": "assets/gallery/photos/05-mentors.webp",
       "format": "webp",
       "publicId": "gallery/photos/05-mentors",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "A mentor helping a team at their laptop, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958641/gallery/photos/05-mentors.webp",
       "uploaded": true
@@ -806,10 +806,10 @@
     {
       "id": "img_074",
       "filename": "06-build-mode.webp",
-      "originalPath": "public/gallery/photos/06-build-mode.webp",
+      "originalPath": "assets/gallery/photos/06-build-mode.webp",
       "format": "webp",
       "publicId": "gallery/photos/06-build-mode",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "Participants concentrating on their laptops, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958643/gallery/photos/06-build-mode.webp",
       "uploaded": true
@@ -817,10 +817,10 @@
     {
       "id": "img_075",
       "filename": "07-takeaways.webp",
-      "originalPath": "public/gallery/photos/07-takeaways.webp",
+      "originalPath": "assets/gallery/photos/07-takeaways.webp",
       "format": "webp",
       "publicId": "gallery/photos/07-takeaways",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "A participant receiving a coding book, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958643/gallery/photos/07-takeaways.webp",
       "uploaded": true
@@ -828,10 +828,10 @@
     {
       "id": "img_076",
       "filename": "08-demos-and-pitching.webp",
-      "originalPath": "public/gallery/photos/08-demos-and-pitching.webp",
+      "originalPath": "assets/gallery/photos/08-demos-and-pitching.webp",
       "format": "webp",
       "publicId": "gallery/photos/08-demos-and-pitching",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "A team presenting their project to a judge, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958644/gallery/photos/08-demos-and-pitching.webp",
       "uploaded": true
@@ -839,10 +839,10 @@
     {
       "id": "img_077",
       "filename": "09-winners.webp",
-      "originalPath": "public/gallery/photos/09-winners.webp",
+      "originalPath": "assets/gallery/photos/09-winners.webp",
       "format": "webp",
       "publicId": "gallery/photos/09-winners",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "A winning team on stage with their awards, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958644/gallery/photos/09-winners.webp",
       "uploaded": true
@@ -850,10 +850,10 @@
     {
       "id": "img_078",
       "filename": "10-crew.webp",
-      "originalPath": "public/gallery/photos/10-crew.webp",
+      "originalPath": "assets/gallery/photos/10-crew.webp",
       "format": "webp",
       "publicId": "gallery/photos/10-crew",
-      "folder": "public/gallery/photos",
+      "folder": "assets/gallery/photos",
       "alt": "Group photo of participants and organisers, gallery photo",
       "cloudinaryUrl": "https://res.cloudinary.com/rc3ovz2x/image/upload/v1797958646/gallery/photos/10-crew.webp",
       "uploaded": true

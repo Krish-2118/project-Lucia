@@ -1,4 +1,4 @@
-// Uploads the images listed in public/cloudinary-metadata/ to Cloudinary under their publicId, then writes each
+// Uploads the images listed in assets/cloudinary-metadata/ to Cloudinary under their publicId, then writes each
 // secure URL back into the metadata ("cloudinaryUrl", "uploaded": true) in every JSON file that lists it.
 // Credentials: put CLOUDINARY_URL=cloudinary://<api_key>:<api_secret>@<cloud_name> in .env.local (git-ignored). Never printed.
 // Only the images the site loads from that account (cloudFor in src/lib/cdn.ts) are sent; the rest are skipped.
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { cloudFor } from '../src/lib/cdn.ts';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const metaDir = path.join(root, 'public', 'cloudinary-metadata');
+const metaDir = path.join(root, 'assets', 'cloudinary-metadata');
 const all = process.argv.includes('--all'), dry = process.argv.includes('--dry');
 
 if (!dry) {
