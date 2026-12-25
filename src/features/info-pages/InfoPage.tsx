@@ -5,9 +5,10 @@ import { siteConfig } from "@/config/site";
 import "./info-pages.css";
 
 const pages = [["/about", "About"], ["/tracks", "Tracks"], ["/contact", "Contact"]] as const;
+const legal = [["/privacy", "Privacy"], ["/terms", "Terms"]] as const;
 
-/** Frame of the plain pages (/about, /tracks, /contact): readable without scripts, light to load, and each links to the others. */
-export function InfoPage({ path, title, intro, children }: { path: (typeof pages)[number][0]; title: string; intro: string; children: ReactNode }) {
+/** Frame of the plain pages (/about, /tracks, /contact, /privacy, /terms): readable without scripts, light to load, and each links to the others. */
+export function InfoPage({ path, title, intro, children }: { path: (typeof pages | typeof legal)[number][0]; title: string; intro: string; children: ReactNode }) {
   return (
     <div className="info">
       <header className="info-head">
@@ -29,6 +30,9 @@ export function InfoPage({ path, title, intro, children }: { path: (typeof pages
       <main className="info-wrap info-body">{children}</main>
       <footer className="info-wrap info-foot">
         <Link className="info-back" href="/#menu">Enter the HackNITR city</Link>
+        <nav className="info-legal" aria-label="Legal">
+          {legal.map(([href, label]) => <Link key={href} href={href} aria-current={href === path ? "page" : undefined}>{label}</Link>)}
+        </nav>
         <p>HackNITR 8.0, NIT Rourkela, Odisha</p>
       </footer>
     </div>

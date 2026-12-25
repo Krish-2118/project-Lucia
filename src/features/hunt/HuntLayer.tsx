@@ -54,7 +54,7 @@ function Gate() {
             {error ? <button type="button" className="hunt-go" onClick={() => answerGate(true)}>{huntCopy.retry}</button> : !off && <GoogleButton />}
             <button type="button" className="hunt-quiet" onClick={() => answerGate(false)}>{off ? huntCopy.gotIt : huntCopy.later}</button>
           </div>
-          {!error && !off && <p className="hunt-small">{huntCopy.privacy}</p>}
+          {!error && !off && <p className="hunt-small">{huntCopy.privacy} <a href="/privacy" target="_blank">Privacy policy</a></p>}
         </>}
       </div>
     </dialog>,
