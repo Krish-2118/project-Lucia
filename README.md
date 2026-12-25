@@ -36,9 +36,10 @@ src/
   hooks/               Reusable client-side hooks
   lib/                 Shared utilities and service integrations
   types/               Types shared across features
-public/                Every image the site uses, one folder per scene
-  intro/               Wordmark, cut scene layers (layers/), raw Gemini originals (raw/)
-  about/  gallery/  sponsors/
+public/                Only what our own host serves: the SVGs and Xori. Keep large files out, anyone can download them from here
+assets/                Originals of the images Cloudinary serves, one folder per scene (upload: scripts/upload-cloudinary.mjs)
+  intro/               Cut scene layers (layers/), raw Gemini originals (raw/)
+  about/  gallery/  sponsors/  tracks/
 tests/                Future automated tests
 ```
 
@@ -55,7 +56,7 @@ Empty folders contain `.gitkeep` files so the structure survives a clone. Remove
 - Keep secrets in `.env.local`, which Git ignores. Only use `NEXT_PUBLIC_` for values intended to be public.
 - Add behavior-focused tests with new features and wire their runner into `npm run check` when introduced.
 
-- The event schedule in `src/content/events.ts` is a placeholder. The intro scene and menu backdrop are stacked from the Gemini layers in `assets/intro/raw/`: positions are in `src/content/scene-layout.ts` (edit and save, the page updates). After adding or replacing a raw layer, run `npm run art -- --recut` to cut it out into `public/intro/layers/`. Regenerate the campus map with `node scripts/build-map.mjs`; image prompts for missing art are in `IMAGE-PROMPTS.md`.
+- The event schedule in `src/content/events.ts` is a placeholder. The intro scene and menu backdrop are stacked from the Gemini layers in `assets/intro/raw/`: positions are in `src/content/scene-layout.ts` (edit and save, the page updates). After adding or replacing a raw layer, run `npm run art -- --recut` to cut it out into `assets/intro/layers/`. Regenerate the campus map with `node scripts/build-map.mjs`; image prompts for missing art are in `IMAGE-PROMPTS.md`.
 
 - The main menu hides an easter egg: tap the palm tree three times and a coconut falls, cracks open by the auto, and its letter opens a short puzzle. The letter animation is a shared component, `src/components/ui/letter` (usage in its README), for showing any message the same way. Its puzzles are in the database (see below).
 
@@ -75,6 +76,7 @@ How it stays safe:
 - The browser never talks to Supabase and never gets an answer. The routes in `src/app/api` call the `hunt_*` database functions with the secret key; the tables are closed to every API key, and the database itself compares answers, limits guesses (5 a minute) and counts each egg once. `npm test` checks these rules.
 - The session is a random token in an httpOnly cookie; the database keeps only its hash.
 - An egg without a riddle counts when the browser claims it, so a script could claim it without finding it. Check finishers before giving out prizes: `select * from hunt.finds order by player_id, found_at;` shows when each egg was found.
+- `src/lib/server/rate-limit.ts` allows 300 API calls a minute per address, counted per server instance. Add a rate limit on `/api/` in the host's firewall too: only that stops requests before they are billed.
 - An outside script, image host or embed must be allowed in `next.config.ts` (Content-Security-Policy), or the browser blocks it.
 
 To open an egg from new code, `await unlock("<id>")` (`src/features/hunt/hunt.ts`) and show its card only if that returns something. End the card with `<ClaimPoint egg="<id>" />`.

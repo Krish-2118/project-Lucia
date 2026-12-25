@@ -2,7 +2,7 @@
 // PLACEHOLDER captions: replace them with confirmed details before launch.
 //
 // To add or replace a photo: crop it to 16:10, landscape, at least 1920 px wide if possible, and save it as WebP in
-// public/gallery/photos/. List it in public/cloudinary-metadata/gallery/photos.json and index.json with "uploaded": false, then
+// assets/gallery/photos/. List it in assets/cloudinary-metadata/gallery/photos.json and index.json with "uploaded": false, then
 // run `node scripts/upload-cloudinary.mjs`. The site loads its photos from Cloudinary, so a photo shows up only once it is uploaded.
 
 export interface GalleryItem {
@@ -10,7 +10,7 @@ export interface GalleryItem {
   title: string;
   /** Shown under the photo when it is opened. */
   caption: string;
-  /** Path inside /public. */
+  /** Path inside /assets (its Cloudinary publicId, plus the extension). */
   image: string;
   /** What the photo shows, for screen readers. */
   alt: string;

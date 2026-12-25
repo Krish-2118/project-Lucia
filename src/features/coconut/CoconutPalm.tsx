@@ -12,7 +12,7 @@ import "./coconut.css";
 // Third tap: one coconut of the painted cluster drops, bounces, rolls up to the back of the auto, bonks it and cracks open, and a letter
 // floats up out of it. Clicking the letter hands its position to onOpen, which flies it into the puzzle (CoconutPuzzle.tsx).
 // On phones the palm stands beside the auto instead (phonePalm), and the coconut drops onto the auto's roof and cracks open there (below).
-// Positions are pixels on the palm image (public/intro/layers/palm-right.webp), so they follow the tree wherever the layout puts it.
+// Positions are pixels on the palm image (assets/intro/layers/palm-right.webp), so they follow the tree wherever the layout puts it.
 const [PW, PH] = art["palm-right"];
 const NUT = { x: 411, y: 452, w: 38, h: 48 };   // box around the bottom-left coconut of the painted cluster: this one falls
 const CX = NUT.x + NUT.w / 2, CY = NUT.y + NUT.h / 2;

@@ -1,4 +1,5 @@
 import "server-only";
+import { tooMany } from "./rate-limit";
 import { huntReady } from "./supabase";
 
 const MAX_BODY = 4096;
@@ -19,6 +20,7 @@ function fromOurPages(request: Request) {
  */
 export function post<Context = unknown>(handler: (body: Record<string, unknown>, context: Context, request: Request) => Promise<Response>) {
   return async (request: Request, context: Context) => {
+    if (tooMany(request)) return reply({ error: "busy" }, 429);
     if (!fromOurPages(request)) return reply({ error: "forbidden" }, 403);
     if (!request.headers.get("content-type")?.startsWith("application/json")) return reply({ error: "bad-request" }, 415);
     if (!huntReady) return reply({ error: "off" }, 503);

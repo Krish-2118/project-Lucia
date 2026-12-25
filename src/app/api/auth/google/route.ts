@@ -1,6 +1,7 @@
 import { after } from "next/server";
 import { post, reply } from "@/lib/server/api";
 import { playerName } from "@/lib/server/player-name";
+import { clientAddress } from "@/lib/server/rate-limit";
 import { sessionHash, startSession, takeNonce } from "@/lib/server/session";
 import { rpc, supabase } from "@/lib/server/supabase";
 import type { Me } from "@/features/hunt/types";
@@ -11,7 +12,7 @@ export const POST = post(async (body, _context, request) => {
   if (!nonce || typeof credential !== "string" || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(credential)) return reply({ error: "sign-in" }, 400);
 
   // Supabase limits sign-ins per address; without this every visitor would share this server's.
-  const address = (request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0])?.trim();
+  const address = clientAddress(request);
   const client = supabase(address ? { "sb-forwarded-for": address } : {});
   const { data, error } = await client.auth.signInWithIdToken({ provider: "google", token: credential, nonce });
   if (error || !data.user) {
