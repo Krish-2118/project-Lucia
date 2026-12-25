@@ -1,12 +1,9 @@
 // Everything the Contact phone shows (src/features/contact). Edit here; the phone reads nothing else.
-// shortcut: organiser numbers and social handles are placeholders until the team confirms them; fill in before launch.
-// An empty phone renders as "TBA" and is not dialable; an empty href hides that app.
+// An empty href hides that app.
 
 export const organisers = [
-  { name: "Lead Organiser", role: "General queries", phone: "" },
-  { name: "Sponsorship Desk", role: "Partners & sponsors", phone: "" },
-  { name: "Outreach Team", role: "Colleges & communities", phone: "" },
-  { name: "Tech Team", role: "Platform & submissions", phone: "" },
+  { name: "Lead Organiser 1", phone: "+91 72056 80081" },
+  { name: "Lead Organiser 2", phone: "+91 95834 59367" },
 ];
 
 export const mailboxes = [

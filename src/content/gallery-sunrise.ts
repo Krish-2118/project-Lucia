@@ -16,5 +16,5 @@ export const sunriseLetter = {
   /** Who it's from. */
   signoff: "Team HackNITR",
   /** The button that closes the message. */
-  back: "← BACK TO THE GALLERY",
+  back: "BACK TO THE GALLERY",
 };

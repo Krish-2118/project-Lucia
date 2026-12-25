@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useEffect, useRef, useState } from "react";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
 import { bugReportCopy } from "@/content/bug-report";
@@ -38,7 +39,7 @@ export function BugReport({ egg, from, onClose }: { egg: Opened; from: DOMRect |
 
   return (
     <LetterReveal className="scene info-scene" from={from} aria-labelledby="bug-title" onOpened={() => title.current?.focus({ preventScroll: true })}>
-      <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
+      <button className="back" aria-label="Main menu" onClick={onClose}><Arrow direction="left" /> <kbd>ESC</kbd></button>
       <p className="eyebrow">{!riddle ? bugReportCopy.plain.eyebrow : solved ? bugReportCopy.found : bugReportCopy.eyebrow}</p>
       <h2 id="bug-title" ref={title} tabIndex={-1}>{riddle ? bugReportCopy.title : bugReportCopy.plain.title}</h2>
       {!riddle ? (

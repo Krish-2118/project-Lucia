@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { siteConfig } from "@/config/site";
@@ -89,7 +90,7 @@ export function ContactPhone({ onClose }: { onClose: () => void }) {
 
   return (
     <section className="scene contact" onPointerMove={tilt}>
-      <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
+      <button className="back" aria-label="Main menu" onClick={onClose}><Arrow direction="left" /> <kbd>ESC</kbd></button>
       <div className="ct-copy">
         <p className="eyebrow">HACKNITR 8.0 • NIT ROURKELA</p>
         <h2>CONTACT</h2>
@@ -148,10 +149,8 @@ export function ContactPhone({ onClose }: { onClose: () => void }) {
                 {organisers.map((o) => (
                   <li key={o.name}>
                     <span className="ph-avatar" aria-hidden="true">{initials(o.name)}</span>
-                    <span className="ph-who"><b>{o.name}</b><small>{o.role}</small></span>
-                    {o.phone
-                      ? <a className="ph-dial" href={`tel:${o.phone.replace(/\s/g, "")}`} aria-label={`Call ${o.name}, ${o.phone}`}>{icons.calls}</a>
-                      : <span className="ph-tba">TBA</span>}
+                    <span className="ph-who"><b>{o.name}</b><small>{o.phone}</small></span>
+                    <a className="ph-dial" href={`tel:${o.phone.replace(/\s/g, "")}`} aria-label={`Call ${o.name}, ${o.phone}`}>{icons.calls}</a>
                   </li>
                 ))}
               </ul>
@@ -173,7 +172,7 @@ export function ContactPhone({ onClose }: { onClose: () => void }) {
             <AppScreen title="Maps" onHome={home}>
               <div className="ph-bigmap" aria-hidden="true"><i /></div>
               <p className="ph-place"><b>{venue.name}</b>{venue.address}</p>
-              <a className="ph-cta" href={venue.maps} target="_blank" rel="noreferrer">Get directions ↗</a>
+              <a className="ph-cta" href={venue.maps} target="_blank" rel="noreferrer">Get directions <Arrow direction="up-right" /></a>
             </AppScreen>
           )}
 

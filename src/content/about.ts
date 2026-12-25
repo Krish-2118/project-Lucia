@@ -1,4 +1,4 @@
-import { siteConfig } from "@/config/site";
+import { siteConfig, tracksAnnounced } from "@/config/site";
 
 // Text of the /about page. Every answer is a public claim that search engines quote, so keep it confirmed and up to date.
 export const aboutPage = {
@@ -11,7 +11,9 @@ export const aboutPage = {
     },
     {
       heading: "What you can build",
-      body: "There are six tracks: AI and machine learning, Web3 and decentralization, sustainability, healthtech, education and access, and open innovation. Pick one, combine a few, or go off-script.",
+      body: tracksAnnounced
+        ? "There are six tracks: AI and machine learning, Web3 and decentralization, sustainability, healthtech, education and access, and open innovation. Pick one, combine a few, or go off-script."
+        : "The HackNITR 8.0 tracks are coming soon. They will be published on this website.",
     },
     {
       heading: "Who runs it",

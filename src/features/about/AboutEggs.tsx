@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useEscape } from "@/components/ui/useEscape";
@@ -175,7 +176,7 @@ export function AboutWanted({ onRegister }: { onRegister: () => void }) {
               </p>
               <ClaimPoint egg="wanted" className={styles.eggClaim} />
               <button type="button" onClick={onRegister} className={styles.posterLink}>
-                Turn yourself in <span aria-hidden="true">→</span>
+                Turn yourself in <Arrow />
               </button>
             </div>
           </div>,
@@ -289,7 +290,7 @@ export function AboutBoat({ onRegister }: { onRegister: () => void }) {
           Boarding pass to HACKNITR 8.0?
           <ClaimPoint egg="boat" className={styles.eggClaim} />
           <button type="button" onClick={onRegister} className={styles.captainLink}>
-            Register now <span aria-hidden="true">→</span>
+            Register now <Arrow />
           </button>
         </div>
       )}

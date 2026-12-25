@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useEffect, useRef } from "react";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
@@ -49,7 +50,7 @@ export function TrainLetter({ egg, from, onClose }: { egg: Opened; from: DOMRect
         }}
       >
         <button ref={back} type="button" className="back" onClick={onClose}>
-          ← BACK TO THE CITY <kbd>ESC</kbd>
+          <Arrow direction="left" /> BACK TO THE CITY <kbd>ESC</kbd>
         </button>
         <p className="eyebrow">{trainCopy.eyebrow}</p>
         <h2>{trainCopy.title}</h2>

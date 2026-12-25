@@ -288,11 +288,6 @@
   font-size: 1.4375rem;
 }
 
-.missionButton span {
-  font-family: Arial, sans-serif;
-  font-weight: 400;
-}
-
 /* Event intel card */
 .intel {
   display: grid;
@@ -1097,12 +1092,11 @@
     filter: drop-shadow(0 0 .7rem #d62991a6);
   }
 
-  .missionButton span {
-    display: inline-block;
+  .missionButton svg {
     transition: transform .2s ease;
   }
 
-  .missionButton:hover span {
+  .missionButton:hover svg {
     transform: translateX(4px);
   }
 
@@ -1394,6 +1388,9 @@
 }
 
 .posterLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
   margin-top: .5rem;
   padding: .7rem 1.8rem .6rem;
   background: var(--about-pink);
@@ -1478,6 +1475,9 @@
 }
 
 .captainLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
   margin-top: .2rem;
   padding: .35rem .9rem .3rem;
   background: var(--about-pink);

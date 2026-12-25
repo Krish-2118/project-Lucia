@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type AnimationEvent, type CSSProperties, type ReactNode, type Ref } from "react";
@@ -344,7 +345,7 @@ export function MissionSelect({
                     onBlur={() => setSlideHasKeyboardFocus(false)}
                     onClick={(event) => openBriefing(mission, event.currentTarget)}
                   >
-                    View briefing <span aria-hidden="true">→</span>
+                    View briefing <Arrow />
                   </button>
                   {isSelected && (
                     <span className={styles.selectedMark} id={selectionLabel}>Selected mission</span>
@@ -367,7 +368,7 @@ export function MissionSelect({
             <div className={styles.turnFront}>
               {pageTurn.direction === 1 ? (
                 <MagazineArticle mission={missions[pageTurn.from]}>
-                  <span className={styles.action}>View briefing <span>→</span></span>
+                  <span className={styles.action}>View briefing <Arrow /></span>
                 </MagazineArticle>
               ) : (
                 <MagazineCover mission={missions[pageTurn.from]} index={pageTurn.from} />
@@ -378,7 +379,7 @@ export function MissionSelect({
                 <MagazineCover mission={missions[slideIndex]} index={slideIndex} />
               ) : (
                 <MagazineArticle mission={missions[slideIndex]}>
-                  <span className={styles.action}>View briefing <span>→</span></span>
+                  <span className={styles.action}>View briefing <Arrow /></span>
                 </MagazineArticle>
               )}
             </div>
@@ -400,14 +401,14 @@ export function MissionSelect({
             aria-controls="mission-spread"
             onClick={() => requestPage((slideIndex - 1 + missions.length) % missions.length, -1)}
           >
-            <span aria-hidden="true">←</span> Previous page
+            <Arrow direction="left" /> Previous page
           </button>
           <button
             type="button"
             aria-controls="mission-spread"
             onClick={() => requestPage((slideIndex + 1) % missions.length, 1)}
           >
-            Next page <span aria-hidden="true">→</span>
+            Next page <Arrow />
           </button>
         </div>
       )}
@@ -438,14 +439,14 @@ export function MissionSelect({
             <div className={styles.briefingPaper}>
               <div className={styles.briefingPager} role="group" aria-label="Browse tracks">
                 <button type="button" onClick={() => turnPage(-1)}>
-                  <span aria-hidden="true">←</span> Previous page
+                  <Arrow direction="left" /> Previous page
                 </button>
                 <span role="status">
                   <span aria-hidden="true">{districtNumber(briefingIndex)} / {String(missions.length).padStart(2, "0")}</span>
                   <span className="sr-only">Track {briefingIndex + 1} of {missions.length}. {activeMission.name}.</span>
                 </span>
                 <button type="button" onClick={() => turnPage(1)}>
-                  Next page <span aria-hidden="true">→</span>
+                  Next page <Arrow />
                 </button>
               </div>
               <div className={styles.briefingBody} key={activeMission.id}>
@@ -476,11 +477,11 @@ export function MissionSelect({
                   </div>
                   {activeIsSelected ? (
                     <button type="button" className={styles.action} onClick={() => { briefing.current?.close(); onRegister(); }} ref={registration}>
-                      Continue to registration <span aria-hidden="true">→</span>
+                      Continue to registration <Arrow />
                     </button>
                   ) : (
                     <button type="button" className={styles.action} onClick={() => confirmMission(activeMission)}>
-                      Select mission <span aria-hidden="true">→</span>
+                      Select mission <Arrow />
                     </button>
                   )}
                 </div>

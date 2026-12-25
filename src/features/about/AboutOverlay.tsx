@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useEffect, type ReactNode } from "react";
 import styles from "./about.module.css";
 
@@ -60,7 +61,7 @@ export function AboutOverlay({
     >
       <div className={styles.overlayBack}>
         <button type="button" className="back" aria-label="Main menu" onClick={onClose}>
-          ← <kbd>ESC</kbd>
+          <Arrow direction="left" /> <kbd>ESC</kbd>
         </button>
       </div>
       {children}

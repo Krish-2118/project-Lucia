@@ -16,6 +16,16 @@
   font-synthesis: none;
 }
 
+/* Arrow.tsx. In a flex row the row centres it; in running text it is centred on the capitals (Barlow's are .7em tall). */
+.arrow-icon {
+  --arrow-size: 1.15em;
+  display: inline-block;
+  flex: none;
+  width: var(--arrow-size);
+  height: var(--arrow-size);
+  vertical-align: calc(.35em - var(--arrow-size) / 2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

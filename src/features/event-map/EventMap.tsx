@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { siteConfig } from "@/config/site";
 import { events, places, type EventType, type HackEvent } from "@/content/events";
@@ -151,7 +152,7 @@ export function EventMap({ onClose }: { onClose: () => void }) {
       </div>
 
       <header className="emap-head">
-        <button className="back emap-back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
+        <button className="back emap-back" aria-label="Main menu" onClick={onClose}><Arrow direction="left" /> <kbd>ESC</kbd></button>
         <p className="emap-title">HACKNITR <b>8.0</b></p>
         <p className="emap-status"><b>OpenCode x DSC presents</b><span>{day ? `Day ${day}` : "Both days"} · {siteConfig.dates.label}</span><span>NIT Rourkela</span></p>
         <nav className="emap-tabs" aria-label="Schedule day">
@@ -166,7 +167,7 @@ export function EventMap({ onClose }: { onClose: () => void }) {
       </div>
 
       <ul className="emap-keys" aria-label="Controls">
-        <li>Events <kbd>←</kbd><kbd>→</kbd></li>
+        <li>Events <kbd><Arrow direction="left" /><span className="sr-only">Left arrow</span></kbd><kbd><Arrow /><span className="sr-only">Right arrow</span></kbd></li>
         <li>Zoom <kbd>Scroll</kbd></li>
         <li>Back <kbd>Esc</kbd></li>
       </ul>

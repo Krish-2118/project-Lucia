@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { events, type EventType } from "@/content/events";
 import "./timeline.css";
@@ -96,7 +97,7 @@ export function Timeline({ onClose }: { onClose: () => void }) {
   return (
     <section className="scene timeline" ref={root}>
       <header className="tl-head">
-        <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
+        <button className="back" aria-label="Main menu" onClick={onClose}><Arrow direction="left" /> <kbd>ESC</kbd></button>
         <div className="tl-title">
           <p className="eyebrow">HACKNITR 8.0 • NIT ROURKELA</p>
           <h2>TIMELINE</h2>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import Image from "next/image";
 import { useEffect, useRef, type RefObject } from "react";
@@ -200,11 +201,11 @@ export function CameraLightbox({
             className="gal-lightbox-nav-btn"
             aria-label="Previous photo"
           >
-            <span aria-hidden="true">←</span> PREV
+            <Arrow direction="left" /> PREV
           </button>
 
           <span className="gal-lightbox-key-hint">
-            [← →] BROWSE
+            [<Arrow direction="left" /> <Arrow />] BROWSE
           </span>
 
           <button
@@ -213,7 +214,7 @@ export function CameraLightbox({
             className="gal-lightbox-nav-btn"
             aria-label="Next photo"
           >
-            NEXT <span aria-hidden="true">→</span>
+            NEXT <Arrow />
           </button>
         </div>
       </div>

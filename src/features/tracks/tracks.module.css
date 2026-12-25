@@ -54,6 +54,11 @@
   content: "";
 }
 
+/* Coming soon: one screen, so no strip of scenery below the hero. */
+.soon::after {
+  display: none;
+}
+
 .scenery {
   position: absolute;
   inset: 0;
@@ -283,6 +288,7 @@
   letter-spacing: .04em;
   text-decoration: none;
   text-transform: uppercase;
+  cursor: pointer;
 }
 
 .explore:focus-visible {
@@ -918,6 +924,9 @@
 }
 
 .briefingPager button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
   min-height: 2.75rem;
   padding-inline: .4rem;
   border-radius: .25rem;
@@ -927,6 +936,22 @@
 
 .briefingPager button:hover {
   background: #e9c8d560;
+}
+
+.briefingPager > span {
+  white-space: nowrap;
+}
+
+/* Phones: small enough to keep each label on one line. */
+@media (max-width: 30rem) {
+  .briefingPager {
+    font-size: .875rem;
+  }
+
+  .briefingPager button {
+    gap: .35rem;
+    padding-inline: .15rem;
+  }
 }
 
 .briefingBody {
@@ -1275,11 +1300,11 @@
     animation: callout-pan 1.15s ease-out both;
   }
 
-  .action span {
+  .action svg {
     transition: transform .18s ease;
   }
 
-  .action:is(:hover, :focus-visible) span {
+  .action:is(:hover, :focus-visible) svg {
     transform: translateX(.25rem);
   }
 }

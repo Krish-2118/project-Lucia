@@ -1,5 +1,7 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
+
 interface HackNitrHeaderProps {
   onClose?: () => void;
 }
@@ -9,7 +11,7 @@ export const HackNitrHeader = ({ onClose }: HackNitrHeaderProps) =>
   onClose ? (
     <header className="vc-header">
       <button type="button" className="back" aria-label="Main menu" onClick={onClose}>
-        ← <kbd>ESC</kbd>
+        <Arrow direction="left" /> <kbd>ESC</kbd>
       </button>
     </header>
   ) : null;

@@ -1,3 +1,4 @@
+import { Arrow } from "@/components/ui/Arrow";
 import Link from "next/link";
 import { LivingScene } from "@/components/scene/LivingScene";
 import { boardCopy } from "@/content/leaderboard";
@@ -17,7 +18,7 @@ export function Leaderboard({ rows }: { rows: BoardRow[] | null }) {
       <div className="board-city" aria-hidden="true"><LivingScene variant="backdrop" /></div>
       <main className="board-page">
         <header className="board-head">
-          <Link className="board-back" href="/#menu"><span aria-hidden="true">←</span> {boardCopy.back}</Link>
+          <Link className="board-back" href="/#menu"><Arrow direction="left" /> {boardCopy.back}</Link>
           <h1>{boardCopy.title}</h1>
           <p className="board-intro">{boardCopy.intro}</p>
           <YourCard />

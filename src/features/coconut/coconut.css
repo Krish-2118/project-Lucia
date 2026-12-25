@@ -60,8 +60,7 @@
 .coco-input{flex:1 1 220px;min-width:0;padding:12px 14px;border:1px solid var(--purple);background:rgb(255 255 255/.06);color:var(--white);font:600 18px var(--font-barlow);letter-spacing:.04em}
 .coco-input::placeholder{color:rgb(255 255 255/.45)}
 .coco-input:focus-visible,.coco-submit:focus-visible{outline:2px solid var(--white);outline-offset:3px}
-.coco-submit{background:var(--purple);color:var(--white);border:1px solid var(--white);padding:12px 20px;font:700 16px var(--font-barlow);letter-spacing:.12em;cursor:pointer;transform:skewX(-9deg)}
-.coco-submit span{margin-left:14px}
+.coco-submit{display:inline-flex;align-items:center;gap:14px;background:var(--purple);color:var(--white);border:1px solid var(--white);padding:12px 20px;font:700 16px var(--font-barlow);letter-spacing:.12em;cursor:pointer;transform:skewX(-9deg)}
 .coco-wrong{margin:14px 0 0;color:var(--pink);font-weight:700;font-size:16px;letter-spacing:.04em}
 .coco-nope{animation:coco-nope .4s ease-in-out}
 @keyframes coco-nope{20%{transform:translateX(-8px) rotate(-.6deg)}45%{transform:translateX(7px) rotate(.5deg)}70%{transform:translateX(-4px)}}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useCallback, useEffect, useRef } from "react";
 import { StreetCruise } from "@/features/gallery/components/StreetCruise";
 import "@/features/gallery/gallery.css";
@@ -45,7 +46,7 @@ export function GalleryExperience({ onClose }: GalleryExperienceProps) {
     >
       <div className="gal-overlay-back-bar">
         <button type="button" className="back" aria-label="Main menu" onClick={onClose}>
-          ← <kbd>ESC</kbd>
+          <Arrow direction="left" /> <kbd>ESC</kbd>
         </button>
       </div>
 
@@ -57,14 +58,14 @@ export function GalleryExperience({ onClose }: GalleryExperienceProps) {
         </p>
         <div className="gal-overlay-outro-actions">
           <button type="button" className="back" onClick={onClose}>
-            ← BACK TO MAIN MENU
+            <Arrow direction="left" /> BACK TO MAIN MENU
           </button>
           <button
             type="button"
             className="gal-overlay-secondary-action"
             onClick={handleBackToTop}
           >
-            START OVER ↑
+            START OVER <Arrow direction="up" />
           </button>
         </div>
       </div>

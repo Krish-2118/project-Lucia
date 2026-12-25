@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
 import Link from "next/link";
@@ -12,7 +13,7 @@ import { Xori } from "@/features/xori/Xori";
 import { cancelUnlock, unlock, useHunt } from "@/features/hunt/hunt";
 import { LostCase } from "@/features/train/LostCase";
 import type { Opened } from "@/features/hunt/types";
-import { siteConfig } from "@/config/site";
+import { siteConfig, tracksAnnounced } from "@/config/site";
 import { menuItems, menuPages } from "@/content/menu";
 import "./main-menu.css";
 import { useFocusTrap } from "@/components/ui/useFocusTrap";
@@ -69,7 +70,7 @@ type SceneView = ComponentType<{ onClose: () => void; onOpen: (target: string) =
 const loaders: Record<string, () => Promise<SceneView>> = {
   map: () => import("@/features/event-map/EventMap").then((m) => m.EventMap),
   timeline: () => import("@/features/timeline/Timeline").then((m) => m.Timeline),
-  tracks: () => import("@/features/tracks/Tracks").then((m) => m.Tracks),
+  tracks: () => tracksAnnounced ? import("@/features/tracks/Tracks").then((m) => m.Tracks) : import("@/features/tracks/TracksSoon").then((m) => m.TracksSoon),
   gallery: () => import("@/features/gallery/components/GalleryExperience").then((m) => m.GalleryExperience),
   sponsors: () => import("@/features/sponsors/pages/SponsorsPage").then((m) => m.SponsorsPage),
   about: () => import("@/features/about/About").then((m) => m.About),
@@ -250,10 +251,10 @@ export function MainMenu() {
       <div className="edition">DEFINITIVE<br />HACKATHON EXPERIENCE</div>
       <div className="location">ROURKELA <span>•</span> ODISHA</div>
       <MenuList active={active} onSelect={(i) => { setActive(i); warm(sceneOf[menuItems[i]]); }} onActivate={go} />
-      <a className="register-pill" href={siteConfig.registration.url} target="_blank" rel="noopener">REGISTER <span>↗</span><i className="pill-shine" aria-hidden="true" /></a>
+      <a className="register-pill" href={siteConfig.registration.url} target="_blank" rel="noopener">REGISTER <Arrow direction="up-right" /><i className="pill-shine" aria-hidden="true" /></a>
       <Xori />
       <LostCase egg={caseFrom ? egg : null} from={caseFrom} onOpen={openCase} onClose={() => setCaseFrom(null)} />
-      <footer><span>© HACKNITR <Link href="/privacy" prefetch={false}>PRIVACY</Link> <Link href="/terms" prefetch={false}>TERMS</Link></span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
+      <footer><span>© HACKNITR <Link href="/privacy" prefetch={false}>PRIVACY</Link> <Link href="/terms" prefetch={false}>TERMS</Link></span><span>BUILD YOUR OWN WAY</span><span><Arrow direction="up" /> <Arrow direction="down" /> SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div ref={puzzleLayer} className={`scene-layer${!dramatic(scene) ? "" : closing ? " closing" : veil ? " staged" : " zoom"}`} key={scene}>
           {View && loaders[scene] ? <View onClose={back} onOpen={go} onRegister={() => go("REGISTER NOW")} />

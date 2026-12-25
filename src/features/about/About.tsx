@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { Arrow } from "@/components/ui/Arrow";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { AboutBoat, AboutWanted } from "./AboutEggs";
@@ -72,7 +73,7 @@ export function About({ onClose, onOpen }: { onClose: () => void; onOpen: (targe
             </h1>
             <p className={styles.lead}>Where bold ideas meet a city that never logs off.</p>
             <button type="button" onClick={() => onOpen("EVENT MAP")} className={styles.missionButton}>
-              Explore the venue <span aria-hidden="true">→</span>
+              Explore the venue <Arrow />
             </button>
           </div>
 

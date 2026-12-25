@@ -1,5 +1,7 @@
+import { Arrow } from "@/components/ui/Arrow";
 import { tracks } from "@/content/tracks";
 import { MissionSelect } from "./MissionSelect";
+import { TracksFrame } from "./TracksFrame";
 import { TracksIntro } from "./TracksIntro";
 import { TracksMotion } from "./TracksMotion";
 import styles from "./tracks.module.css";
@@ -13,29 +15,7 @@ const steps = [
 /** The menu's TRACKS scene: the mission grid and the Tracks artwork, scrolling inside its own overlay (the document under the menu is locked). */
 export function Tracks({ onClose, onRegister }: { onClose: () => void; onRegister: () => void }) {
   return (
-    <div className={styles.overlay} role="region" aria-label="HACKNITR 8.0 Tracks">
-    <div className={styles.overlayBack}>
-      <button type="button" className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
-    </div>
-    <div className={styles.page}>
-      <div className={styles.scenery} aria-hidden="true">
-        <div className={styles.sceneViewport}>
-          <div className={styles.sceneFocus}>
-            <div className={styles.sceneArt}>
-              <div className={styles.palmCanopies} />
-              <div className={styles.wallTrees} />
-              <span className={styles.cloud} />
-              <span className={styles.cloud} />
-            </div>
-            <div className={styles.flock}>
-              <span className={styles.bird} />
-              <span className={styles.bird} />
-              <span className={styles.bird} />
-              <span className={styles.bird} />
-            </div>
-          </div>
-        </div>
-      </div>
+    <TracksFrame onClose={onClose}>
       <section className={styles.hero} aria-labelledby="tracks-heading">
         <div className={styles.container}>
           <TracksIntro>
@@ -45,7 +25,7 @@ export function Tracks({ onClose, onRegister }: { onClose: () => void; onRegiste
               Pick the problem that keeps you curious and build something worth staying up for.
             </p>
             <a className={styles.explore} href="#mission-select">
-              See the tracks <span aria-hidden="true">↓</span>
+              See the tracks <Arrow direction="down" />
             </a>
           </TracksIntro>
         </div>
@@ -69,7 +49,7 @@ export function Tracks({ onClose, onRegister }: { onClose: () => void; onRegiste
               // The link picks the district, but the view starts at the heading above it. After the link's own jump.
               requestAnimationFrame(() => document.getElementById("mission-select")?.scrollIntoView());
             }}>
-              Open Innovation <span aria-hidden="true">→</span>
+              Open Innovation <Arrow />
             </a>
           </section>
 
@@ -89,7 +69,6 @@ export function Tracks({ onClose, onRegister }: { onClose: () => void; onRegiste
           </section>
         </div>
       </TracksMotion>
-    </div>
-    </div>
+    </TracksFrame>
   );
 }

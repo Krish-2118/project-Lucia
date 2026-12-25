@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useBackClosesPopup } from "@/components/ui/useBackClosesPopup";
 import React, { useEffect, useRef, useState } from "react";
 import Image from "next/image";
@@ -215,9 +216,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
           {/* Subtle scroll prompt */}
           <a href="#tier-title" className="vc-scroll-cue">
             <span>MEET THE SPONSORS</span>
-            <span className="vc-scroll-chev" aria-hidden="true">
-              ↓
-            </span>
+            <Arrow direction="down" className="vc-scroll-chev" />
           </a>
         </section>
 
@@ -279,7 +278,7 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
 
                         <div className="vc-showcase-bottom">
                           <span className="vc-showcase-name">{sponsor.name}</span>
-                          {hasUrl && <span className="vc-showcase-visit">VISIT ↗</span>}
+                          {hasUrl && <span className="vc-showcase-visit">VISIT <Arrow direction="up-right" /></span>}
                         </div>
                       </CardTag>
                     );
@@ -307,10 +306,10 @@ export const SponsorsPage: React.FC<SponsorsPageProps> = ({ onClose }) => {
                   href={`mailto:${HACKNITR_NAV.contactEmail}?subject=HackNITR%208.0%20Sponsorship`}
                   className="vc-cta-primary"
                 >
-                  PARTNER WITH US →
+                  PARTNER WITH US <Arrow />
                 </a>
                 <a href="#city-skyline" className="vc-cta-secondary">
-                  BACK TO SKYLINE ↑
+                  BACK TO SKYLINE <Arrow direction="up" />
                 </a>
               </div>
             </motion.div>

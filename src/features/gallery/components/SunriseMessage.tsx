@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useEffect, useRef, type RefObject } from "react";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
 import { ClaimPoint } from "@/features/hunt/ClaimPoint";
@@ -39,7 +40,7 @@ export function SunriseMessage({ from, scrollContainerRef, onClose }: SunriseMes
   return (
     <div className="gal-sunrise-layer" role="dialog" aria-modal="true" aria-labelledby="gal-sunrise-title">
       <LetterReveal className="scene info-scene" from={from} onOpened={() => backRef.current?.focus({ preventScroll: true })}>
-        <button ref={backRef} type="button" className="back" onClick={onClose}>{sunriseLetter.back} <kbd>ESC</kbd></button>
+        <button ref={backRef} type="button" className="back" onClick={onClose}><Arrow direction="left" /> {sunriseLetter.back} <kbd>ESC</kbd></button>
         <p className="eyebrow">{sunriseLetter.eyebrow}</p>
         <h2 id="gal-sunrise-title">{sunriseLetter.title}</h2>
         <article className="info-card gal-sunrise-card" data-letter-card>

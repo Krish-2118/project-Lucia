@@ -1,5 +1,6 @@
 "use client";
 
+import { Arrow } from "@/components/ui/Arrow";
 import { useRef, useState, type FormEvent } from "react";
 import { LetterReveal } from "@/components/ui/letter/LetterReveal";
 import { coconutCopy } from "@/content/coconut";
@@ -10,7 +11,7 @@ import type { Opened } from "@/features/hunt/types";
 import "./coconut.css";
 
 // Opened by the menu when the coconut's letter is clicked: the shared letter pop-up (src/components/ui/letter) flies the letter in from
-// where it floated (from) and opens it into the puzzle card. Same frame as the menu's info scenes, so ESC and the ← button close it.
+// where it floated (from) and opens it into the puzzle card. Same frame as the menu's info scenes, so ESC and the back button close it.
 // The server checks the answer: the page never has it. Without a riddle in the database it is a plain letter with "Claim point".
 export function CoconutPuzzle({ egg, from, onClose }: { egg: Opened; from: DOMRect | null; onClose: () => void }) {
   const riddle = egg.riddle?.kind === "text" ? egg.riddle : null;
@@ -31,7 +32,7 @@ export function CoconutPuzzle({ egg, from, onClose }: { egg: Opened; from: DOMRe
 
   return (
     <LetterReveal className="scene info-scene" from={from} aria-labelledby="coco-title" onOpened={() => (input.current ?? title.current)?.focus({ preventScroll: true })}>
-      <button className="back" aria-label="Main menu" onClick={onClose}>← <kbd>ESC</kbd></button>
+      <button className="back" aria-label="Main menu" onClick={onClose}><Arrow direction="left" /> <kbd>ESC</kbd></button>
       <p className="eyebrow">{solved !== undefined ? "PUZZLE SOLVED" : coconutCopy.eyebrow}</p>
       <h2 id="coco-title" ref={title} tabIndex={-1}>{riddle ? coconutCopy.title : coconutCopy.plain.title}</h2>
       {!riddle ? (
@@ -55,7 +56,7 @@ export function CoconutPuzzle({ egg, from, onClose }: { egg: Opened; from: DOMRe
             <div className="coco-row">
               <input id="coco-answer" className="coco-input" ref={input} value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={100}
                 autoFocus={misses > 0} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="Type it here" />
-              <button className="coco-submit" type="submit" aria-disabled={checking}>{checking ? "CHECKING" : <>CRACK IT <span>↗</span></>}</button>
+              <button className="coco-submit" type="submit" aria-disabled={checking}>{checking ? "CHECKING" : <>CRACK IT <Arrow direction="up-right" /></>}</button>
             </div>
             {misses > 0 && <p className="coco-wrong" role="status">{note}</p>}
           </form>
