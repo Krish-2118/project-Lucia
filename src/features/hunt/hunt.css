@@ -23,6 +23,8 @@ button.hunt-google-wait{cursor:pointer}
 .hunt-card h2{margin:0 0 10px;font:400 34px/1.1 var(--font-anton);text-transform:uppercase;text-wrap:balance}
 .hunt-card p{margin:0;font:500 19px/1.38 var(--font-barlow);color:rgb(255 255 255/.88);text-wrap:pretty}
 .hunt-card .hunt-small{margin-top:16px;font-size:15px;color:rgb(255 255 255/.68)}
+.hunt-small a{color:inherit;text-underline-offset:3px}
+.hunt-small a:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 .hunt-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10px;margin-top:22px}
 .hunt-go,.hunt-quiet{min-height:40px;padding:0 18px;cursor:pointer;font:700 17px/1 var(--font-barlow)}
 .hunt-go{border:0;background:var(--pink);color:var(--ink)}

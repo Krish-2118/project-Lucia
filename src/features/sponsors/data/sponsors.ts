@@ -66,7 +66,7 @@ export const HACKNITR_NAV = {
   ],
   ctaLabel: 'REGISTER',
   ctaHref: '#become-sponsor',
-  contactEmail: 'sponsors@hacknitr.com',
+  contactEmail: 'hacknitr@gmail.com',
 };
 
 export const TIER_METADATA: TierMeta[] = [
@@ -108,7 +108,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Title Sponsor 01',
     placeholderLabel: 'TITLE SPONSOR',
     glyph: 'crown',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Co-Presenting HackNITR 8.0',
     description: 'Flagship waterfront mega-display powering the HackNITR 8.0 main stage and headline track.',
     placement: {
@@ -128,7 +128,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Title Sponsor 02',
     placeholderLabel: 'TITLE SPONSOR 02',
     glyph: 'bolt',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Lead Innovation Partner',
     description: 'Commanding the grand eastern boulevard screen across the HackNITR harbor.',
     placement: {
@@ -152,7 +152,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Platinum Sponsor 01',
     placeholderLabel: 'PLATINUM 01',
     glyph: 'prism',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Central Bridge Skyline Banner',
     description: 'Spanning the central elevated highway directly beneath the golden sunset horizon.',
     placement: {
@@ -172,7 +172,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Platinum Sponsor 02',
     placeholderLabel: 'PLATINUM 02',
     glyph: 'diamond',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'West Marina Rooftop Display',
     description: 'Crowning the upper-left marina hotel overlooking the Vice City bay.',
     placement: {
@@ -192,7 +192,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Platinum Sponsor 03',
     placeholderLabel: 'PLATINUM 03',
     glyph: 'chip',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'East Pier Rooftop Marquee',
     description: 'Dominating the far-right harbor rooftop above the palm boulevard.',
     placement: {
@@ -216,7 +216,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Gold Sponsor 01',
     placeholderLabel: 'GOLD 01',
     glyph: 'star',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'West Skyscraper Spire',
     description: 'High-altitude vertical display anchoring the western glass tower.',
     placement: {
@@ -236,7 +236,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Gold Sponsor 02',
     placeholderLabel: 'GOLD 02',
     glyph: 'wave',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'East Tower High-Rise',
     description: 'Illuminating the towering skyscraper beside the sunset Ferris wheel.',
     placement: {
@@ -256,7 +256,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Gold Sponsor 03',
     placeholderLabel: 'GOLD 03',
     glyph: 'grid',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'West Avenue Marquee',
     description: 'Prominent street-level boulevard display along the west waterfront.',
     placement: {
@@ -276,7 +276,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Gold Sponsor 04',
     placeholderLabel: 'GOLD 04',
     glyph: 'bolt',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'East Avenue Marquee',
     description: 'High-visibility street banner welcoming hackers along the east promenade.',
     placement: {
@@ -296,7 +296,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Gold Sponsor 05',
     placeholderLabel: 'GOLD 05',
     glyph: 'prism',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Midtown Vertical Stack',
     description: 'Slender skyscraper tower billboard framing the sunset avenue.',
     placement: {
@@ -320,7 +320,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Silver Sponsor 01',
     placeholderLabel: 'SILVER 01',
     glyph: 'chip',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'West Tower Mid Facade',
     description: 'Mid-rise illuminated facade overlooking the western causeway.',
     placement: {
@@ -340,7 +340,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Silver Sponsor 02',
     placeholderLabel: 'SILVER 02',
     glyph: 'diamond',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Central Horizon Spire',
     description: 'Positioned near the golden sun horizon in the downtown skyline core.',
     placement: {
@@ -359,7 +359,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Silver Sponsor 03',
     placeholderLabel: 'SILVER 03',
     glyph: 'star',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Ferris District Spire',
     description: 'Towering neon-edged display right beside the illuminated Ferris wheel.',
     placement: {
@@ -378,7 +378,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Silver Sponsor 04',
     placeholderLabel: 'SILVER 04',
     glyph: 'wave',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Ferris Promenade Wall',
     description: 'Mid-block digital wall beneath the rotating skyline wheel.',
     placement: {
@@ -398,7 +398,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Silver Sponsor 05',
     placeholderLabel: 'SILVER 05',
     glyph: 'grid',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'East Central Tower',
     description: 'Glowing sunset billboard nestled in the downtown east corridor.',
     placement: {
@@ -417,7 +417,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Silver Sponsor 06',
     placeholderLabel: 'SILVER 06',
     glyph: 'crown',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'West Lower Annex',
     description: 'Warm sunset screen integrated into the western plaza wing.',
     placement: {
@@ -441,7 +441,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Community Partner 01',
     placeholderLabel: 'PARTNER 01',
     glyph: 'star',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'West Marina Dockside',
     description: 'Street-level display near the moored luxury yacht.',
     placement: {
@@ -460,7 +460,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Community Partner 02',
     placeholderLabel: 'PARTNER 02',
     glyph: 'chip',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Midtown Street Panel',
     description: 'Lower facade community screen along the west causeway.',
     placement: {
@@ -478,7 +478,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Community Partner 03',
     placeholderLabel: 'PARTNER 03',
     glyph: 'wave',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Under-Bridge Harbor',
     description: 'Waterfront screen illuminated beneath the central highway span.',
     placement: {
@@ -496,7 +496,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Community Partner 04',
     placeholderLabel: 'PARTNER 04',
     glyph: 'diamond',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'Downtown Bridge Approach',
     description: 'Warm sunset screen beside the central bridge ramp.',
     placement: {
@@ -514,7 +514,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Community Partner 05',
     placeholderLabel: 'PARTNER 05',
     glyph: 'grid',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'East Waterfront Promenade',
     description: 'Harbor-level community screen along the eastern palm boardwalk.',
     placement: {
@@ -532,7 +532,7 @@ export const SPONSORS: SponsorEntry[] = [
     name: 'Community Partner 06',
     placeholderLabel: 'PARTNER 06',
     glyph: 'bolt',
-    websiteUrl: 'https://hacknitr.com',
+    websiteUrl: 'https://hacknitr.in',
     tagline: 'East Pier Corner',
     description: 'Bright corner billboard greeting visitors at the eastern pier.',
     placement: {

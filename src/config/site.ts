@@ -2,7 +2,7 @@ export const siteConfig = {
   name: "HackNITR",
   edition: "HackNITR 8.0",
   /** The one public address of the site. Canonical links, the sitemap and share images are built from it. */
-  url: "https://hacknitr.com",
+  url: "https://hacknitr.in",
   title: "HackNITR 8.0 | The NIT Rourkela Hackathon",
   description: "HackNITR 8.0 is the student hackathon at NIT Rourkela, Odisha, on 13–14 February 2027. Explore the six tracks, the venue and how to take part.",
   /**

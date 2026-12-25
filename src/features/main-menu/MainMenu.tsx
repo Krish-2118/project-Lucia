@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { flushSync } from "react-dom";
+import Link from "next/link";
 import { LivingScene } from "@/components/scene/LivingScene";
 import { CoconutPalm } from "@/features/coconut/CoconutPalm";
 import { CoconutPuzzle } from "@/features/coconut/CoconutPuzzle";
@@ -252,7 +253,7 @@ export function MainMenu() {
       <a className="register-pill" href={siteConfig.registration.url} target="_blank" rel="noopener">REGISTER <span>↗</span><i className="pill-shine" aria-hidden="true" /></a>
       <Xori />
       <LostCase egg={caseFrom ? egg : null} from={caseFrom} onOpen={openCase} onClose={() => setCaseFrom(null)} />
-      <footer><span>© HACKNITR</span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
+      <footer><span>© HACKNITR <Link href="/privacy" prefetch={false}>PRIVACY</Link> <Link href="/terms" prefetch={false}>TERMS</Link></span><span>BUILD YOUR OWN WAY</span><span>↑ ↓ SELECT &nbsp; ENTER CONFIRM</span></footer>
       {scene && (
         <div ref={puzzleLayer} className={`scene-layer${!dramatic(scene) ? "" : closing ? " closing" : veil ? " staged" : " zoom"}`} key={scene}>
           {View && loaders[scene] ? <View onClose={back} onOpen={go} onRegister={() => go("REGISTER NOW")} />

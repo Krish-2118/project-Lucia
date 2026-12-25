@@ -32,8 +32,15 @@
 .info-track ul{max-width:66ch;margin:14px 0 0;padding-left:22px;list-style:disc;color:rgb(255 255 255/.86)}
 .info-track li::marker{color:var(--pink)}
 
+.info-points{max-width:66ch;margin:12px 0 0;padding-left:22px;list-style:disc;color:rgb(255 255 255/.86)}
+.info-points li+li{margin-top:6px}
+.info-points li::marker{color:var(--pink)}
+
 .info-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;padding-block:8px 56px}
 .info-foot p{margin:0;color:rgb(255 255 255/.7)}
+.info-legal{display:flex;gap:24px}
+.info-legal a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+.info-legal a[aria-current]{color:var(--yellow)}
 .info-lost{display:grid;align-content:center}
 .info button.info-go{border:0;font:inherit;font-weight:700;cursor:pointer}
 .info .info-go{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:var(--pink);color:var(--ink);font-weight:700;text-decoration:none;box-shadow:5px 5px 0 var(--yellow)}

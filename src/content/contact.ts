@@ -10,14 +10,14 @@ export const organisers = [
 ];
 
 export const mailboxes = [
-  { label: "Sponsorship", address: "sponsors@hacknitr.com" },
+  { label: "Sponsorship", address: "hacknitr@gmail.com" },
 ];
 
 export const socials = [
   { id: "instagram", label: "Instagram", href: "https://www.instagram.com/hacknitr/" },
   { id: "x", label: "X", href: "https://x.com/hacknitr" },
   { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/company/hacknitr/" },
-  { id: "web", label: "Website", href: "https://hacknitr.com" },
+  { id: "web", label: "Website", href: "https://hacknitr.in" },
 ] as const;
 
 export const venue = {
